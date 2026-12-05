@@ -6,6 +6,7 @@ import {
   Instrument_Serif,
   Space_Grotesk,
 } from "next/font/google";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
@@ -115,6 +116,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <SiteFooter />
           <Toaster position="bottom-right" />
         </TooltipProvider>
+        <SpeedInsights />
       </body>
     </html>
   );
