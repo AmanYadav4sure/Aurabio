@@ -1,0 +1,16 @@
+{
+  "name": "aurabio-landing-preview",
+  "main": "deploy-entry.js",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": [
+    "nodejs_compat",
+    "global_fetch_strictly_public",
+    "disable_ctx_exports"
+  ],
+  "assets": {
+    "directory": "deploy-assets",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "vars": {}
+}

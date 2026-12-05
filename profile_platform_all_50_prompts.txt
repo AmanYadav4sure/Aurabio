@@ -1,0 +1,995 @@
+PROJECT: CUSTOMIZABLE PROFILE PLATFORM Complete Freebuff Prompt Sequence
+— 50 Prompts
+
+Project goal: Build a customizable personal-profile platform inspired by
+guns.lol, with original branding, code and design. All product features
+are free, with reasonable usage and anti-abuse limits. Use Clerk for
+authentication, Supabase PostgreSQL for data, Next.js for the
+application, and Vercel for deployment.
+
+GLOBAL RULES FOR THE CODING AGENT - Work only on the current requested
+prompt. Do not implement future phases prematurely. - Inspect the
+existing codebase before making changes. - Preserve working
+functionality and established design decisions. - Do not rewrite working
+systems unnecessarily. - Never hardcode secrets or commit .env files. -
+Never expose secret keys, service-role keys, OAuth tokens or privileged
+credentials in browser code. - Validate inputs on both client and
+server. - Enforce authorization on the server for every protected
+operation. - Use accessible, responsive UI. - Use reasonable resource
+limits and rate limits. - Do not fabricate data or pretend integrations,
+verification, deployments or tests succeeded. - At the end of every
+prompt, run relevant lint, type checks, tests and production build; fix
+errors before finishing. - Update PROJECT_STATUS.md with completed work,
+known bugs, environment variables, migrations and the next task. -
+Summarize files changed, commands run, tests, results, manual setup
+still required and blockers. - Do not proceed to the next prompt until
+the current prompt has been reviewed and committed to GitHub.
+
+TECHNOLOGY DIRECTION - Next.js App Router + TypeScript - Tailwind CSS +
+shadcn/ui - Clerk Authentication - Supabase PostgreSQL - React Three
+Fiber + Three.js - GSAP + Motion - Cloudinary or Cloudflare R2 for media
+storage - Vercel deployment - GitHub API integration - Vercel wildcard
+domains / custom domain configuration, subject to current plan support
+and configuration
+
+============================================================ PHASE 1 —
+PROJECT FOUNDATION
+============================================================
+
+PROMPT 01 — INITIALIZE THE PROJECT
+
+You are a senior full-stack engineer. Initialize a production-quality
+Next.js application for a customizable personal profile platform
+inspired by guns.lol.
+
+Technology: - Next.js App Router - TypeScript - Tailwind CSS - ESLint -
+Lucide icons - shadcn/ui - React Three Fiber and Three.js (dependencies
+only; do not build 3D yet)
+
+Requirements: 1. Create a clean, scalable folder structure. 2. Configure
+reusable components. 3. Configure global CSS and typography. 4. Create a
+responsive root layout. 5. Add proper metadata and SEO defaults. 6.
+Configure environment variable validation. 7. Create a reusable error
+boundary and not-found page. 8. Ensure accessibility and responsive
+design. 9. Add README with setup instructions. 10. Ensure the project
+runs locally.
+
+Do not build authentication, database functionality, dashboards or
+profiles yet. Do not generate unnecessary abstractions. Run lint,
+TypeScript checks and production build. Fix all errors before finishing.
+This is the foundation of a real SaaS product, not a disposable demo.
+
+PROMPT 02 — DEFINE THE DESIGN SYSTEM
+
+Create the complete design system for this platform.
+
+Visual direction: - Dark futuristic aesthetic. - Deep black and charcoal
+backgrounds. - Subtle purple, blue and violet accents. - Premium
+typography. - Glassmorphism used selectively. - Subtle borders and
+atmospheric gradients. - Smooth hover and entrance animations. -
+Excellent mobile responsiveness.
+
+Create: - Color tokens. - Typography scale. - Spacing system. - Button
+variants. - Input components. - Cards. - Dialogs. - Dropdowns. -
+Tooltips. - Navigation components. - Loading skeletons. - Empty
+states. - Toast notifications.
+
+Use reusable design tokens instead of hardcoding colors across
+components. The interface should feel like a premium internet identity
+platform. Do not copy guns.lol’s logo, branding, assets or exact
+interface.
+
+PROMPT 03 — BUILD THE LANDING PAGE
+
+Build the complete public landing page for our customizable personal
+profile platform.
+
+Design a visually impressive, dark futuristic SaaS landing page.
+
+Sections: 1. Navigation bar with logo, Features, Explore, Login and
+Create Profile. 2. Hero section with a strong headline and CTA. 3.
+Animated showcase of multiple example profile cards. 4. Interactive
+profile preview. 5. Features section. 6. Customization showcase. 7.
+Music and social integration showcase. 8. Developer integration
+showcase. 9. How it works section. 10. Public profile examples. 11. FAQ.
+12. Final CTA. 13. Footer.
+
+Visual requirements: - Use React Three Fiber for a lightweight 3D hero
+scene. - Floating profile cards with subtle depth. - GSAP for
+scroll-triggered animations. - Motion for UI interactions. - Smooth
+scrolling. - Responsive layouts. - Reduced-motion support. - Static
+fallback if WebGL is unavailable.
+
+Performance is essential. Lazy-load 3D components and avoid excessive
+particles. Use realistic example profile content. Do not implement
+authentication or backend features yet. All buttons should navigate to
+appropriate placeholder routes or clearly marked non-functional states.
+
+PROMPT 04 — LANDING PAGE POLISH
+
+Audit and polish the landing page.
+
+Check: - Desktop at 1440px. - Laptop at 1280px. - Tablet at 768px. -
+Mobile at 390px and 360px.
+
+Fix: - Layout inconsistencies. - Typography. - Overflow. - Animation
+glitches. - Navigation behavior. - Button states. - Image loading. -
+Accessibility. - Performance.
+
+Ensure the page feels like a professionally designed SaaS website. Do
+not add new features. Focus entirely on quality. Run lint, typecheck and
+production build.
+
+PROMPT 05 — GITHUB AND VERCEL DEPLOYMENT PREPARATION
+
+Prepare this project for GitHub and Vercel deployment.
+
+Requirements: 1. Verify Next.js compatibility with Vercel. 2. Review
+production build settings. 3. Create a complete .env.example. 4. Ensure
+secrets are not committed. 5. Add appropriate .gitignore. 6. Add README
+deployment instructions. 7. Verify production build. 8. Fix all
+deployment-related issues.
+
+Do not configure fake environment variables or commit credentials. Do
+not modify the design unnecessarily. The application should be ready for
+its first Vercel deployment.
+
+CHECKPOINT: Push to GitHub and deploy to Vercel. Get the first working
+website online. Do not continue until it works.
+
+============================================================ PHASE 2 —
+AUTHENTICATION WITH CLERK
+============================================================
+
+PROMPT 06 — INSTALL AND CONFIGURE CLERK
+
+Integrate Clerk authentication into the existing Next.js application.
+
+Requirements: 1. Install and configure the official Clerk Next.js SDK.
+2. Add ClerkProvider to the application root. 3. Configure middleware
+using the current recommended Clerk approach. 4. Create /sign-in and
+/sign-up pages. 5. Use custom dark-themed authentication screens. 6. Add
+sign-in and sign-up buttons to the landing page. 7. Add user profile
+access through Clerk’s UserButton. 8. Protect dashboard routes. 9. Keep
+public landing pages accessible without authentication. 10. Add proper
+loading and error states. 11. Support Google OAuth when configured. 12.
+Document all required Clerk environment variables.
+
+Important: - Never store passwords ourselves. - Do not create a second
+authentication system. - Do not expose secret keys. - Follow the current
+Clerk SDK documentation. - Preserve the existing landing page.
+
+Test authentication, logout, protected routes and session persistence.
+
+PROMPT 07 — AUTHENTICATION EXPERIENCE
+
+Polish the authentication experience.
+
+Build: - Sign-in screen. - Sign-up screen. - Account loading state. -
+Unauthorized access page. - Authentication error handling. - Successful
+login redirect. - Successful registration redirect.
+
+Design should match the existing dark futuristic design system. After
+login, redirect users to /dashboard. After logout, redirect users to the
+landing page. Ensure authentication works on mobile and desktop. Test
+all flows with actual Clerk configuration, not mocked authentication.
+
+PROMPT 08 — USER ONBOARDING
+
+Build a first-time user onboarding flow.
+
+After successful registration, users should complete: 1. Choose a unique
+username. 2. Enter their display name. 3. Select their profile
+category: - Developer - Designer - Content Creator - Gamer - Student -
+Photographer - Other 4. Upload or select a profile avatar. 5. Add a
+short biography. 6. Select a starter profile theme.
+
+Requirements: - Validate usernames. - Prevent duplicate usernames. -
+Validate inputs on client and server. - Show progress. - Allow users to
+save and continue. - Do not allow users to claim reserved usernames. -
+Handle users refreshing the page. - Do not create duplicate profiles.
+
+Save onboarding completion status in the database. Use Clerk’s
+authenticated user identity as the account reference. Redirect completed
+users to /dashboard and incomplete users to /onboarding.
+
+============================================================ PHASE 3 —
+DATABASE AND BACKEND
+============================================================
+
+PROMPT 09 — SUPABASE DATABASE SETUP
+
+Integrate Supabase PostgreSQL into the existing Next.js project.
+
+Use Supabase as the application database and Clerk as the authentication
+provider.
+
+Design a scalable relational schema. Create tables: 1. profiles 2.
+profile_sections 3. social_links 4. profile_themes 5. profile_widgets 6.
+profile_domains 7. profile_analytics 8. integrations 9. media_assets
+
+Requirements: - Use UUID primary keys. - Reference Clerk user IDs. - Add
+foreign keys and appropriate indexes. - Add created_at and updated_at. -
+Add unique constraints for usernames. - Add unique constraints for
+domain hostnames. - Design relationships correctly. - Include database
+migrations. - Add appropriate validation. - Implement ownership
+checks. - Configure secure database access.
+
+Use a server-side database client for privileged operations. Never
+expose the Supabase service role key to the browser. Document database
+setup and migration instructions. Do not generate mock database
+functionality.
+
+PROMPT 10 — CLERK AND SUPABASE IDENTITY SYNCHRONIZATION
+
+Implement reliable identity synchronization between Clerk and Supabase.
+
+Requirements: 1. Use Clerk as the authentication authority. 2. Create a
+database profile when a new Clerk user registers. 3. Use Clerk webhooks
+for user creation, updates and deletion. 4. Verify webhook signatures.
+5. Make webhook processing idempotent. 6. Handle retries safely. 7. Keep
+user metadata synchronized where appropriate. 8. Never trust user IDs
+submitted directly from the client. 9. Verify ownership on every
+protected database operation. 10. Handle account deletion without
+leaving orphaned data.
+
+Add tests for duplicate webhooks, failed synchronization and account
+deletion. Do not build a custom password authentication system.
+
+PROMPT 11 — BACKEND ARCHITECTURE
+
+Create the backend architecture for the application.
+
+Requirements: - Server-side authentication helpers. - Database access
+layer. - Profile service. - Username validation service. - Domain
+service. - Media service. - Analytics service. - API validation. -
+Centralized error handling. - Rate limiting. - Logging.
+
+Use server actions or route handlers where appropriate. Use Zod for
+request validation. Keep authorization checks on the server. Do not
+over-engineer the architecture. Create reusable functionality without
+introducing unnecessary abstraction layers.
+
+============================================================ PHASE 4 —
+DASHBOARD ============================================================
+
+PROMPT 12 — DASHBOARD INTERFACE
+
+Build the authenticated user dashboard. Route: /dashboard
+
+Create a premium dark dashboard with: - Sidebar navigation. - User
+account information. - Profile preview card. - Profile publishing
+status. - Total profile views. - Profile editing shortcut. - Profile URL
+display. - Copy URL button. - Recent activity. - Integration status. -
+Settings shortcut.
+
+Sidebar sections: 1. Overview 2. Edit Profile 3. Appearance 4. Music 5.
+Social Links 6. Widgets 7. Integrations 8. Domains 9. Analytics 10.
+Settings
+
+Requirements: - Responsive mobile navigation. - Real database data. -
+Loading skeletons. - Empty states. - Error handling. - Correct
+authorization.
+
+Do not use fake analytics or hardcoded user information.
+
+PROMPT 13 — PROFILE MANAGEMENT
+
+Implement profile management.
+
+Users should be able to: - Create a profile. - Edit display name. -
+Change username. - Update biography. - Upload avatar. - Upload banner. -
+Select profile category. - Enable or disable profile visibility. - Save
+profile changes. - Preview profile. - Publish and unpublish profiles.
+
+Requirements: - Server-side validation. - Username uniqueness. -
+Reserved username protection. - Ownership verification. - Safe image
+handling. - Proper error messages. - Unsaved-change warnings.
+
+All profile information must persist in Supabase. Do not allow one user
+to modify another user’s profile.
+
+============================================================ PHASE 5 —
+PROFILE EDITOR
+============================================================
+
+PROMPT 14 — BUILD THE EDITOR INTERFACE
+
+Build the main profile editor. Route: /dashboard/editor
+
+Create a professional visual editor with:
+
+LEFT SIDEBAR: - Profile information - Appearance - Background - Avatar
+and banner - Social links - Music - Widgets - Effects - Advanced
+settings
+
+CENTER: - Live profile preview.
+
+RIGHT SIDEBAR: - Selected component settings. - Styling controls. -
+Visibility settings. - Layout options.
+
+Requirements: 1. Changes should update the preview immediately. 2.
+Support desktop and mobile preview modes. 3. Add undo and redo. 4. Add
+autosave with debouncing. 5. Show saving and saved indicators. 6. Warn
+about unsaved changes. 7. Allow sections to be enabled and disabled. 8.
+Make editor controls responsive. 9. Persist changes to the database. 10.
+Prevent accidental data loss.
+
+Create a reusable editor architecture. Do not build the editor as a
+single enormous component. Use the existing design system.
+
+PROMPT 15 — LIVE PROFILE PREVIEW ENGINE
+
+Build the reusable live profile preview engine.
+
+The preview must render the actual public profile design using the
+current editor state.
+
+Requirements: - Reusable profile renderer. - Responsive rendering. -
+Background support. - Avatar and banner. - Biography. - Social icons. -
+Music player. - Widgets. - Custom themes. - Visibility settings. -
+Component ordering.
+
+The editor preview and public profile renderer must share the same
+rendering components to avoid design inconsistencies. Implement safe
+defaults for missing or invalid data. Never execute arbitrary
+user-provided JavaScript, HTML or CSS. Optimize preview rendering to
+prevent unnecessary React re-renders.
+
+PROMPT 16 — SECTION AND COMPONENT MANAGEMENT
+
+Implement customizable profile sections.
+
+Users should be able to: - Add supported sections. - Remove sections. -
+Reorder sections. - Hide sections. - Show sections. - Edit section
+content. - Reset section settings.
+
+Initial sections: - About Me - Social Links - Music - Projects -
+Skills - GitHub - Custom Text - Image Gallery - Statistics
+
+Store section configuration in Supabase. Validate all section types and
+properties on the server. Do not allow arbitrary code execution through
+custom sections.
+
+PROMPT 17 — APPEARANCE CUSTOMIZATION
+
+Implement advanced profile appearance customization.
+
+Features: - Background colors. - Gradient backgrounds. - Uploaded
+background images. - Background videos. - Font selection from approved
+fonts. - Text colors. - Accent colors. - Card opacity. - Border
+radius. - Shadows. - Blur effects. - Profile layout options. - Animation
+preferences.
+
+Add live preview for every change. Provide reset-to-default
+functionality. Sanitize uploaded files and enforce file size and format
+limits. Optimize images before display where possible. Respect
+reduced-motion preferences. Store all settings in the database.
+
+PROMPT 18 — TEMPLATES AND THEMES
+
+Build the profile template system.
+
+Create at least eight original profile templates: 1. Minimal Dark 2.
+Neon Cyber 3. Developer 4. Creative Designer 5. Content Creator 6.
+Gaming 7. Glass Profile 8. Elegant Minimal
+
+Each template must have: - Unique layout. - Distinct typography. -
+Distinct color palette. - Responsive design. - Mobile support. -
+Background customization. - Social links. - Compatible widgets.
+
+Create a template gallery with live previews. Allow users to switch
+templates without deleting their existing profile content. Separate
+template presentation from profile data. All templates must be available
+to every user without payment.
+
+============================================================ PHASE 6 —
+PROFILE FEATURES
+============================================================
+
+PROMPT 19 — SOCIAL LINKS SYSTEM
+
+Build a complete social links management system.
+
+Supported platforms: - Instagram - TikTok - YouTube - X - Discord -
+GitHub - LinkedIn - Twitch - Spotify - Telegram - Reddit - Facebook -
+Pinterest - Personal websites
+
+Requirements: 1. Add and remove social links. 2. Validate URLs. 3.
+Automatically recognize supported platforms. 4. Use appropriate Lucide
+icons or approved brand icons. 5. Allow custom display labels. 6. Allow
+users to reorder links. 7. Allow visibility controls. 8. Provide
+different display layouts. 9. Preview changes instantly. 10. Save
+everything to Supabase.
+
+External links must be validated and rendered safely. Do not expose
+OAuth credentials or private tokens.
+
+PROMPT 20 — MUSIC PLAYER
+
+Implement a customizable profile music player.
+
+Features: - Upload permitted audio files. - Add externally hosted audio
+URLs from approved sources. - Custom track title. - Artist name. - Cover
+artwork. - Play and pause. - Volume control. - Progress bar. - Playback
+duration. - Optional autoplay setting, disabled by default. - Player
+styling customization.
+
+Requirements: - Use HTML5 audio. - Do not autoplay with sound. - Respect
+browser autoplay restrictions. - Validate audio formats. - Enforce
+upload size limits. - Handle broken audio URLs. - Do not download or
+redistribute copyrighted music. - Add responsive player controls. -
+Persist configuration in the database.
+
+PROMPT 21 — BACKGROUND SYSTEM
+
+Build a customizable profile background system.
+
+Support: 1. Solid colors. 2. Gradient backgrounds. 3. Uploaded images.
+4. Approved external image URLs. 5. Uploaded background videos. 6.
+Subtle animated gradients. 7. Optional particles. 8. Blur and overlay
+settings.
+
+Requirements: - Live preview. - Mobile optimization. - Image
+compression. - Video size limits. - Reduced-motion fallback. - Lazy
+loading. - Proper loading states. - Safe URL validation. - Storage usage
+limits.
+
+Do not allow users to upload executable files or arbitrary scripts. Do
+not use huge video files that destroy mobile performance.
+
+PROMPT 22 — PROFILE WIDGETS
+
+Build a reusable widget system for public profiles.
+
+Initial widgets: - Live clock. - Local date. - Visitor counter. -
+Profile view count. - Social links. - Music player. - GitHub repository
+cards. - Image gallery. - Custom text card. - Skills display. - Project
+showcase.
+
+Requirements: - Enable and disable widgets. - Reorder widgets. -
+Configure widget appearance. - Preview widgets live. - Persist
+settings. - Validate widget configuration. - Use server-side data
+fetching where appropriate.
+
+Do not permit arbitrary third-party scripts or untrusted HTML.
+
+PROMPT 23 — CURSOR AND VISUAL EFFECTS
+
+Implement optional profile visual effects.
+
+Include: - Custom cursor styles. - Cursor trails. - Hover animations. -
+Glow effects. - Floating particles. - Subtle entrance animations. - Card
+tilt effects. - Background motion.
+
+Requirements: - All effects optional. - Configurable intensity. -
+Respect prefers-reduced-motion. - Disable expensive effects on
+low-powered devices where appropriate. - Ensure touchscreen
+compatibility. - Keep frame rates stable. - Avoid excessive JavaScript
+event listeners.
+
+These effects must never block profile content or interaction.
+
+PROMPT 24 — GITHUB INTEGRATION
+
+Implement GitHub integration for developer profiles.
+
+Users should be able to connect a GitHub account using the official
+GitHub OAuth flow.
+
+Features: - GitHub username. - Public repositories. - Repository
+descriptions. - Stars and forks. - Primary programming languages. -
+Contribution activity where supported. - GitHub profile link. - Featured
+repositories. - Repository sorting.
+
+Requirements: - Request minimum necessary OAuth permissions. - Prefer
+public read-only data. - Protect OAuth tokens. - Store tokens securely
+if required. - Implement refresh and disconnection flows. - Cache GitHub
+API responses. - Handle rate limits. - Show useful errors. - Allow users
+to hide individual repositories.
+
+Never scrape private GitHub information. Never expose access tokens to
+the browser. Do not fabricate contribution data when the API does not
+provide it.
+
+PROMPT 25 — EXTERNAL INTEGRATIONS ARCHITECTURE
+
+Build a reusable integration architecture.
+
+Prepare support for: - GitHub - Spotify - Discord - Instagram -
+YouTube - Twitch
+
+For each integration, define: - Supported capabilities. - OAuth
+requirements. - Required permissions. - Token storage. - Refresh
+behavior. - Disconnect functionality. - Error handling. - API rate
+limits.
+
+Important: Not every platform provides public follower counts or profile
+data. Do not promise unsupported Instagram analytics. Only display live
+data when the official API and user permissions support it. Allow manual
+social links when OAuth is unavailable. Do not create fake integrations
+or simulated follower counts.
+
+============================================================ PHASE 7 —
+PUBLIC PROFILES AND PUBLISHING
+============================================================
+
+PROMPT 26 — PUBLIC PROFILE RENDERER
+
+Build the production public profile rendering system.
+
+Each published user profile must be accessible through its assigned URL.
+
+Requirements: 1. Fetch profile data securely from Supabase. 2. Resolve
+the correct profile using the hostname or route parameter. 3. Render the
+selected template. 4. Render enabled profile sections. 5. Render social
+links and widgets. 6. Render music and background settings. 7. Support
+mobile and desktop. 8. Generate dynamic SEO metadata. 9. Generate Open
+Graph and Twitter social preview metadata. 10. Return proper 404 pages
+for missing profiles. 11. Respect unpublished and private profile
+settings. 12. Optimize database queries. 13. Cache public profile data
+carefully. 14. Ensure unpublished changes do not appear publicly.
+
+Do not expose private account data. The editor preview and public
+profile must use the same rendering system.
+
+PROMPT 27 — PROFILE PUBLISHING WORKFLOW
+
+Implement profile publishing.
+
+Users must be able to: - Save drafts. - Preview drafts. - Publish
+profiles. - Unpublish profiles. - Republish updates. - View their public
+URL. - Copy their profile URL. - Open their public profile.
+
+Requirements: - Clearly distinguish draft and published versions. -
+Validate required profile fields. - Prevent accidental publishing of
+incomplete profiles. - Show publishing progress. - Handle failed
+publishing. - Use safe database transactions where appropriate. - Ensure
+public visitors only see published data.
+
+Implement proper authorization and error handling.
+
+PROMPT 28 — SHARE AND QR CODE FEATURES
+
+Build profile sharing functionality.
+
+Features: - Copy profile URL. - Generate downloadable QR codes. - Share
+to WhatsApp. - Share to X. - Share to Facebook. - Native mobile share
+where supported. - Attractive Open Graph previews.
+
+Requirements: - Use the canonical published profile URL. - Include
+appropriate metadata. - Handle missing profile images. - Add copy
+success feedback. - Make sharing mobile-friendly. - Never generate a QR
+code pointing to an unpublished profile.
+
+============================================================ PHASE 8 —
+SUBDOMAINS AND CUSTOM DOMAINS
+============================================================
+
+PROMPT 29 — SUBDOMAIN ARCHITECTURE
+
+Implement multi-tenant subdomain routing for the platform.
+
+Target format: username.yourdomain.com
+
+Requirements: 1. Support wildcard subdomains. 2. Resolve incoming
+hostnames. 3. Normalize hostnames. 4. Extract the requested username. 5.
+Look up the corresponding published profile. 6. Render the correct
+profile. 7. Handle reserved usernames. 8. Handle unknown usernames. 9.
+Handle unpublished profiles. 10. Prevent hostname spoofing. 11. Ensure
+users cannot claim another user’s hostname. 12. Support the root domain
+separately. 13. Preserve correct SEO metadata. 14. Add appropriate
+caching.
+
+Important architecture: - Use one shared Next.js application. - Do not
+create a separate Vercel project for every user. - Do not deploy
+individual user websites. - Use wildcard DNS and domain configuration. -
+Use a central hostname-to-profile resolver. - Keep domain ownership and
+profile ownership separate.
+
+Prepare the application for Vercel wildcard domain configuration. Do not
+assume that wildcard DNS or SSL is automatically configured by
+application code. Document the exact external Vercel and DNS setup
+required. Test with multiple simulated hostnames.
+
+PROMPT 30 — AUTOMATIC USERNAME SUBDOMAIN PUBLISHING
+
+Implement automatic subdomain assignment.
+
+When a user completes onboarding and publishes a profile, their default
+public address should become:
+
+username.yourdomain.com
+
+Requirements: - Validate username availability. - Check reserved
+usernames. - Ensure uniqueness. - Generate canonical profile URL. -
+Associate hostname with the correct profile. - Display URL in
+dashboard. - Add copy URL functionality. - Update URL after username
+changes. - Prevent unauthorized username changes. - Handle redirects
+from old usernames where appropriate.
+
+Do not make a separate Vercel deployment or manually add each user as a
+Vercel project domain. Use the preconfigured wildcard domain
+architecture. If wildcard DNS or Vercel configuration is missing, show a
+clear setup error instead of pretending publishing succeeded.
+
+PROMPT 31 — CUSTOM DOMAIN CONNECTION
+
+Implement custom domain management. Dashboard route: /dashboard/domains
+
+Requirements: 1. Enter a custom domain. 2. Validate domain syntax. 3.
+Check whether the domain is already assigned. 4. Create a pending domain
+record. 5. Display DNS instructions. 6. Verify domain ownership. 7.
+Verify DNS configuration. 8. Configure the domain on Vercel using an
+appropriate secure server-side integration. 9. Track domain verification
+status. 10. Track SSL provisioning status. 11. Activate domain after
+successful verification. 12. Allow domain removal. 13. Handle DNS
+changes and verification failures. 14. Prevent domain takeover. 15.
+Prevent one user from connecting another user’s domain.
+
+Support: - www subdomains. - Apex/root domains where supported. -
+Canonical domain selection. - Redirects between www and apex where
+configured.
+
+Never claim a domain is active until verification and HTTPS checks
+succeed. Keep all Vercel credentials server-side. Document Vercel API
+permissions, DNS records and plan requirements. Do not fake domain
+verification.
+
+PROMPT 32 — DOMAIN SECURITY AND HOSTNAME RESOLVER
+
+Audit and harden the multi-domain architecture.
+
+Requirements: - Verify every hostname against an active domain record. -
+Normalize case and trailing dots. - Prevent duplicate domain mappings. -
+Prevent reserved hostname abuse. - Prevent host-header injection. -
+Prevent cross-tenant profile access. - Handle DNS verification
+securely. - Verify custom domain ownership. - Handle removed and expired
+domains. - Ensure correct canonical URLs. - Ensure certificate failures
+do not expose another user’s profile. - Add rate limits to domain
+verification.
+
+Write tests for malicious hostnames and domain reassignment. Do not
+trust request Host headers without validating them against known
+configured domains.
+
+============================================================ PHASE 9 —
+ANALYTICS AND COMMUNITY
+============================================================
+
+PROMPT 33 — PROFILE ANALYTICS
+
+Build privacy-conscious profile analytics.
+
+Track: - Profile views. - Daily views. - Weekly views. - Monthly
+views. - Referrer categories. - Device categories. - Popular profile
+links. - Approximate geographic region where lawfully available.
+
+Requirements: - Use privacy-conscious aggregation. - Avoid storing
+unnecessary personal information. - Apply rate limiting and bot
+filtering. - Avoid counting every editor preview as a public visit. -
+Protect analytics endpoints. - Use efficient aggregation queries. -
+Provide useful dashboard charts.
+
+Do not invent analytics data. Respect applicable privacy laws and
+provide clear privacy information.
+
+PROMPT 34 — EXPLORE PROFILES
+
+Build a public profile discovery page. Route: /explore
+
+Features: - Search profiles by username. - Search by display name. -
+Filter by category. - Browse recently published profiles. - Browse
+featured profiles. - Browse popular profiles where ranking data is
+reliable. - Open public profile pages.
+
+Requirements: - Only display profiles whose owners opted into public
+discovery. - Provide pagination. - Add database indexes. - Prevent spam
+and automated abuse. - Provide a useful empty state. - Optimize mobile
+layouts. - Do not expose private profiles.
+
+Do not fabricate trending or popularity rankings.
+
+PROMPT 35 — PROFILE DISCOVERY AND COMMUNITY FEATURES
+
+Prepare a safe community layer.
+
+Implement: - Featured profiles. - Profile categories. - Optional profile
+badges. - Report profile functionality. - Blocked or suspended profile
+handling. - Basic moderation workflow.
+
+Create a moderation status model.
+
+Requirements: - Users can report abuse. - Admins can review reports. -
+Suspended profiles cannot be publicly rendered. - Prevent repeated spam
+reports. - Add basic anti-bot protection.
+
+Do not introduce direct messaging or social networking features in this
+phase.
+
+============================================================ PHASE 10 —
+SETTINGS AND ADMINISTRATION
+============================================================
+
+PROMPT 36 — USER SETTINGS
+
+Build the user settings area.
+
+Features: - Account information. - Username management. - Profile
+privacy. - Discovery visibility. - Connected integrations. - Domain
+management shortcut. - Notification preferences. - Account deletion. -
+Sign-out.
+
+Use Clerk for authentication and Supabase for application-specific
+settings. Require appropriate confirmation for destructive actions.
+Ensure account deletion handles associated profiles, uploaded assets,
+integrations and domain mappings safely. Provide clear success and error
+feedback.
+
+PROMPT 37 — ADMIN DASHBOARD
+
+Build a protected administration dashboard. Route: /admin
+
+Only explicitly authorized administrators can access it.
+
+Features: - Total registered users. - Published profiles. - Unpublished
+profiles. - Total active domains. - Recent signups. - Reported
+profiles. - Suspended accounts. - Storage usage. - Basic platform
+activity.
+
+Admin actions: - Search users. - View profile status. - Review
+reports. - Suspend profiles. - Restore profiles. - Remove abusive
+content. - Manage reserved usernames.
+
+Requirements: - Server-side admin authorization. - Never rely on hidden
+frontend buttons for access control. - Log administrative actions. -
+Protect sensitive user information. - Add pagination and search. - Do
+not expose service credentials.
+
+Use a securely managed admin allowlist or role system.
+
+PROMPT 38 — ADMIN MODERATION TOOLS
+
+Implement profile moderation tools.
+
+Requirements: - Review reported content. - View report reasons. - Review
+public profile information. - Suspend abusive profiles. - Restore
+profiles. - Remove prohibited content. - Record moderation history. -
+Log admin actions. - Prevent unauthorized moderator access.
+
+Provide a clear moderation status and reason. Never delete user content
+silently. Build an auditable moderation workflow.
+
+============================================================ PHASE 11 —
+SECURITY, QUALITY AND PERFORMANCE
+============================================================
+
+PROMPT 39 — COMPLETE SECURITY AUDIT
+
+Perform a comprehensive security audit of the entire application.
+
+Audit: - Clerk authentication. - Session verification. - Supabase
+access. - Authorization. - User ownership. - API endpoints. - Server
+actions. - File uploads. - Domain routing. - Host header handling. -
+OAuth tokens. - Webhooks. - Environment variables. - Rate limiting. -
+Input validation. - XSS. - CSRF. - SQL injection. - Open redirects. -
+SSRF. - Abuse of public profile endpoints.
+
+Fix identified vulnerabilities. Verify that one user cannot access or
+modify another user’s private information. Do not expose secrets in logs
+or client bundles. Create a security audit report listing findings and
+fixes. Do not claim the application is secure merely because the build
+succeeds.
+
+PROMPT 40 — PERFORMANCE OPTIMIZATION
+
+Optimize the entire application for production performance.
+
+Focus on: - Public profile loading. - Landing page loading. - Dashboard
+performance. - Editor responsiveness. - Image optimization. - Database
+query efficiency. - Caching. - JavaScript bundle size. - Three.js
+loading. - Animation performance. - Mobile devices.
+
+Requirements: - Lazy-load heavy components. - Use dynamic imports for 3D
+scenes. - Avoid unnecessary client components. - Use responsive image
+sizes. - Prevent N+1 database queries. - Avoid excessive database
+requests. - Implement sensible caching and invalidation. - Ensure
+unpublished profile changes do not leak into public caches. - Respect
+reduced-motion preferences.
+
+Run Lighthouse and document performance issues. Do not sacrifice
+accessibility for visual effects.
+
+PROMPT 41 — ACCESSIBILITY AND RESPONSIVE AUDIT
+
+Audit the complete application for accessibility and responsiveness.
+
+Test: - Keyboard navigation. - Screen reader labels. - Color contrast. -
+Focus indicators. - Form validation. - Dialog accessibility. -
+Navigation. - Profile editor controls. - Music player controls. - Mobile
+touch interactions. - Reduced motion.
+
+Target WCAG 2.2 AA where practical. Fix accessibility issues without
+changing the established design direction unnecessarily. Test on mobile,
+tablet and desktop sizes.
+
+PROMPT 42 — SEO AND SOCIAL SHARING
+
+Implement complete SEO and social metadata.
+
+For public profiles: - Dynamic title. - Description. - Canonical URL. -
+Open Graph image. - Open Graph title. - Twitter/X card metadata. -
+Robots directives. - Sitemap strategy. - Appropriate structured data
+where applicable.
+
+For the platform: - Landing page metadata. - Feature page metadata. -
+Explore page metadata. - Robots.txt. - Sitemap.xml.
+
+Ensure private and unpublished profiles are not indexed. Ensure profile
+metadata updates when users publish changes. Use absolute canonical URLs
+based on verified domains.
+
+PROMPT 43 — TESTING SUITE
+
+Create a comprehensive testing suite. Use appropriate tools such as
+Vitest and Playwright.
+
+Test:
+
+Authentication: - Signup. - Login. - Logout. - Protected routes.
+
+Profiles: - Creation. - Editing. - Publishing. - Unpublishing. -
+Username uniqueness.
+
+Editor: - Live preview. - Autosave. - Undo and redo. - Section
+management.
+
+Integrations: - GitHub connection. - OAuth failures. - Disconnection.
+
+Domains: - Subdomain resolution. - Custom domain verification. -
+Duplicate hostname prevention. - Unknown hostnames.
+
+Security: - Cross-user access prevention. - Unauthorized admin access. -
+Invalid requests.
+
+Run all tests and fix failures. Use test accounts and test environments.
+Never run destructive tests against production user data.
+
+============================================================ PHASE 12 —
+FINAL DEPLOYMENT AND LAUNCH
+============================================================
+
+PROMPT 44 — PRODUCTION ENVIRONMENT PREPARATION
+
+Prepare the application for production deployment on Vercel.
+
+Requirements: 1. Verify the Next.js production build. 2. Configure
+production environment variables. 3. Configure Clerk production keys. 4.
+Configure Supabase production connection. 5. Configure webhook
+endpoints. 6. Configure OAuth redirect URLs. 7. Configure storage. 8.
+Verify database migrations. 9. Configure logging. 10. Configure error
+monitoring. 11. Review security headers. 12. Verify all public routes.
+13. Verify protected routes. 14. Create deployment documentation.
+
+Do not invent credentials. Do not commit .env files. Identify every
+manual setup action required in Vercel, Clerk, Supabase and GitHub.
+Report all unresolved deployment blockers.
+
+PROMPT 45 — VERCEL DEPLOYMENT
+
+Deploy the existing Next.js application to Vercel.
+
+Requirements: - Connect the GitHub repository. - Configure the
+production branch. - Configure environment variables. - Verify build
+settings. - Deploy the application. - Verify the production URL. -
+Verify authentication. - Verify database connectivity. - Verify public
+profile rendering. - Verify dashboard access. - Check runtime logs.
+
+Do not replace working application code just to force deployment. If a
+deployment fails, diagnose the actual error and fix its cause. Do not
+report success until the deployed production URL has been tested.
+
+PROMPT 46 — CONNECT THE MAIN DOMAIN
+
+Prepare the custom root domain for the production application.
+
+Requirements: - Document required DNS records. - Configure the domain in
+Vercel. - Verify DNS. - Verify SSL. - Configure canonical redirects. -
+Verify Clerk production domain settings. - Verify OAuth callback URLs. -
+Verify Supabase redirect URLs. - Test root domain and www behavior.
+
+Use the actual domain supplied by the project owner. Never invent DNS
+records or claim that a domain is connected without verification.
+
+PROMPT 47 — WILDCARD SUBDOMAIN PRODUCTION SETUP
+
+Configure production wildcard subdomains for user profiles.
+
+Requirements: - Configure wildcard DNS. - Configure wildcard domain
+support in Vercel where supported by the selected plan. - Configure
+SSL. - Verify username.yourdomain.com routing. - Test multiple user
+profiles. - Test invalid usernames. - Test unpublished profiles. -
+Verify canonical metadata. - Verify cookie isolation between user
+subdomains. - Ensure the root application remains unaffected.
+
+Document the exact manual configuration and any plan requirements. Do
+not create individual deployments for user profiles. Do not assume
+wildcard support is included in every Vercel plan.
+
+PROMPT 48 — PRODUCTION LAUNCH AUDIT
+
+Perform the final production launch audit.
+
+Verify: 1. Landing page. 2. Clerk authentication. 3. User onboarding. 4.
+Dashboard. 5. Profile editor. 6. Templates. 7. Appearance customization.
+8. Social links. 9. Music player. 10. Widgets. 11. GitHub integration.
+12. Profile publishing. 13. Public profile rendering. 14. Subdomain
+routing. 15. Custom domain management. 16. Analytics. 17. Admin
+dashboard. 18. Moderation. 19. Security. 20. Mobile responsiveness.
+
+Identify broken functionality and fix it. Prepare: - Launch checklist. -
+Known limitations. - Deployment documentation. - Database backup
+instructions. - Recovery instructions. - Monitoring instructions.
+
+Do not declare launch readiness while critical functionality is broken.
+
+============================================================ PHASE 13 —
+BETA LAUNCH AND GROWTH
+============================================================
+
+PROMPT 49 — BETA TESTING AND FEEDBACK
+
+Prepare the platform for a closed beta.
+
+Create: - Beta feedback form. - Bug reporting flow. - User feedback
+collection. - Basic onboarding analytics. - Error reporting. - Feedback
+dashboard for administrators.
+
+Invite a small group of test users.
+
+Track: - Signup completion. - Profile creation. - First publication. -
+Profile sharing. - Return visits. - Editor usage. - Common errors.
+
+Do not collect unnecessary personal information. Make sure feedback is
+actionable and can be reviewed by administrators. Do not introduce paid
+features.
+
+PROMPT 50 — FINAL BUG FIXING AND STABILIZATION
+
+Act as a senior QA engineer responsible for stabilizing this existing
+product.
+
+Review the entire codebase and identify: - Broken functionality. -
+Incomplete features. - Dead buttons. - Incorrect navigation. - Database
+errors. - Authentication problems. - Authorization problems. - Domain
+resolution problems. - UI inconsistencies. - Mobile layout problems. -
+Performance bottlenecks. - Console errors. - Production-only errors.
+
+Prioritize critical issues. Fix issues without unnecessarily rewriting
+working systems. Do not add new features during stabilization.
+
+Run lint, typecheck, unit tests, integration tests, end-to-end tests and
+production build.
+
+Provide a final report with: 1. Issues found. 2. Issues fixed. 3.
+Remaining issues. 4. Deployment readiness. 5. Recommended next steps.
+
+============================================================ EXECUTION
+CHECKLIST ============================================================
+
+1.  Execute only one prompt at a time.
+2.  Inspect the result in the browser.
+3.  Test the requested functionality.
+4.  Fix all errors before moving forward.
+5.  Commit working changes to GitHub.
+6.  Update PROJECT_STATUS.md.
+7.  Keep a record of environment variables and manual provider setup.
+8.  Do not paste real secrets into prompts or commit them.
+9.  Verify current Clerk, Supabase and Vercel documentation when
+    implementing provider-specific configuration.
+10. Treat Vercel plan limits, wildcard domains, SSL, custom domains,
+    storage and bandwidth as external constraints that must be verified
+    before launch.
+
+FIRST MILESTONE: Complete Prompts 01–05 only. Deploy the landing page to
+Vercel and verify it works. Then begin Clerk authentication.

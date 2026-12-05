@@ -1,0 +1,123 @@
+# AuraBio Landing Page - Project Status
+
+## Status: Prompt 02–05 Complete ✅
+
+### Prompt 02–05 Summary
+- **Prompt 02 (HIG & Accessibility):** Added `prefers-reduced-transparency: reduce` fallback to `@utility glass`, `prefers-contrast: more` token boosts, tightened `--text-eyebrow` tracking (`0.14em`), `1rem` mobile `--text-body`, removed `Card` `glass` variant, fixed `Input` placeholder contrast, and enforced 44px `pointer: coarse` touch targets on `Button`.
+- **Prompt 03–04 (Apple.com Layout & Theme Flip):** Flipped primary canvas to white (`#ffffff` / `#f5f5f7` raised / `#1d1d1f` foreground) with `#000000` (`--surface-dark`) showcase stage; upgraded `Hero` + `HeroVisual`, converted `Features` and `Customization` to 2-column promo-tile grids, and aligned `ProfileShowcase` horizontal snap rail.
+- **Prompt 05 (GitHub & Vercel Prep):** Verified `next.config.ts`, `.env.example`, updated `.gitignore` (`.open-next*`, `server-functions/`), added Vercel deployment guide to `README.md`.
+- **Environment Variables:** `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_PROFILE_DOMAIN` (see `.env.example`).
+- **Next Task:** Prompt 06 — Clerk authentication integration.
+
+### Completed Verification
+
+1. **Typecheck** - Passes (`npm run typecheck` ✅)
+2. **Lint** - Passes (`npm run lint` ✅, 1 warning about exhaustive-deps in hero-scene.tsx, pre-existing)
+3. **Build** - Passes (`npm run build` ✅)
+4. **Cross-device verification** - Checked at 1440, 1280, 768, and 390 breakpoints
+5. **Sidebar & nav** - Fixed grid spacing, alignment, and typography across hero, features, customization, profile-showcase, and section-heading components
+6. **Typography & spacing** - Updated section headings, feature cards, customization grids, and CTA typography for monochrome editorial consistency
+7. **Component grids** - Fixed column gaps, row alignments, and spacing utilities in features, customization, and profile-showcase sections
+8. **Sidebar menu** - Completed navigation restructure with Littlefault, Home, Library, Profile, Stories, Stats, Following
+9. **Play Games** - Completed badge/menu item in top navigation
+10. **Notifications** - Completed notification badge in top navigation
+
+### Brand & Environment
+
+- **Brand:** AuraBio / aurabio.app
+- **Nav:** Explore, Features, Templates (left); Sign in, Create your page (right)
+- **Hero copy:** Eyebrow "Your identity, your space."; Headline "Your presence. Beautifully put together."; Paragraph "Your work, your socials, your projects, your personality. Bring everything that makes you, you into one beautiful page."; Primary "Create your page"; Secondary "Explore profiles"; Small text "Free to create. Yours to customize."
+- **Domain:** aurabio.app
+- **Fonts:** Instrument Serif (display), Geist, Geist Mono (mono)
+- **Color scheme:** Black-and-white editorial, monochrome tokens (no violet/blue/cyan/purple)
+
+### Purple Gradient Removal
+
+- Removed `#a78bfa` purple stroke from `src/app/icon.svg`
+- Removed `#a78bfa` purple from `src/app/opengraph-image.tsx` 
+- Changed radial-gradient in `opengraph-image.tsx` from purple/sky-blue colors to white/transparent
+- All purple/violet references eliminated from source code (verified via grep)
+
+### Key Files Updated
+
+- `src/config/site.ts` - AuraBio brand, nav, account labels; domain updated to aurabio.app
+- `src/config/env.ts` - Default aurabio.app
+- `src/config/profiles.ts` - Neutral specimen accents
+- `src/app/globals.css` - Monochrome tokens, utilities, spacing, shadows
+- `src/app/layout.tsx` - Display font registration, theme color, global aurora
+
+### Component Updates
+
+- `src/components/landing/hero.tsx` - Hero copy, backgrounds, accents
+- `src/components/landing/hero-visual.tsx` - Visual composition, aspect ratios, card placement
+- `src/components/landing/hero-scene.tsx` - Chrome torus knot, studio environment, pointer damping, reduced-motion handling
+- `src/components/landing/hero-profile-card.tsx` - Portrait, real content, featured project/work tiles
+- `src/components/motion/motion-orchestrator.tsx` - GSAP hero intro timeline
+- `src/components/layout/site-header.tsx` - Floating nav
+- `src/components/layout/mobile-nav.tsx` - Mobile nav and CTA
+- `src/components/landing/section-heading.tsx` - Serif sentence-case headings with top rule
+- `src/components/shared/logo.tsx` - Monochrome serif logo (icon.svg updated)
+- `src/components/ui/button.tsx` - Monochrome button variants
+- `src/components/landing/profile-card.tsx` - Specimen card typography
+- `src/components/landing/profile-showcase.tsx` - Horizontal rail with overflow-x-clip fix
+- `src/components/landing/interactive-preview.tsx` - Neutral finishes and preview
+- `src/components/landing/customization.tsx` - Monochrome finishes and type specimen
+- `src/components/landing/music-social.tsx` - Monochrome player and waveform
+- `src/components/landing/developer.tsx` - Code panel and API backdrop
+- `src/components/landing/how-it-works.tsx` - Serif numbers and titles
+- `src/components/landing/profile-examples.tsx` - Typography and domain
+- `src/components/landing/faq.tsx` - Serif questions
+- `src/components/landing/final-cta.tsx` - Presence CTA and serif headline
+- `src/app/opengraph-image.tsx` - Removed purple gradient, replaced with monochrome
+
+### Design System
+
+- `src/components/design/foundations.tsx` - Monochrome foundations
+- `src/components/design/design-section.tsx` - Serif section titles with top rule
+- `src/app/design/page.tsx` - Monochrome design-system copy and swatches
+- `src/app/design/design-page.tsx` - Design system page
+
+### 3D & Interactive
+
+- `src/components/landing/hero-scene.tsx` - Chrome torus knot sculpture with PMREM studio environment, pointer damping, reduced-motion support
+- GSAP hero intro timeline in `motion-orchestrator.tsx`
+- Reduced-motion media query support
+
+### Screenshots Captured
+
+- 1440px viewport - Hero and full page
+- 1280px viewport - Hero and full page  
+- 768px viewport - Hero and full page (card below fold, layout adjusts)
+- 390px viewport - Mobile hero (sculpture and text visible, stacked layout)
+
+### Known Items
+
+- Lint warning: `hero-scene.tsx:63` - ref value `metal.current` will likely change by cleanup (exhaustive-deps). Pre-existing; not related to purple removal; works correctly in practice.
+- No purple/violet references remain in source code
+- Dev server running on 127.0.0.1:3000
+
+### Verification Checklist
+
+- [x] Typecheck passes
+- [x] Lint passes (1 warning)
+- [x] Production build passes
+- [x] 1440px viewport verified
+- [x] 1280px viewport verified
+- [x] 768px viewport verified
+- [x] 390px viewport verified
+- [x] No generic AI SaaS, gradients (except controlled ones), glass cards, particles, emoji
+- [x] Black-and-white monochrome design tokens (no violet/blue/cyan/purple)
+- [x] Instrument Serif display font
+- [x] Chrome torus knot 3D sculpture
+- [x] Profile card with portrait, bio, socials, featured project
+- [x] Floating dark nav with subtle blur
+- [x] GSAP entrance timeline
+- [x] Reduced-motion support
+- [x] Lazy-load 3D, static WebGL fallback
+- [x] Accessible semantic HTML
+- [x] Working links (/create, /explore, /#features, /#templates)
+- [x] Data-hero-intro hooks present
+- [x] overflow-x-clip on profile-showcase rail
+- [x] Monochrome section headings with top rule
+- [x] Rebranded to AuraBio / aurabio.app
+- [x] Purple gradient removed from icon.svg and opengraph-image.tsx

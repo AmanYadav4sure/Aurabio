@@ -1,0 +1,13 @@
+{
+  "entrypoint": "deploy-entry.js",
+  "compatibilityDate": "2026-10-01",
+  "modules": [
+    {
+      "name": "deploy-entry.js",
+      "type": "esm",
+      "path": "deploy-entry.js"
+    }
+  ],
+  "assetsDirectory": "deploy-assets",
+  "spa": true
+}

@@ -1,0 +1,64 @@
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+
+import { MobileNav } from "@/components/layout/mobile-nav";
+import { Logo } from "@/components/shared/logo";
+import { buttonVariants } from "@/components/ui/button";
+import { siteConfig } from "@/config/site";
+import { cn } from "@/lib/utils";
+
+const [login, create] = siteConfig.account;
+
+export function SiteHeader() {
+  return (
+    <header className="sticky top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4">
+      <div
+        data-hero-intro="nav"
+        className="mx-auto flex h-14 w-full max-w-(--container-page) items-center justify-between gap-4 rounded-2xl border border-border bg-background/80 px-3 shadow-sm backdrop-blur-2xl sm:px-4"
+      >
+        <Link
+          href="/"
+          aria-label={`${siteConfig.name} home`}
+          className="rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        >
+          <Logo />
+        </Link>
+
+        <nav aria-label="Primary" className="hidden md:block">
+          <ul className="flex items-center gap-7">
+            {siteConfig.nav.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  className="text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className="flex items-center gap-2 sm:gap-4">
+          <Link
+            href={login.href}
+            className="hidden text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:inline-flex"
+          >
+            {login.label}
+          </Link>
+          <Link
+            href={create.href}
+            className={cn(
+              buttonVariants({ size: "sm" }),
+              "hidden h-9 rounded-full bg-foreground px-4 text-background hover:bg-foreground/90 sm:inline-flex",
+            )}
+          >
+            {create.label}
+            <ArrowUpRight aria-hidden="true" />
+          </Link>
+          <MobileNav />
+        </div>
+      </div>
+    </header>
+  );
+}
