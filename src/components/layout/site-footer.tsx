@@ -86,12 +86,6 @@ export async function SiteFooter() {
           <p>One link. Every side of you.</p>
         </div>
       </Container>
-
-      <div aria-hidden="true" className="pointer-events-none overflow-hidden px-2">
-        <p className="text-outline -mb-[0.16em] text-center font-display text-[clamp(5rem,21vw,20rem)] leading-[0.7] tracking-[-0.04em] select-none">
-          {siteConfig.name}
-        </p>
-      </div>
     </footer>
   );
 }
