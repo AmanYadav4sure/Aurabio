@@ -43,7 +43,7 @@ export function ProfileExamples() {
           </Link>
         </div>
 
-        <div className="mt-10 grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
+        <div className="mt-10 grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
           <div className="rounded-2xl bg-surface-raised p-3 lg:col-span-7">
             <div className="space-y-1.5">
               {exampleProfiles.map((item, index) => {

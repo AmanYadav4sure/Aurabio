@@ -35,7 +35,7 @@ export function MusicSocial() {
           />
         </div>
 
-        <div className="mt-8 grid gap-4 lg:grid-cols-12">
+        <div className="mt-8 grid grid-cols-1 gap-4 lg:grid-cols-12">
           <div className="rounded-2xl bg-(--surface-dark) p-6 text-white sm:p-8 lg:col-span-7">
             <div className="flex items-start gap-4 sm:gap-6">
               <button

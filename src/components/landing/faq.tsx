@@ -49,7 +49,7 @@ export function FAQ() {
       aria-labelledby="faq-heading"
       className="scroll-mt-20 border-b border-border py-(--spacing-section)"
     >
-      <Container className="grid gap-12 lg:grid-cols-12 lg:gap-16">
+      <Container className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-4">
           <div id="faq-heading" className="lg:sticky lg:top-24">
             <SectionHeading

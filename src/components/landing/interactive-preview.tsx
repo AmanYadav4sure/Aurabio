@@ -72,7 +72,7 @@ export function InteractivePreview() {
           />
         </div>
 
-        <div className="mt-10 grid items-start gap-6 lg:grid-cols-12 lg:gap-8">
+        <div className="mt-10 grid grid-cols-1 items-start gap-6 lg:grid-cols-12 lg:gap-8">
           <div className="order-2 space-y-4 lg:order-1 lg:col-span-5">
             <div className="rounded-2xl bg-surface-raised p-5">
               <p className="text-sm font-semibold text-foreground">Finish</p>

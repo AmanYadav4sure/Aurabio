@@ -19,6 +19,12 @@
 - Verified against the live services: `select 1` on `neondb`, and an S3 put/get/delete round-trip.
 - The `public` schema is still empty; profile tables and migrations have not been applied.
 
+### Mobile pass (2026-12-06)
+- Hero shows one centered profile card below `sm` instead of three fanned cards that were clipped at both edges.
+- Showcase cards sit inside the shared Container and shrink to the gutter (`w-full max-w-[20rem]`).
+- Every responsive grid declares `grid-cols-1`, so the implicit `auto` track can no longer force a 319px minimum page width.
+- Checked at 345px and at a forced 305px content width: no horizontal overflow in any section; mobile nav and `/sign-in` render correctly.
+
 ### Verification
 - `npm run typecheck` passes.
 - `npm run lint` passes with 0 errors (6 pre-existing warnings). Generated deployment output (`middleware/`, `cloudflare/`, `.open-next*`, `deploy-assets/`, `freebuff-sites-build/`, `server-functions/`, `freebuff.open-next.config.ts`) is ignored in `eslint.config.mjs` because ESLint was crawling it.

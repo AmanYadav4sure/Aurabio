@@ -74,7 +74,7 @@ export function Developer() {
           />
         </div>
 
-        <div className="mt-8 grid gap-4 lg:grid-cols-12">
+        <div className="mt-8 grid grid-cols-1 gap-4 lg:grid-cols-12">
           <div className="rounded-2xl bg-surface-raised p-6 lg:col-span-5">
             <dl className="space-y-3">
               {capabilities.map((capability) => (
