@@ -1,6 +1,38 @@
 # AuraBio Landing Page - Project Status
 
-## Status: Prompt 02–05 Complete ✅
+## Update: Clerk + Neon setup (2026-12-06)
+
+### Clerk
+- `@clerk/nextjs@7.12` installed and linked to the Dashboard-selected app "AuraBio" (`app_3N5dRxn289XeVHgMFIUw7Xv3NmJ`).
+- `src/proxy.ts` runs `clerkMiddleware()` (Next 16 proxy convention).
+- `/sign-in` and `/sign-up` render Clerk's components inside `Suspense`; `/login` and `/create` redirect to them.
+- Header and mobile nav show Sign in / Create your page when signed out and `UserButton` when signed in, wrapped in `Suspense` for `cacheComponents`.
+- `@clerk/ui` shadcn theme applied in `ClerkProvider` and imported from `globals.css`.
+- Development keys live in `.env.local` (gitignored). Production keys belong in the host's environment settings, never in the repo.
+
+### Neon
+- Neon CLI signed in; Neon skills installed for Cursor/VS Code; MCP configured at `https://mcp.neon.tech/mcp` (OAuth on first use).
+- `DATABASE_URL` (PostgreSQL 18.7) and Neon object-storage S3 credentials live in `.env.local` (gitignored).
+- `src/config/env.server.ts` validates server env lazily so the landing page builds without credentials.
+- `src/lib/db.ts` exposes the Neon HTTP client and `checkDatabaseConnection()`.
+- `src/lib/storage.ts` exposes upload, signed URL and delete helpers; the `assets` bucket exists.
+- Verified against the live services: `select 1` on `neondb`, and an S3 put/get/delete round-trip.
+- The `public` schema is still empty; profile tables and migrations have not been applied.
+
+### Verification
+- `npm run typecheck` passes.
+- `npm run lint` passes with 0 errors (6 pre-existing warnings). Generated deployment output (`middleware/`, `cloudflare/`, `.open-next*`, `deploy-assets/`, `freebuff-sites-build/`, `server-functions/`, `freebuff.open-next.config.ts`) is ignored in `eslint.config.mjs` because ESLint was crawling it.
+- `npm run build` passes (exit 0); `/sign-in` and `/sign-up` are in the route table and `proxy.ts` runs as middleware.
+- Dev server on `http://localhost:3000` (bind to `localhost`, not `127.0.0.1`, so Next 16's proxy process can reach it).
+- `/` returns 200 and renders Sign in / Create your page; `/sign-in` returns 200 with Clerk scripts; `/login` and `/create` return 307 to `/sign-in` and `/sign-up`.
+- No test user was created; the first real sign-up is still the user's step.
+
+### Known items
+- Neon CLI browser sessions expire after 60 seconds; sign-in succeeded on the third attempt.
+- Neon MCP is installed for VS Code/Cursor only; Freebuff needs `https://mcp.neon.tech/mcp` added in its own MCP settings and a restart.
+- Live Clerk keys pasted in chat were not written to the repo; rotate them if they were exposed.
+
+## Previously: Prompt 02–05 Complete ✅
 
 ### Prompt 02–05 Summary
 - **Prompt 02 (HIG & Accessibility):** Added `prefers-reduced-transparency: reduce` fallback to `@utility glass`, `prefers-contrast: more` token boosts, tightened `--text-eyebrow` tracking (`0.14em`), `1rem` mobile `--text-body`, removed `Card` `glass` variant, fixed `Input` placeholder contrast, and enforced 44px `pointer: coarse` touch targets on `Button`.

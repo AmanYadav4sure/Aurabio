@@ -12,6 +12,17 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Generated deployment output:
+    ".open-next/**",
+    ".open-next*/**",
+    ".open-next-worker.js",
+    "cache/**",
+    "cloudflare/**",
+    "deploy-assets/**",
+    "freebuff-sites-build/**",
+    "middleware/**",
+    "server-functions/**",
+    "freebuff.open-next.config.ts",
   ]),
 ]);
 

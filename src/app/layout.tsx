@@ -1,3 +1,5 @@
+import { ClerkProvider } from "@clerk/nextjs";
+import { shadcn } from "@clerk/ui/themes";
 import type { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
 import {
@@ -97,24 +99,26 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       className={`${geistSans.variable} ${geistMono.variable} ${spaceGrotesk.variable} ${instrumentSerif.variable}`}
     >
       <body className="flex min-h-dvh flex-col bg-background text-foreground antialiased">
-        <TooltipProvider delay={200}>
-          <div
-            aria-hidden="true"
-            className="pointer-events-none fixed inset-0 z-0 bg-aurora opacity-70"
-          />
-          <a
-            href="#main-content"
-            className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground focus:outline-none"
-          >
-            Skip to content
-          </a>
-          <SiteHeader />
-          <main id="main-content" className="relative z-10 flex-1">
-            {children}
-          </main>
-          <SiteFooter />
-          <Toaster position="bottom-right" />
-        </TooltipProvider>
+        <ClerkProvider appearance={{ theme: shadcn }}>
+          <TooltipProvider delay={200}>
+            <div
+              aria-hidden="true"
+              className="pointer-events-none fixed inset-0 z-0 bg-aurora opacity-70"
+            />
+            <a
+              href="#main-content"
+              className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground focus:outline-none"
+            >
+              Skip to content
+            </a>
+            <SiteHeader />
+            <main id="main-content" className="relative z-10 flex-1">
+              {children}
+            </main>
+            <SiteFooter />
+            <Toaster position="bottom-right" />
+          </TooltipProvider>
+        </ClerkProvider>
       </body>
     </html>
   );

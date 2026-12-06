@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Menu } from "lucide-react";
+import { SignInButton, SignUpButton, UserButton, useAuth } from "@clerk/nextjs";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -16,10 +17,11 @@ import {
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 
-const [login, create] = siteConfig.account;
+const [, create] = siteConfig.account;
 
 export function MobileNav() {
   const [open, setOpen] = useState(false);
+  const { isLoaded, isSignedIn } = useAuth();
 
   const close = () => setOpen(false);
 
@@ -53,7 +55,7 @@ export function MobileNav() {
 
         <nav aria-label="Mobile" className="flex-1 overflow-y-auto px-4">
           <ul className="border-t border-border">
-            {[...siteConfig.nav, login].map((item) => (
+            {siteConfig.nav.map((item) => (
               <li key={item.href} className="border-b border-border">
                 <Link
                   href={item.href}
@@ -86,17 +88,44 @@ export function MobileNav() {
         </nav>
 
         <div className="border-t border-border p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
-          <Link
-            href={create.href}
-            onClick={close}
-            className={cn(
-              buttonVariants({ size: "lg" }),
-              "h-11 w-full rounded-full bg-foreground px-5 text-background hover:bg-foreground/90",
-            )}
-          >
-            {create.label}
-            <ArrowUpRight aria-hidden="true" />
-          </Link>
+          {!isLoaded ? (
+            <div
+              aria-hidden="true"
+              className="h-11 w-full rounded-full bg-surface"
+            />
+          ) : isSignedIn ? (
+            <div className="flex items-center justify-between gap-4">
+              <span className="font-mono text-[9px] tracking-[0.2em] text-muted-foreground uppercase">
+                Signed in
+              </span>
+              <UserButton />
+            </div>
+          ) : (
+            <div className="flex flex-col gap-3">
+              <SignInButton mode="redirect">
+                <button
+                  type="button"
+                  onClick={close}
+                  className="flex h-11 w-full items-center justify-center rounded-full border border-border text-sm font-medium transition-colors hover:bg-surface focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                >
+                  Sign in
+                </button>
+              </SignInButton>
+              <SignUpButton mode="redirect">
+                <button
+                  type="button"
+                  onClick={close}
+                  className={cn(
+                    buttonVariants({ size: "lg" }),
+                    "h-11 w-full rounded-full bg-foreground px-5 text-background hover:bg-foreground/90",
+                  )}
+                >
+                  {create.label}
+                  <ArrowUpRight aria-hidden="true" />
+                </button>
+              </SignUpButton>
+            </div>
+          )}
         </div>
       </SheetContent>
     </Sheet>

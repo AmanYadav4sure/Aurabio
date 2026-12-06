@@ -28,18 +28,17 @@ export function ProfileShowcase() {
         </div>
       </Container>
 
-      <div className="mt-10 overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <div className="flex snap-x snap-mandatory gap-4 px-6 md:gap-5 lg:px-[max(1.5rem,calc((100vw-76rem)/2+1.5rem))]">
-          {exampleProfiles.map((profile, index) => (
-            <div
-              key={profile.handle}
-              className="w-[20rem] shrink-0 snap-start sm:w-[22rem]"
-            >
-              <ProfileCard profile={profile} index={index} className="h-full" />
-            </div>
-          ))}
-        </div>
+      <div className="mt-10 flex flex-wrap justify-center gap-4 px-6 md:gap-5">
+        {exampleProfiles.map((profile, index) => (
+          <div
+            key={profile.handle}
+            className="w-[20rem] sm:w-[22rem]"
+          >
+            <ProfileCard profile={profile} index={index} className="h-full" />
+          </div>
+        ))}
       </div>
     </section>
   );
 }
+

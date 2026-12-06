@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-
-import { ComingSoon } from "@/components/shared/coming-soon";
+import { redirect } from "next/navigation";
 
 export const metadata: Metadata = {
   title: "Create profile",
@@ -11,10 +10,5 @@ export const metadata: Metadata = {
 };
 
 export default function CreateProfilePage() {
-  return (
-    <ComingSoon
-      title="Create your profile"
-      description="The profile editor is being built. Soon you will be able to claim a handle, pick a theme and publish your page without touching code."
-    />
-  );
+  redirect("/sign-up");
 }

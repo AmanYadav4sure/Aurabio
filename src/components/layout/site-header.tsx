@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { ArrowUpRight } from "lucide-react";
+import { Show, SignInButton, SignUpButton, UserButton } from "@clerk/nextjs";
 
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { Logo } from "@/components/shared/logo";
@@ -7,7 +9,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 
-const [login, create] = siteConfig.account;
+const [, create] = siteConfig.account;
 
 export function SiteHeader() {
   return (
@@ -40,25 +42,59 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2 sm:gap-4">
-          <Link
-            href={login.href}
-            className="hidden text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:inline-flex"
-          >
-            {login.label}
-          </Link>
-          <Link
-            href={create.href}
-            className={cn(
-              buttonVariants({ size: "sm" }),
-              "hidden h-9 rounded-full bg-foreground px-4 text-background hover:bg-foreground/90 sm:inline-flex",
-            )}
-          >
-            {create.label}
-            <ArrowUpRight aria-hidden="true" />
-          </Link>
+          <Suspense fallback={<SignedOutFallback />}>
+            <Show when="signed-out">
+              <SignInButton mode="redirect">
+                <button
+                  type="button"
+                  className="hidden text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:inline-flex"
+                >
+                  Sign in
+                </button>
+              </SignInButton>
+              <SignUpButton mode="redirect">
+                <button
+                  type="button"
+                  className={cn(
+                    buttonVariants({ size: "sm" }),
+                    "hidden h-9 rounded-full bg-foreground px-4 text-background hover:bg-foreground/90 sm:inline-flex",
+                  )}
+                >
+                  {create.label}
+                  <ArrowUpRight aria-hidden="true" />
+                </button>
+              </SignUpButton>
+            </Show>
+            <Show when="signed-in">
+              <UserButton />
+            </Show>
+          </Suspense>
           <MobileNav />
         </div>
       </div>
     </header>
+  );
+}
+
+function SignedOutFallback() {
+  return (
+    <>
+      <Link
+        href="/login"
+        className="hidden text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:inline-flex"
+      >
+        Sign in
+      </Link>
+      <Link
+        href="/create"
+        className={cn(
+          buttonVariants({ size: "sm" }),
+          "hidden h-9 rounded-full bg-foreground px-4 text-background hover:bg-foreground/90 sm:inline-flex",
+        )}
+      >
+        {create.label}
+        <ArrowUpRight aria-hidden="true" />
+      </Link>
+    </>
   );
 }

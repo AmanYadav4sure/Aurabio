@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-
-import { ComingSoon } from "@/components/shared/coming-soon";
+import { redirect } from "next/navigation";
 
 export const metadata: Metadata = {
   title: "Log in",
@@ -11,10 +10,5 @@ export const metadata: Metadata = {
 };
 
 export default function LoginPage() {
-  return (
-    <ComingSoon
-      title="Log in"
-      description="Accounts are not connected yet. Sign-in opens when profile creation ships, with passkeys and email links planned."
-    />
-  );
+  redirect("/sign-in");
 }
