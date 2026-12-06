@@ -1,7 +1,6 @@
 import { Container } from "@/components/layout/container";
-import { ProfileCard } from "@/components/landing/profile-card";
+import { ProfileRail } from "@/components/landing/profile-rail";
 import { SectionHeading } from "@/components/landing/section-heading";
-import { exampleProfiles } from "@/config/profiles";
 
 export function ProfileShowcase() {
   return (
@@ -26,13 +25,7 @@ export function ProfileShowcase() {
           />
         </div>
 
-        <div className="mt-10 flex flex-wrap justify-center gap-4 md:gap-5">
-          {exampleProfiles.map((profile, index) => (
-            <div key={profile.handle} className="w-full max-w-[20rem] sm:max-w-[22rem]">
-              <ProfileCard profile={profile} index={index} className="h-full" />
-            </div>
-          ))}
-        </div>
+        <ProfileRail />
       </Container>
     </section>
   );

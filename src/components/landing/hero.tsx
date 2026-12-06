@@ -67,7 +67,7 @@ export function Hero() {
           </div>
         </div>
 
-        <div className="mt-10 w-full max-w-4xl">
+        <div className="mt-10 hidden w-full max-w-4xl sm:block">
           <HeroVisual />
         </div>
       </Container>

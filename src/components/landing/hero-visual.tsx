@@ -154,10 +154,10 @@ export function HeroVisual() {
         {/* Right: 3 fanned/overlapping mobile profile cards */}
         <div className="relative flex items-center justify-center py-4 lg:col-span-5">
           <div className="relative flex items-center justify-center">
-            {mobileCards.map((card, index) => (
+            {mobileCards.map((card) => (
               <div
                 key={card.handle}
-                className={`w-64 max-w-full rounded-2xl border border-border/40 p-4 text-left shadow-2xl sm:w-48 ${index === 1 ? "" : "hidden sm:block"} ${card.bg} ${card.rotate} -mx-6 first:mx-0 last:mx-0`}
+                className={`w-48 max-w-full rounded-2xl border border-border/40 p-4 text-left shadow-2xl ${card.bg} ${card.rotate} -mx-6 first:mx-0 last:mx-0`}
               >
                 <div className="flex items-center gap-2.5">
                   <div className="flex size-9 shrink-0 items-center justify-center rounded-full border border-current/15 font-mono text-xs font-semibold">
