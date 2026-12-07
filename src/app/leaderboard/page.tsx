@@ -1,19 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Users, TrendingUp, ArrowUpRight } from "lucide-react";
+import { Users } from "lucide-react";
 
 import { Container } from "@/components/layout/container";
-import { SectionHeading } from "@/components/landing/section-heading";
 import { cn } from "@/lib/utils";
-
-// Sample leaderboard data - in production this would come from Supabase
-const LEADERBOARD = [
-  { rank: 1, handle: "luna", name: "Luna Reyes", views: 12458, growth: "+12%" },
-  { rank: 2, handle: "kai", name: "Kai Nakamura", views: 9873, growth: "+8%" },
-  { rank: 3, handle: "imani", name: "Imani Cole", views: 8765, growth: "+5%" },
-  { rank: 4, handle: "sofia", name: "Sofia Marchetti", views: 7654, growth: "+3%" },
-  { rank: 5, handle: "theo", name: "Theo Blake", views: 6543, growth: "+2%" },
-] as const;
+import { getSql } from "@/lib/db";
 
 export const metadata: Metadata = {
   title: "Leaderboard",
@@ -22,7 +13,52 @@ export const metadata: Metadata = {
   alternates: { canonical: "/leaderboard" },
 };
 
-export default function LeaderboardPage() {
+
+type LeaderboardEntry = {
+  rank: number;
+  handle: string;
+  name: string;
+  views: number;
+  growth: string;
+};
+
+async function getLeaderboard(): Promise<LeaderboardEntry[]> {
+  "use cache";
+  try {
+    const sql = getSql();
+    const rows = (await sql`
+      select
+        p.username,
+        p.display_name,
+        coalesce(sum(pa.views), 0)::int as total_views
+      from profiles p
+      left join profile_analytics pa on pa.profile_id = p.id
+      where p.is_published = true
+        and p.username is not null
+      group by p.id, p.username, p.display_name
+      order by total_views desc
+      limit 20
+    `) as unknown as Array<{
+      username: string;
+      display_name: string;
+      total_views: number;
+    }>;
+
+    return rows.map((row, index) => ({
+      rank: index + 1,
+      handle: row.username,
+      name: row.display_name || row.username,
+      views: row.total_views,
+      growth: "+0%",
+    }));
+  } catch {
+    return [];
+  }
+}
+
+export default async function LeaderboardPage() {
+  const entries = await getLeaderboard();
+
   return (
     <section
       id="leaderboard"
@@ -47,9 +83,7 @@ export default function LeaderboardPage() {
             >
               Leaderboard
             </h2>
-            <p
-              className="text-lg text-body-lg leading-relaxed text-muted-foreground mb-8 max-w-2xl mx-auto"
-            >
+            <p className="text-lg text-body-lg leading-relaxed text-muted-foreground mb-8 max-w-2xl mx-auto">
               The top public profiles this month, ranked by views and community growth.
             </p>
           </div>
@@ -74,39 +108,47 @@ export default function LeaderboardPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {LEADERBOARD.map((entry) => (
-                    <tr key={entry.rank} className="border-b border-border border-white/5 hover:bg-surface-raised">
-                      <td className="text-center p-4 font-medium">
-                        {entry.rank}
-                      </td>
-                      <td className="p-4">
-                        <div className="flex items-center gap-3">
-                          <div className="size-10 rounded-full bg-primary/10 text-primary/70 flex items-center justify-center">
-                            <Users className="size-4" aria-hidden="true" />
-                          </div>
-                          <div>
-                            <Link
-                              href={`/profile/${entry.handle}`}
-                              className="font-medium text-primary hover:underline"
-                            >
-                              {entry.name}
-                            </Link>
-                            <p className="text-xs text-muted-foreground">
-                              @{entry.handle}
-                            </p>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="text-right p-4 font-medium">
-                        {entry.views.toLocaleString()}
-                      </td>
-                      <td className="text-right p-4">
-                        <span className="text-green-400">
-                          {entry.growth}
-                        </span>
+                  {entries.length === 0 ? (
+                    <tr>
+                      <td colSpan={4} className="text-center p-8 text-muted-foreground">
+                        No profiles yet — publish your profile to appear on the leaderboard.
                       </td>
                     </tr>
-                  ))}
+                  ) : (
+                    entries.map((entry) => (
+                      <tr key={entry.rank} className="border-b border-border border-white/5 hover:bg-surface-raised">
+                        <td className="text-center p-4 font-medium">
+                          {entry.rank}
+                        </td>
+                        <td className="p-4">
+                          <div className="flex items-center gap-3">
+                            <div className="size-10 rounded-full bg-primary/10 text-primary/70 flex items-center justify-center">
+                              <Users className="size-4" aria-hidden="true" />
+                            </div>
+                            <div>
+                              <Link
+                                href={`/profile/${entry.handle}`}
+                                className="font-medium text-primary hover:underline"
+                              >
+                                {entry.name}
+                              </Link>
+                              <p className="text-xs text-muted-foreground">
+                                @{entry.handle}
+                              </p>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="text-right p-4 font-medium">
+                          {entry.views.toLocaleString()}
+                        </td>
+                        <td className="text-right p-4">
+                          <span className="text-green-400">
+                            {entry.growth}
+                          </span>
+                        </td>
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>

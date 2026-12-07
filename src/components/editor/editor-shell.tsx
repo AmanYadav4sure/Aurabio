@@ -14,6 +14,7 @@ import {
   type EditorState,
 } from "@/components/editor/editor-state";
 import {
+  DEFAULT_THEME,
   enabledWidgets,
   getMusicWidget,
   moveItem,
@@ -49,7 +50,9 @@ export function EditorShell({
   });
 
   const docRef = useRef(state.doc);
-  docRef.current = state.doc;
+  useEffect(() => {
+    docRef.current = state.doc;
+  }, [state.doc]);
 
   const requestRef = useRef(0);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -108,6 +111,25 @@ export function EditorShell({
     },
     [apply],
   );
+
+  const moveSocial = useCallback(
+    (id: string, direction: -1 | 1) => {
+      const list = docRef.current.socials;
+      const index = list.findIndex((social) => social.id === id);
+      if (index < 0) return;
+      const next = moveItem(list, index, index + direction);
+      apply({ ...docRef.current, socials: withPositions(next) });
+    },
+    [apply],
+  );
+
+  const resetTheme = useCallback(() => {
+    apply({ ...docRef.current, theme: { ...DEFAULT_THEME } });
+  }, [apply]);
+
+  const resetSections = useCallback(() => {
+    apply({ ...docRef.current, sections: [] });
+  }, [apply]);
 
   const addSection = useCallback(() => {
     const section: ProfileSection = {
@@ -408,6 +430,9 @@ export function EditorShell({
               onAddSocial={addSocial}
               onSocial={patchSocial}
               onRemoveSocial={removeSocial}
+              onMoveSocial={moveSocial}
+              onResetTheme={resetTheme}
+              onResetSections={resetSections}
               onAddSection={addSection}
               onSection={patchSection}
               onRemoveSection={removeSection}

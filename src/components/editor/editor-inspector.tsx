@@ -6,6 +6,7 @@ import {
   Check,
   ExternalLink,
   Plus,
+  RotateCcw,
   Trash2,
 } from "lucide-react";
 
@@ -31,9 +32,11 @@ import {
   FONT_CHOICES,
   PROFILE_CATEGORIES,
   SECTION_KINDS,
+  SOCIAL_DISPLAY_LAYOUTS,
   SOCIAL_PLATFORMS,
   THEME_PRESETS,
   categoryLabel,
+  detectSocialPlatform,
   type FontChoice,
   type ProfileCategory,
   type ProfileDocument,
@@ -42,6 +45,7 @@ import {
   type ProfileThemeState,
   type ProfileWidget,
   type SectionKind,
+  type SocialDisplayLayout,
   type SocialPlatform,
   type ThemePreset,
 } from "@/lib/profile-document";
@@ -55,6 +59,9 @@ export type InspectorProps = {
   onAddSocial: () => void;
   onSocial: (id: string, patch: Partial<ProfileSocialLink>) => void;
   onRemoveSocial: (id: string) => void;
+  onMoveSocial: (id: string, direction: -1 | 1) => void;
+  onResetTheme: () => void;
+  onResetSections: () => void;
   onAddSection: () => void;
   onSection: (id: string, patch: Partial<ProfileSection>) => void;
   onRemoveSection: (id: string) => void;
@@ -94,6 +101,13 @@ const TEMPLATE_LABELS: Record<string, string> = {
   gaming: "Gaming",
   "glass-profile": "Glass Profile",
   "elegant-minimal": "Elegant Minimal",
+};
+
+const SOCIAL_LAYOUT_LABELS: Record<SocialDisplayLayout, string> = {
+  horizontal: "Horizontal",
+  grid: "Grid",
+  vertical: "Vertical",
+  masonry: "Masonry",
 };
 
 function SectionHeading({ title, note }: { title: string; note?: string }) {
@@ -315,14 +329,28 @@ export function EditorInspector(props: InspectorProps) {
               Controls card overlay opacity
             </p>
           </FieldShell>
-          <ToggleField
-            label="Blur"
-            hint="Adds a subtle blur behind the content"
-            checked={doc.theme.effects.blur > 0}
-            onChange={(blur) =>
-              props.onTheme({ effects: { ...doc.theme.effects, blur: blur ? 1 : 0 } })
-            }
-          />
+          <FieldShell label="Blur behind cards">
+            <div className="grid grid-cols-3 gap-1.5">
+              {[0, 8, 16].map((blur) => (
+                <button
+                  key={blur}
+                  type="button"
+                  aria-pressed={doc.theme.effects.blur === blur}
+                  onClick={() =>
+                    props.onTheme({ effects: { ...doc.theme.effects, blur } })
+                  }
+                  className={cn(
+                    "rounded-lg border px-2 py-2 text-xs transition-colors",
+                    doc.theme.effects.blur === blur
+                      ? "border-white/35 bg-white/12 text-white"
+                      : "border-white/10 bg-white/[0.03] text-white/55 hover:text-white",
+                  )}
+                >
+                  {blur === 0 ? "None" : `${blur}px`}
+                </button>
+              ))}
+            </div>
+          </FieldShell>
           <ToggleField
             label="Reduced motion"
             hint="Reduces animation motion on the page"
@@ -331,6 +359,10 @@ export function EditorInspector(props: InspectorProps) {
               props.onTheme({ effects: { ...doc.theme.effects, reducedMotion } })
             }
           />
+          <DarkButton onClick={props.onResetTheme} className="w-full">
+            <RotateCcw className="size-3.5" aria-hidden="true" />
+            Reset appearance to default
+          </DarkButton>
         </div>
       ) : null}
 
@@ -428,13 +460,20 @@ export function EditorInspector(props: InspectorProps) {
 
       {panel === "socials" ? (
         <div className="space-y-3">
+          <OptionGrid
+            label="Layout"
+            value={doc.theme.socialLayout}
+            options={SOCIAL_DISPLAY_LAYOUTS}
+            labels={SOCIAL_LAYOUT_LABELS}
+            onChange={(socialLayout) => props.onTheme({ socialLayout })}
+          />
           {doc.socials.length === 0 ? (
             <p className="rounded-lg border border-dashed border-white/12 px-3 py-4 text-center text-[11px] text-white/38">
               No social links yet.
             </p>
           ) : null}
 
-          {doc.socials.map((social) => (
+          {doc.socials.map((social, index) => (
             <div
               key={social.id}
               className="space-y-2 rounded-xl border border-white/10 bg-white/[0.025] p-3"
@@ -462,6 +501,24 @@ export function EditorInspector(props: InspectorProps) {
                 </select>
                 <button
                   type="button"
+                  aria-label="Move link up"
+                  disabled={index === 0}
+                  onClick={() => props.onMoveSocial(social.id, -1)}
+                  className="flex size-8 shrink-0 items-center justify-center rounded-md text-white/50 hover:bg-white/10 hover:text-white disabled:opacity-25"
+                >
+                  <ArrowUp className="size-3.5" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Move link down"
+                  disabled={index === doc.socials.length - 1}
+                  onClick={() => props.onMoveSocial(social.id, 1)}
+                  className="flex size-8 shrink-0 items-center justify-center rounded-md text-white/50 hover:bg-white/10 hover:text-white disabled:opacity-25"
+                >
+                  <ArrowDown className="size-3.5" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
                   aria-label="Remove link"
                   onClick={() => props.onRemoveSocial(social.id)}
                   className="flex size-8 shrink-0 items-center justify-center rounded-md text-white/40 hover:bg-red-400/10 hover:text-red-200"
@@ -472,9 +529,16 @@ export function EditorInspector(props: InspectorProps) {
               <DarkInput
                 aria-label="Link URL"
                 value={social.url}
-                onChange={(event) =>
-                  props.onSocial(social.id, { url: event.target.value })
-                }
+                onChange={(event) => {
+                  const url = event.target.value;
+                  const detected = detectSocialPlatform(url);
+                  props.onSocial(social.id, {
+                    url,
+                    ...(detected && detected !== social.platform
+                      ? { platform: detected }
+                      : {}),
+                  });
+                }}
                 placeholder="https://example.com/you"
               />
               <DarkInput
@@ -646,6 +710,13 @@ export function EditorInspector(props: InspectorProps) {
                 Add
               </DarkButton>
             </div>
+
+            {doc.sections.length > 0 ? (
+              <DarkButton onClick={props.onResetSections} className="w-full">
+                <RotateCcw className="size-3" aria-hidden="true" />
+                Reset sections
+              </DarkButton>
+            ) : null}
 
             {doc.sections.length === 0 ? (
               <p className="rounded-lg border border-dashed border-white/12 px-3 py-4 text-center text-[11px] text-white/38">

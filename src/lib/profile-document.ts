@@ -279,6 +279,18 @@ export const MAX_SOCIALS = 12;
 export const MAX_SECTIONS = 12;
 export const MAX_WIDGETS = 8;
 
+export const DEFAULT_THEME: ProfileThemeState = {
+  preset: "noir",
+  accent: DEFAULT_ACCENT,
+  font: "sans",
+  background: "noir",
+  layout: "vertical",
+  effects: { grain: false, glow: true, blur: 0, reducedMotion: false },
+  cardOpacity: 0.8,
+  textColor: "#ffffff",
+  socialLayout: "horizontal",
+};
+
 export function createEmptyProfileDocument(): ProfileDocument {
   return {
     username: "",
@@ -291,15 +303,8 @@ export function createEmptyProfileDocument(): ProfileDocument {
     isVisible: true,
     isPublished: false,
     theme: {
-      preset: "noir",
-      accent: DEFAULT_ACCENT,
-      font: "sans",
-      background: "noir",
-      layout: "vertical",
-      effects: { grain: false, glow: true, blur: 0, reducedMotion: false },
-      cardOpacity: 0.8,
-      textColor: "#ffffff",
-      socialLayout: "horizontal",
+      ...DEFAULT_THEME,
+      effects: { ...DEFAULT_THEME.effects },
     },
     socials: [],
     sections: [],
@@ -363,6 +368,10 @@ export function isWidgetKind(value: string): value is WidgetKind {
 
 export function isAppearanceLayout(value: string): value is AppearanceLayout {
   return (APPEARANCE_LAYOUTS as readonly string[]).includes(value);
+}
+
+export function isSocialDisplayLayout(value: string): value is SocialDisplayLayout {
+  return (SOCIAL_DISPLAY_LAYOUTS as readonly string[]).includes(value);
 }
 
 /** Only 6-digit hex colours reach inline styles. */
@@ -513,7 +522,7 @@ export function normalizeProfileDocument(input: unknown): ProfileDocument {
       font: isFontChoice(font) ? font : "sans",
       background: isThemePreset(background) ? background : "noir",
       layout: isAppearanceLayout(layout) ? layout : "vertical",
-      socialLayout: isAppearanceLayout(socialLayout) ? socialLayout : "horizontal",
+      socialLayout: isSocialDisplayLayout(socialLayout) ? socialLayout : "horizontal",
       textColor: asString(textColor, 16) || "#ffffff",
       cardOpacity: asNumber(themeRecord.cardOpacity, 0.8),
       effects: {
@@ -573,7 +582,7 @@ export function detectSocialPlatform(url: string): SocialPlatform | null {
     if (pattern.test(raw)) return platform;
   }
   if (raw.startsWith("mailto:")) return "email";
-  if (raw.startsWith("http") && !raw.includes("/") === false) return "website";
+  if (raw.startsWith("http")) return "website";
   return null;
 }
 

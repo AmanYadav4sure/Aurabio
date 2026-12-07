@@ -1,9 +1,11 @@
 import { z } from "zod";
 
 import {
+  APPEARANCE_LAYOUTS,
   FONT_CHOICES,
   PROFILE_CATEGORIES,
   SECTION_KINDS,
+  SOCIAL_DISPLAY_LAYOUTS,
   SOCIAL_PLATFORMS,
   THEME_PRESETS,
   WIDGET_KINDS,
@@ -44,9 +46,15 @@ export const profileDocumentSchema = z.object({
     accent: z.string().trim().max(7),
     font: z.enum(FONT_CHOICES),
     background: z.enum(THEME_PRESETS),
+    layout: z.enum(APPEARANCE_LAYOUTS).default("vertical"),
+    socialLayout: z.enum(SOCIAL_DISPLAY_LAYOUTS).default("horizontal"),
+    textColor: z.string().trim().max(16).default("#ffffff"),
+    cardOpacity: z.number().min(0).max(1).default(0.8),
     effects: z.object({
       grain: z.boolean(),
       glow: z.boolean(),
+      blur: z.number().min(0).max(24).default(0),
+      reducedMotion: z.boolean().default(false),
     }),
   }),
   socials: z

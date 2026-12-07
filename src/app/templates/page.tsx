@@ -7,6 +7,7 @@ import { FinalCta } from "@/components/landing/final-cta";
 import { PageIntro } from "@/components/landing/page-intro";
 import { ProfileExamples } from "@/components/landing/profile-examples";
 import { TemplateGallery } from "@/components/landing/template-gallery";
+import { TemplateShowcase } from "@/components/landing/template-showcase";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -56,6 +57,7 @@ export default function TemplatesPage() {
       />
 
       <TemplateGallery />
+      <TemplateShowcase />
       <Customization />
       <ProfileExamples />
       <FinalCta />

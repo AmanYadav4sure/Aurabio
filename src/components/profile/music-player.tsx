@@ -1,105 +1,173 @@
 "use client";
 
-import { useRef, useState, useEffect } from "react";
-import { Play, Pause, Volume2, SlidersHorizontal, Trash2, ArrowUpRight } from "lucide-react";
+import { useRef, useState, useEffect, useCallback } from "react";
+import { Play, Pause, Volume2, VolumeX } from "lucide-react";
 
-type MusicWidgetConfig = {
+export type MusicWidgetConfig = {
   title: string;
   artist: string;
   url: string;
+  coverArt?: string;
 };
 
 export function MusicPlayer({
   config,
-  onPlayPause,
-  onVolumeChange,
-  onRemove,
+  accent,
 }: {
   config: MusicWidgetConfig;
-  onPlayPause: (playing: boolean) => void;
-  onVolumeChange: (volume: number) => void;
-  onRemove: () => void;
+  accent?: string;
 }) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [volume, setVolume] = useState(0.5);
+  const [progress, setProgress] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [muted, setMuted] = useState(false);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    const onTimeUpdate = () => {
+      setProgress(audio.currentTime);
+      setDuration(audio.duration || 0);
+    };
+    const onEnded = () => setIsPlaying(false);
+
+    audio.addEventListener("timeupdate", onTimeUpdate);
+    audio.addEventListener("ended", onEnded);
+    audio.volume = volume;
+
+    return () => {
+      audio.removeEventListener("timeupdate", onTimeUpdate);
+      audio.removeEventListener("ended", onEnded);
+    };
+  }, [volume]);
 
   useEffect(() => {
     if (audioRef.current) {
-      audioRef.current.volume = volume;
+      audioRef.current.volume = muted ? 0 : volume;
     }
-  }, [volume]);
+  }, [volume, muted]);
 
-  const togglePlay = () => {
-    if (!audioRef.current) return;
+  const togglePlay = useCallback(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
     if (isPlaying) {
-      audioRef.current.pause();
+      audio.pause();
+      setIsPlaying(false);
     } else {
-      audioRef.current.play().catch(() => {
-        // Autoplay prevented by browser
+      audio.play().catch(() => {
+        // Autoplay prevented by browser — user must interact
       });
+      setIsPlaying(true);
     }
-    setIsPlaying(!isPlaying);
-    onPlayPause(!isPlaying);
+  }, [isPlaying]);
+
+  const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    const time = parseFloat(e.target.value);
+    audio.currentTime = time;
+    setProgress(time);
+  };
+
+  const formatTime = (seconds: number) => {
+    if (!isFinite(seconds)) return "0:00";
+    const m = Math.floor(seconds / 60);
+    const s = Math.floor(seconds % 60);
+    return `${m}:${s.toString().padStart(2, "0")}`;
   };
 
   return (
-    <div className="flex items-center gap-3 rounded-xl border px-3.5 py-3 bg-white/[0.04] backdrop-blur-sm">
-      <div className="size-10 rounded-full bg-primary/10 text-primary/70 flex items-center justify-center">
-        <Play className="size-3.5 fill-current" aria-hidden="true" />
-      </div>
+    <div className="flex flex-col gap-2 rounded-xl border border-white/10 bg-white/[0.045] px-3.5 py-3">
+      <audio ref={audioRef} src={config.url} preload="metadata" />
 
-      <div className="flex-1 min-w-0">
-        <p className="truncate text-sm font-medium">{config.title}</p>
-        <p className="text-[10px] text-muted-foreground truncate">{config.artist || "Now playing"}</p>
-      </div>
-
-      {config.url ? (
-        <a
-          href={config.url}
-          target="_blank"
-          rel="noreferrer noopener"
-          className="text-[10px] tracking-[0.14em] uppercase text-muted-foreground"
-        >
-          Listen
-          <ArrowUpRight className="size-3.5 ml-1" aria-hidden="true" />
-        </a>
-      ) : (
-        <div className="flex size-8 shrink-0 items-center justify-center text-muted-foreground">
-          <svg
-            viewBox="0 0 24 24"
-            width={16}
-            height={16}
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2}
-           aria-hidden="true"
+      <div className="flex items-center gap-3">
+        {config.coverArt ? (
+          <img
+            src={config.coverArt}
+            alt={config.title}
+            width={40}
+            height={40}
+            className="size-10 shrink-0 rounded-lg object-cover"
+          />
+        ) : (
+          <div
+            className="flex size-10 shrink-0 items-center justify-center rounded-lg"
+            style={{ backgroundColor: accent || "#ffffff", color: "#0a0a0a" }}
           >
-            <circle cx="12" cy="12" r="10"/>
-            <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
-            <line x1="9" y1="9" x2="9.01" y2="9"/>
-            <line x1="15" y1="9" x2="15.01" y2="9"/>
-          </svg>
-        </div>
-      )}
+            <Play className="size-4 fill-current" aria-hidden="true" />
+          </div>
+        )}
 
-      <div className="flex size-9 shrink-0 items-center justify-center gap-1">
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-medium">{config.title}</p>
+          <p className="truncate text-[11px] text-white/40">
+            {config.artist || "Now playing"}
+          </p>
+        </div>
+
         <button
-          onClick={() => audioRef.current?.pause()}
-          disabled={!isPlaying || !audioRef.current}
-          className="size-7 rounded-md border border-white/10 hover:bg-white/5 transition-colors"
-          aria-label="Pause"
+          onClick={togglePlay}
+          className="flex size-8 shrink-0 items-center justify-center rounded-full transition-colors"
+          style={{ backgroundColor: accent || "#ffffff", color: "#0a0a0a" }}
+          aria-label={isPlaying ? "Pause" : "Play"}
         >
-          <Pause className="size-3.5" aria-hidden="true" />
+          {isPlaying ? (
+            <Pause className="size-3.5" aria-hidden="true" />
+          ) : (
+            <Play className="size-3.5 fill-current" aria-hidden="true" />
+          )}
+        </button>
+      </div>
+
+      {/* Progress bar */}
+      <div className="flex items-center gap-2">
+        <span className="w-8 text-right font-mono text-[9px] text-white/30">
+          {formatTime(progress)}
+        </span>
+        <input
+          type="range"
+          min={0}
+          max={duration || 1}
+          step={0.1}
+          value={progress}
+          onChange={handleSeek}
+          className="h-1 flex-1 cursor-pointer appearance-none rounded-full bg-white/10 accent-white"
+          aria-label="Seek"
+        />
+        <span className="w-8 font-mono text-[9px] text-white/30">
+          {formatTime(duration)}
+        </span>
+      </div>
+
+      {/* Volume control */}
+      <div className="flex items-center gap-2">
+        <button
+          onClick={() => setMuted(!muted)}
+          className="text-white/40 transition-colors hover:text-white"
+          aria-label={muted ? "Unmute" : "Mute"}
+        >
+          {muted ? (
+            <VolumeX className="size-3.5" aria-hidden="true" />
+          ) : (
+            <Volume2 className="size-3.5" aria-hidden="true" />
+          )}
         </button>
         <input
           type="range"
-          min="0"
-          max="1"
-          step="0.01"
-          value={volume}
-          onChange={(e) => onVolumeChange(parseFloat(e.target.value))}
-          className="w-24 appearance-none rounded-md bg-white/10 h-1.5 text-xs"
+          min={0}
+          max={1}
+          step={0.01}
+          value={muted ? 0 : volume}
+          onChange={(e) => {
+            const v = parseFloat(e.target.value);
+            setVolume(v);
+            setMuted(v === 0);
+          }}
+          className="h-1 w-20 cursor-pointer appearance-none rounded-full bg-white/10 accent-white"
+          aria-label="Volume"
         />
       </div>
     </div>

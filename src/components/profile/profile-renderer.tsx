@@ -8,7 +8,6 @@ import {
   Mail,
   MessageCircle,
   Music2,
-  Play,
   type LucideIcon,
 } from "lucide-react";
 
@@ -24,6 +23,7 @@ import {
   type ProfileWidget,
 } from "@/lib/profile-document";
 import { cn } from "@/lib/utils";
+import { MusicPlayer } from "@/components/profile/music-player";
 
 const SOCIAL_ICONS: Record<string, LucideIcon> = {
   website: Globe,
@@ -196,15 +196,24 @@ export const ProfileRenderer = memo(function ProfileRenderer({
   const sections = visibleSections(doc);
   const music = getMusicWidget(doc);
   const widgets = enabledWidgets(doc).filter((widget) => widget.id !== music?.id);
+  const theme = doc.theme;
+  const cardStyle = {
+    backgroundColor: `rgba(255, 255, 255, ${theme.cardOpacity * 0.14})`,
+    backdropFilter: theme.effects.blur > 0 ? `blur(${theme.effects.blur}px)` : undefined,
+  };
 
   return (
     <div
+      data-reduced-motion={theme.effects.reducedMotion ? "true" : undefined}
       className={cn(
         "relative isolate flex min-h-full w-full flex-col overflow-hidden",
-        fontClass[doc.theme.font],
+        fontClass[theme.font],
         palette.shell,
+        theme.effects.reducedMotion &&
+          "[&_*]:!transition-none [&_*]:!duration-0 motion-reduce:[&_*]:!transition-none",
         className,
       )}
+      style={theme.textColor ? { color: theme.textColor } : undefined}
     >
       {doc.theme.effects.glow ? (
         <div
@@ -287,61 +296,85 @@ export const ProfileRenderer = memo(function ProfileRenderer({
           ) : null}
 
           {socials.length > 0 ? (
-            <ul className="mt-4 flex flex-wrap justify-center gap-1.5">
-              {socials.map((social) => {
-                const Icon = SOCIAL_ICONS[social.platform] ?? Link2;
-                const label = social.label || SOCIAL_LABELS[social.platform] || "Link";
+            <div
+              className={cn(
+                "social-layout-" + doc.theme.socialLayout,
+                "mt-4",
+                palette.subtle,
+              )}
+            >
+              <ul
+                className={cn(
+                  "flex gap-1.5",
+                  doc.theme.socialLayout === "grid" && "grid grid-cols-3",
+                  doc.theme.socialLayout === "vertical" && "flex-col",
+                  doc.theme.socialLayout === "masonry" && "columns-2 gap-2",
+                  (doc.theme.socialLayout === "horizontal" || !doc.theme.socialLayout) && "flex-wrap",
+                )}
+              >
+                {socials.map((social) => {
+                  const Icon = SOCIAL_ICONS[social.platform] ?? Link2;
+                  const label = social.label || SOCIAL_LABELS[social.platform] || "Link";
 
-                return (
-                  <li key={social.id}>
-                    {interactive ? (
-                      <a
-                        href={social.url}
-                        target="_blank"
-                        rel="noreferrer noopener"
-                        aria-label={label}
-                        title={label}
-                        className={cn(
-                          "flex size-8 items-center justify-center rounded-md border transition-colors",
-                          palette.social,
-                        )}
-                      >
-                        <Icon className="size-3.5" aria-hidden="true" />
-                      </a>
-                    ) : (
-                      <span
-                        title={label}
-                        className={cn(
-                          "flex size-8 items-center justify-center rounded-md border",
-                          palette.social,
-                        )}
-                      >
-                        <Icon className="size-3.5" aria-hidden="true" />
-                      </span>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
+                  return (
+                    <li key={social.id}>
+                      {interactive ? (
+                        <a
+                          href={social.url}
+                          target="_blank"
+                          rel="noreferrer noopener"
+                          aria-label={label}
+                          title={label}
+                          className={cn(
+                            "flex size-8 items-center justify-center rounded-md border transition-colors",
+                            palette.social,
+                          )}
+                        >
+                          <Icon className="size-3.5" aria-hidden="true" />
+                        </a>
+                      ) : (
+                        <span
+                          title={label}
+                          className={cn("flex size-8 items-center justify-center rounded-md border", palette.social)}
+                        >
+                          <Icon className="size-3.5" aria-hidden="true" />
+                        </span>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
           ) : null}
         </header>
 
         {sections.length > 0 ? (
-          <div className="mt-6 flex flex-col gap-2.5">
+          <div
+            className={cn(
+              "mt-6 gap-2.5",
+              theme.layout === "grid"
+                ? "grid grid-cols-2"
+                : theme.layout === "masonry"
+                  ? "columns-2 gap-2.5"
+                  : "flex flex-col",
+            )}
+          >
             {sections.map((section) => (
               <section
                 key={section.id}
-                className={cn("rounded-xl border px-4 py-3.5", palette.card)}
+                className={cn(
+                  "rounded-xl border px-4 py-3.5",
+                  theme.layout === "masonry" ? "mb-2.5 break-inside-avoid" : "block",
+                  palette.card,
+                )}
+                style={cardStyle}
               >
                 {section.title ? (
                   <h2 className="text-sm font-medium">{section.title}</h2>
                 ) : null}
                 {section.body ? (
                   <p
-                    className={cn(
-                      "mt-1 text-xs leading-relaxed whitespace-pre-line",
-                      palette.muted,
-                    )}
+                    className={cn("mt-1 text-xs leading-relaxed whitespace-pre-line", palette.muted)}
                   >
                     {section.body}
                   </p>
@@ -352,29 +385,19 @@ export const ProfileRenderer = memo(function ProfileRenderer({
         ) : null}
 
         {music ? (
-          <div className={cn("mt-3 flex items-center gap-3 rounded-xl border px-3.5 py-3", palette.card)}>
-            <span
-              className="flex size-9 shrink-0 items-center justify-center rounded-lg"
-              style={{ backgroundColor: doc.theme.accent, color: "#0a0a0a" }}
-            >
-              <Play className="size-3.5 fill-current" aria-hidden="true" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium">{music.config.title}</p>
-              <p className={cn("truncate text-[11px]", palette.subtle)}>
-                {music.config.artist || "Now playing"}
-              </p>
-            </div>
-            {music.config.url && interactive ? (
-              <a
-                href={music.config.url}
-                target="_blank"
-                rel="noreferrer noopener"
-                className={cn("shrink-0 text-[10px] tracking-[0.14em] uppercase", palette.muted)}
-              >
-                Listen
-              </a>
-            ) : null}
+          <div
+            className={cn("mt-3 flex items-center gap-3 rounded-xl border px-3.5 py-3", palette.card)}
+            style={cardStyle}
+          >
+            <MusicPlayer
+              config={{
+                title: music.config.title || "Music",
+                artist: music.config.artist || "Now playing",
+                url: music.config.url || "",
+                coverArt: music.config.coverArt,
+              }}
+              accent={theme.accent}
+            />
           </div>
         ) : null}
 

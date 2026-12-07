@@ -21,7 +21,7 @@ export async function loadProfileDocument(
   const sql = getSql();
 
   const [themeRows, socialRows, sectionRows, widgetRows] = await Promise.all([
-    sql`select preset, accent, font, background, effects from profile_themes where profile_id = ${profile.id} limit 1`,
+    sql`select preset, accent, font, background, layout, social_layout, text_color, card_opacity, effects from profile_themes where profile_id = ${profile.id} limit 1`,
     sql`select id, platform, url, label, position, is_visible from social_links where profile_id = ${profile.id} order by position asc`,
     sql`select id, kind, title, body, position, is_visible from profile_sections where profile_id = ${profile.id} order by position asc`,
     sql`select id, kind, config, position, is_enabled from profile_widgets where profile_id = ${profile.id} order by position asc`,
@@ -44,6 +44,10 @@ export async function loadProfileDocument(
       accent: theme.accent ?? "#ffffff",
       font: theme.font ?? "sans",
       background: theme.background ?? theme.preset ?? "noir",
+      layout: theme.layout ?? "vertical",
+      socialLayout: theme.social_layout ?? "horizontal",
+      textColor: theme.text_color ?? "#ffffff",
+      cardOpacity: theme.card_opacity ?? 0.8,
       effects: theme.effects ?? {},
     },
     socials: (socialRows as Array<Record<string, unknown>>).map((row) => ({
@@ -102,13 +106,20 @@ export async function saveProfileDocument(
   `;
 
   await sql`
-    insert into profile_themes (profile_id, preset, accent, font, background, effects)
+    insert into profile_themes (
+      profile_id, preset, accent, font, background,
+      layout, social_layout, text_color, card_opacity, effects
+    )
     values (
       ${profile.id},
       ${doc.theme.preset},
       ${doc.theme.accent},
       ${doc.theme.font},
       ${doc.theme.background},
+      ${doc.theme.layout},
+      ${doc.theme.socialLayout},
+      ${doc.theme.textColor},
+      ${doc.theme.cardOpacity},
       ${JSON.stringify(doc.theme.effects)}::jsonb
     )
     on conflict (profile_id) do update
@@ -116,6 +127,10 @@ export async function saveProfileDocument(
           accent = excluded.accent,
           font = excluded.font,
           background = excluded.background,
+          layout = excluded.layout,
+          social_layout = excluded.social_layout,
+          text_color = excluded.text_color,
+          card_opacity = excluded.card_opacity,
           effects = excluded.effects,
           updated_at = now()
   `;
