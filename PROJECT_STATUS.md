@@ -1,5 +1,17 @@
 # AuraBio Landing Page - Project Status
 
+## Update: one card everywhere, plus prompts 07-10 (2026-12-07)
+
+- Every profile card now shows a portrait again, restored from `public/avatars/`. No AI-generated faces were introduced; these are the same four photographs the project already owned.
+- One component, `ProfileCard`, is now used in the hero fan, the templates carousel, the landing rail, `/explore` and the dashboard preview. Hero visual replaced the dashboard mock with a fanned stack of three real cards.
+- Prompt 07 (auth experience): `/sign-in` and `/sign-up` are branded pages inside the site shell, with `fallbackRedirectUrl` to `/dashboard` and `/onboarding`, a skeleton loading state, `/unauthorized`, and `afterSignOutUrl="/"`.
+- Prompt 08 (onboarding): `/onboarding` runs three persisted steps (handle and display name, category and theme, portrait and bio). Server actions validate with Zod, usernames are checked for availability on blur, reserved names are blocked, and a refresh resumes at the first incomplete step.
+- Prompt 09 (database): `db/migrations/0001_init.sql` creates the nine tables (profiles, sections, social links, themes, widgets, domains, analytics, integrations, media assets) with UUID keys, cascading foreign keys, unique usernames and hostnames, and indexes. `npm run db:migrate` applies them idempotently; applied to the local Neon database (21 statements).
+- Prompt 10 (identity sync): `POST /api/webhooks/clerk` verifies Svix signatures and handles `user.created`, `user.updated` and `user.deleted` idempotently. Profile reads and writes are always scoped by the Clerk session ID. `CLERK_WEBHOOK_SIGNING_SECRET` is documented in `.env.example` and `db/README.md`.
+- `/dashboard` is protected by `proxy.ts` and shows the address with a copy button, status, and the same profile card as a preview.
+- Tests: `npm test` (15 passing) covers username rules, identity planning/idempotency and migration splitting. Typecheck, lint (0 errors) and production build pass.
+- Not verified: an actual sign-in/sign-up round trip, because the local Clerk keys are development keys and no test account was used; and the Vercel deployment's database, which may be a different connection string from the local one.
+
 ## Update: richer portfolio cards + Explore directory (2026-12-07)
 
 - `ProfileCard` now carries a full page's worth of material: centred monogram, name with a verified mark, handle, location, bio, three category tags, a social row, three link rows with labels and actions, a now-playing bar with a small level meter and the profile address. It still renders at 320px in the landing rail and fills the 352px rail card without clipping.

@@ -99,7 +99,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       className={`${geistSans.variable} ${geistMono.variable} ${spaceGrotesk.variable} ${instrumentSerif.variable}`}
     >
       <body className="flex min-h-dvh flex-col bg-background text-foreground antialiased">
-        <ClerkProvider appearance={{ theme: shadcn }}>
+        <ClerkProvider appearance={{ theme: shadcn }} afterSignOutUrl="/">
           <TooltipProvider delay={200}>
             <div
               aria-hidden="true"
