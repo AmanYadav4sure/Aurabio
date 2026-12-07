@@ -4,6 +4,7 @@ import { ArrowUpRight } from "lucide-react";
 
 import { Container } from "@/components/layout/container";
 import { SectionHeading } from "@/components/landing/section-heading";
+import { SpotlightCard } from "@/components/bits/spotlight-card";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 

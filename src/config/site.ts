@@ -26,6 +26,9 @@ export const siteConfig = {
     { label: "Explore", href: "/explore" },
     { label: "Features", href: "/features" },
     { label: "Templates", href: "/templates" },
+    { label: "Pricing", href: "/pricing" },
+    { label: "Comparison", href: "/comparison" },
+    { label: "Leaderboard", href: "/leaderboard" },
   ],
   account: [
     { label: "Sign in", href: "/login" },
