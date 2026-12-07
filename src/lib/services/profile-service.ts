@@ -1,7 +1,10 @@
 import "server-only";
 
+import { cacheLife, cacheTag, updateTag } from "next/cache";
+
 import { getSql } from "@/lib/db";
 import { getProfileByClerkId, type Profile } from "@/lib/identity";
+import { normalizeUsername } from "@/lib/username";
 import { AppError } from "@/lib/server/errors";
 import {
   normalizeProfileDocument,
@@ -18,6 +21,17 @@ export async function loadProfileDocument(
   const profile = await getProfileByClerkId(clerkUserId);
   if (!profile) return null;
 
+  return loadDocumentForProfile(profile);
+}
+
+/**
+ * Builds the full document for one profile row. Shared by the owner-facing
+ * loader above and the public renderer, so a visitor sees exactly what the
+ * editor previews. Callers are responsible for any visibility gate.
+ */
+export async function loadDocumentForProfile(
+  profile: Profile,
+): Promise<ProfileDocument> {
   const sql = getSql();
 
   const [themeRows, socialRows, sectionRows, widgetRows] = await Promise.all([
@@ -74,6 +88,76 @@ export async function loadProfileDocument(
       enabled: row.is_enabled,
     })),
   });
+}
+
+export type PublicProfile = {
+  profile: Profile;
+  document: ProfileDocument;
+};
+
+const USERNAME_PATTERN = /^[a-z0-9][a-z0-9_-]{2,29}$/;
+
+const PUBLIC_PROFILE_COLUMNS =
+  "id, clerk_user_id, username, display_name, bio, category, avatar_url, banner_url, headline, onboarding_completed_at, is_published, is_visible, published_at, created_at, updated_at";
+
+export function profileCacheTag(username: string): string {
+  return `profile:${username.toLowerCase()}`;
+}
+
+/** Drops the cached public render for one handle after any owner-side write. */
+export async function invalidateProfileCache(
+  username: string | null | undefined,
+): Promise<void> {
+  if (!username) return;
+  await updateTag(profileCacheTag(username));
+}
+
+/**
+ * Resolves a published profile for anonymous visitors. Returns null for
+ * anything a visitor must not see: an unknown handle, a profile that was never
+ * published, or one the owner hid. Usernames are matched case-insensitively,
+ * mirroring the unique index on lower(username).
+ *
+ * Cached per handle and tagged, so a publish or unpublish only invalidates its
+ * own profile instead of every page.
+ */
+export async function getPublicProfileByUsername(
+  rawUsername: string,
+): Promise<PublicProfile | null> {
+  "use cache";
+  const username = normalizeUsername(rawUsername);
+  if (!USERNAME_PATTERN.test(username)) return null;
+
+  cacheTag(profileCacheTag(username));
+  cacheLife("minutes");
+
+  const rows = (await getSql().query(
+    `select ${PUBLIC_PROFILE_COLUMNS} from profiles
+      where lower(username) = $1 and is_published and is_visible
+      limit 1`,
+    [username],
+  )) as unknown as Profile[];
+
+  const profile = rows[0];
+  if (!profile) return null;
+
+  return { profile, document: await loadDocumentForProfile(profile) };
+}
+
+/** Username history, oldest first, used to redirect retired handles. */
+export async function getUsernameRedirect(
+  rawUsername: string,
+): Promise<string | null> {
+  const username = normalizeUsername(rawUsername);
+  const rows = (await getSql().query(
+    `select p.username from username_history h
+       join profiles p on p.id = h.profile_id
+      where lower(h.username) = $1
+      limit 1`,
+    [username],
+  )) as unknown as Array<{ username: string | null }>;
+
+  return rows[0]?.username ?? null;
 }
 
 /**
@@ -179,6 +263,8 @@ export async function saveProfileDocument(
     `;
   }
 
+  await invalidateProfileCache(profile.username);
+
   return { savedAt: new Date().toISOString(), profile };
 }
 
@@ -187,21 +273,26 @@ export async function setPublishing(
   clerkUserId: string,
   published: boolean,
 ): Promise<void> {
-  const rows = (await getSql()`
-    update profiles
-    set is_published = ${published},
-        published_at = case
-          when ${published} then coalesce(published_at, now())
-          else published_at
-        end,
-        updated_at = now()
-    where clerk_user_id = ${clerkUserId}
-    returning id
-  `) as unknown as Array<{ id: string }>;
+  const sql = getSql();
+  const rows = (await sql.query(
+    `update profiles
+        set is_published = $1,
+            published_at = case when $1 then coalesce(published_at, now()) else published_at end,
+            updated_at = now()
+      where clerk_user_id = $2
+      returning username`,
+    [published, clerkUserId],
+  )) as unknown as Array<{ username: string | null }>;
 
   if (!rows[0]) throw new AppError(404, "Profile not found.", "profile_not_found");
+
+  await invalidateProfileCache(rows[0].username);
 }
 
+/**
+ * Flips hidden/visible. A hidden profile must stop resolving publicly at once,
+ * so this also drops the cached render.
+ */
 export async function setVisibility(
   clerkUserId: string,
   visible: boolean,
@@ -210,10 +301,12 @@ export async function setVisibility(
     update profiles
     set is_visible = ${visible}, updated_at = now()
     where clerk_user_id = ${clerkUserId}
-    returning id
-  `) as unknown as Array<{ id: string }>;
+    returning username
+  `) as unknown as Array<{ username: string | null }>;
 
   if (!rows[0]) throw new AppError(404, "Profile not found.", "profile_not_found");
+
+  await invalidateProfileCache(rows[0].username);
 }
 
 export type ProfileCounts = {

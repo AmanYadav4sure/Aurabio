@@ -117,14 +117,36 @@ export async function claimUsername(
   if (problem) throw new Error(problem);
 
   try {
-    const rows = (await getSql()`
-      update profiles
-      set username = ${username}, updated_at = now()
-      where clerk_user_id = ${clerkUserId}
-      returning username
-    `) as unknown as Array<{ username: string }>;
+    const sql = getSql();
+    const rows = (await sql.query(
+      "select username from profiles where clerk_user_id = $1 limit 1",
+      [clerkUserId],
+    )) as unknown as Array<{ username: string | null }>;
 
-    const row = rows[0];
+    const previous = rows[0]?.username ?? null;
+
+    if (previous && previous !== username) {
+      await sql.query(
+        `insert into username_history (profile_id, username)
+         select id, $1 from profiles where clerk_user_id = $2
+         on conflict (lower(username)) do nothing`,
+        [previous, clerkUserId],
+      );
+      // Free the old handle if someone else later claims it.
+      await sql.query(
+        `delete from username_history
+          where lower(username) = $1
+            and profile_id = (select id from profiles where clerk_user_id = $2)`,
+        [username, clerkUserId],
+      );
+    }
+
+    const updated = (await sql.query(
+      "update profiles set username = $1, updated_at = now() where clerk_user_id = $2 returning username",
+      [username, clerkUserId],
+    )) as unknown as Array<{ username: string }>;
+
+    const row = updated[0];
     if (!row) throw new Error("Profile not found.");
     return row.username;
   } catch (error) {
