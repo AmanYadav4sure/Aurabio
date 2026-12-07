@@ -1,0 +1,50 @@
+import { redirect } from "next/navigation";
+
+import { ProfileForm } from "./profile-form";
+import { getSessionProfile } from "@/lib/identity";
+import { loadProfileDocument } from "@/lib/services/profile-service";
+
+export const metadata = {
+  title: "Profile",
+  robots: { index: false, follow: false },
+};
+
+export default async function ProfilePage() {
+  const profile = await getSessionProfile();
+  if (!profile) redirect("/sign-in?redirect_url=/dashboard/profile");
+  if (!profile.onboarding_completed_at) redirect("/onboarding");
+
+  const doc = await loadProfileDocument(profile.clerk_user_id);
+  if (!doc) redirect("/onboarding");
+
+  return (
+    <div className="space-y-6">
+      <header>
+        <p className="font-mono text-[10px] tracking-[0.18em] text-white/40 uppercase">
+          Profile
+        </p>
+        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-white md:text-3xl">
+          Manage your profile
+        </h1>
+        <p className="mt-1 text-sm text-white/55">
+          Edit your handle, details, avatar, banner, visibility and publishing.
+        </p>
+      </header>
+      <ProfileForm
+        profile={{
+          username: profile.username,
+          display_name: profile.display_name,
+          is_published: profile.is_published,
+          is_visible: profile.is_visible,
+        }}
+        doc={{
+          headline: doc.headline,
+          bio: doc.bio,
+          category: doc.category,
+          avatarUrl: doc.avatarUrl,
+          bannerUrl: doc.bannerUrl,
+        }}
+      />
+    </div>
+  );
+}

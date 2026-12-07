@@ -70,6 +70,14 @@ export async function getObjectUrl(
   );
 }
 
+export async function getObject(key: string) {
+  const env = getServerEnv();
+
+  return getStorageClient().send(
+    new GetObjectCommand({ Bucket: env.S3_BUCKET, Key: key }),
+  );
+}
+
 export async function deleteObject(key: string): Promise<void> {
   const env = getServerEnv();
 

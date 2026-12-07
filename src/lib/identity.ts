@@ -18,14 +18,18 @@ export type Profile = {
   bio: string | null;
   category: string | null;
   avatar_url: string | null;
+  banner_url: string | null;
+  headline: string | null;
   onboarding_completed_at: string | null;
   is_published: boolean;
+  is_visible: boolean;
+  published_at: string | null;
   created_at: string;
   updated_at: string;
 };
 
 const PROFILE_COLUMNS =
-  "id, clerk_user_id, username, display_name, bio, category, avatar_url, onboarding_completed_at, is_published, created_at, updated_at";
+  "id, clerk_user_id, username, display_name, bio, category, avatar_url, banner_url, headline, onboarding_completed_at, is_published, is_visible, published_at, created_at, updated_at";
 
 export class UsernameTakenError extends Error {
   constructor() {
