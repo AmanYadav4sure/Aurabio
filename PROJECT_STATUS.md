@@ -1,5 +1,16 @@
 # AuraBio Landing Page - Project Status
 
+## Update: Features and Templates pages (2026-12-07)
+
+- The navbar now has three real routes: `/explore`, `/features`, `/templates` (previously Features and Templates were home-page anchors).
+- `/features` carries the capability grid (rebuilt with the React Bits `SpotlightCard`), the interactive preview, the music/social demo and the developer API section.
+- `/templates` carries a React Bits `DepthCarousel` of the five example profiles, the four finishes from `Customization`, and the profile browser.
+- The home page keeps the hero, the auto-scrolling specimen rail, a two-card link block to the new pages, how it works, the FAQ and the final CTA. The moved sections no longer render on `/`.
+- `src/components/bits/depth-carousel.tsx` is the React Bits component adapted to TypeScript and to cards that carry markup (`content`) as well as images; `src/components/bits/spotlight-card.tsx` is the TypeScript version.
+- `siteConfig.nav`, the footer product links, the mobile nav, the sitemap and the final CTA's secondary link all point at the new routes.
+- Verification: `npm run typecheck` and `npm run build` pass; `npm run lint` reports 0 errors (7 warnings, 4 of them the existing `<img>` notices). `/features` and `/templates` return 200, the depth carousel mounts five cards with its depth transforms, the features page mounts six spotlight cards, and both pages report no horizontal overflow at the desktop preview width.
+- Not verified: the carousel's animated advance could not be watched because the preview tab reports itself hidden, which pauses `requestAnimationFrame`; touch/swipe and phone widths for the new pages were not tested.
+
 ## Update: Clerk + Neon setup (2026-12-06)
 
 ### Clerk

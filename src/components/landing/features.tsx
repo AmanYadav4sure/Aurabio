@@ -3,6 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 
 import { Container } from "@/components/layout/container";
 import { SectionHeading } from "@/components/landing/section-heading";
+import { SpotlightCard } from "@/components/bits/spotlight-card";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -47,30 +48,35 @@ export function Features() {
       className="scroll-mt-20 border-b border-border py-12 md:py-16"
     >
       <Container>
-        <div id="features-heading" className="mx-auto max-w-2xl text-center">
+        <div id="features-heading">
           <SectionHeading
-            index="03"
-            label="Capabilities"
             title="The parts that matter."
             description="Six pieces that make the page useful, not just good-looking."
           />
         </div>
 
         <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2">
-          {features.map((feature, index) => (
-            <div
+          {features.map((feature) => (
+            <SpotlightCard
               key={feature.title}
               data-reveal
-              className={cn(
-                "flex flex-col items-center justify-between rounded-2xl border border-border px-6 py-10 text-center sm:px-10 sm:py-12",
-                index % 2 === 0 ? "bg-surface" : "bg-surface-raised",
-              )}
+              theme="light"
+              spotlightColor="#18181b"
+              intensity={0.11}
+              spotlightSize={320}
+              softness={0.82}
+              borderGlow={0.55}
+              proximity={90}
+              smoothing={0.34}
+              grain={0.1}
+              style={{ borderRadius: 20 }}
+              className="flex flex-col justify-between p-8 sm:p-10"
             >
               <div>
                 <h3 className="font-display text-[clamp(1.75rem,2.8vw,2.4rem)] leading-[1.06] tracking-[-0.015em]">
                   {feature.title}
                 </h3>
-                <p className="mx-auto mt-3 max-w-sm text-body-sm leading-relaxed text-muted-foreground">
+                <p className="mt-3 max-w-sm text-body-sm leading-relaxed text-muted-foreground">
                   {feature.detail}
                 </p>
               </div>
@@ -78,13 +84,13 @@ export function Features() {
                 href="/create"
                 className={cn(
                   buttonVariants({ variant: "outline", size: "sm" }),
-                  "mt-7 rounded-full px-5",
+                  "mt-7 self-start rounded-full px-5",
                 )}
               >
                 Try it
                 <ArrowUpRight aria-hidden="true" />
               </Link>
-            </div>
+            </SpotlightCard>
           ))}
         </div>
       </Container>

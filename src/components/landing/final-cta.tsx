@@ -45,10 +45,10 @@ export function FinalCta() {
               <ArrowUpRight aria-hidden="true" />
             </Link>
             <Link
-              href="#showcase"
+              href="/templates"
               className="text-sm font-medium text-paper-foreground/75 transition-colors hover:text-paper-foreground"
             >
-              Explore profiles
+              Browse templates
             </Link>
           </div>
         </div>

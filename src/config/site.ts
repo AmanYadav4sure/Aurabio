@@ -24,15 +24,15 @@ export const siteConfig = {
   ],
   nav: [
     { label: "Explore", href: "/explore" },
-    { label: "Features", href: "/#features" },
-    { label: "Templates", href: "/#templates" },
+    { label: "Features", href: "/features" },
+    { label: "Templates", href: "/templates" },
   ],
   account: [
     { label: "Sign in", href: "/login" },
     { label: "Create your page", href: "/create" },
   ],
   resources: [
-    { label: "Examples", href: "/#examples" },
+    { label: "Examples", href: "/templates#examples" },
     { label: "FAQ", href: "/#faq" },
     { label: "Design system", href: "/design" },
   ],
