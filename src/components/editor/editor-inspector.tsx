@@ -27,6 +27,7 @@ import { siteConfig } from "@/config/site";
 import { AVATAR_OPTIONS } from "@/lib/onboarding";
 import {
   APPEARANCE_LAYOUTS,
+  TEMPLATE_PRESETS,
   FONT_CHOICES,
   PROFILE_CATEGORIES,
   SECTION_KINDS,
@@ -82,6 +83,17 @@ const LABEL_LAYOUTS: Record<"vertical" | "grid" | "masonry", string> = {
   vertical: "Vertical",
   grid: "Grid",
   masonry: "Masonry",
+};
+
+const TEMPLATE_LABELS: Record<string, string> = {
+  "minimal-dark": "Minimal Dark",
+  "neon-cyber": "Neon Cyber",
+  developer: "Developer",
+  "creative-designer": "Creative Designer",
+  "content-creator": "Content Creator",
+  gaming: "Gaming",
+  "glass-profile": "Glass Profile",
+  "elegant-minimal": "Elegant Minimal",
 };
 
 function SectionHeading({ title, note }: { title: string; note?: string }) {
@@ -251,6 +263,26 @@ export function EditorInspector(props: InspectorProps) {
             labels={LABEL_LAYOUTS}
             onChange={(layout) => props.onTheme({ layout })}
           />
+          <div className="mb-2">
+            <p className="text-[10px] text-white/38 uppercase tracking-[0.1em] mb-1">Template</p>
+            <select
+              aria-label="Template"
+              value={doc.theme.preset}
+              onChange={(event) =>
+                props.onTheme({
+                  preset: event.target.value as ThemePreset,
+                  background: event.target.value as ThemePreset,
+                  layout: APPEARANCE_LAYOUTS.find((l) => l === "vertical") ?? "vertical",
+                })}  
+              className="w-full rounded-md border border-white/12 bg-white/[0.04] px-2.5 py-1.5 text-xs text-white outline-none"
+            >
+              {TEMPLATE_PRESETS.map((template) => (
+                <option key={template} value={template} className="bg-[#111113]">
+                  {TEMPLATE_LABELS[template] || template}
+                </option>
+              ))}
+            </select>
+          </div>
           <FieldShell label="Text colour">
             <input
               type="color"
