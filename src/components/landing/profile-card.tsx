@@ -1,7 +1,25 @@
-import { BadgeCheck, Globe, Music2, Sparkles } from "lucide-react";
+import {
+  ArrowUpRight,
+  BadgeCheck,
+  Globe,
+  MapPin,
+  Music2,
+  Play,
+  Sparkles,
+} from "lucide-react";
 
 import type { ExampleProfile } from "@/config/profiles";
+import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
+
+const monogramTones = [
+  "bg-white/[0.07]",
+  "bg-white/[0.1]",
+  "bg-white/[0.05]",
+  "bg-white/[0.09]",
+];
+
+const bars = [8, 14, 6, 11];
 
 export function ProfileCard({
   profile,
@@ -15,54 +33,117 @@ export function ProfileCard({
   return (
     <article
       className={cn(
-        "flex h-full flex-col items-center rounded-2xl border border-white/10 bg-(--surface-dark) p-6 text-center text-white shadow-xl transition-all duration-300 hover:-translate-y-1",
+        "group relative flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-(--surface-dark) p-5 text-white shadow-[0_24px_50px_-30px_rgba(0,0,0,0.9)]",
         className,
       )}
     >
       <div
         aria-hidden="true"
-        className={cn(
-          "flex size-16 items-center justify-center rounded-xl border border-white/15 font-mono text-lg font-semibold tracking-[0.06em]",
-          index % 2 === 0 ? "bg-white/[0.06]" : "bg-white/[0.09]",
-        )}
-      >
-        {profile.initials}
-      </div>
+        className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-[radial-gradient(ellipse_at_50%_0%,oklch(1_0_0_/_0.12),transparent_70%)]"
+      />
 
-      <div className="mt-4 flex items-center justify-center gap-1.5">
-        <p className="truncate font-sans text-lg font-semibold tracking-tight">
-          {profile.name}
+      <header className="relative flex flex-col items-center text-center">
+        <div
+          aria-hidden="true"
+          className={cn(
+            "flex size-14 items-center justify-center rounded-xl border border-white/15 font-mono text-base font-semibold tracking-[0.08em]",
+            monogramTones[index % monogramTones.length],
+          )}
+        >
+          {profile.initials}
+        </div>
+
+        <div className="mt-3 flex max-w-full items-center justify-center gap-1.5">
+          <p className="truncate font-sans text-lg font-semibold tracking-tight">
+            {profile.name}
+          </p>
+          <BadgeCheck
+            aria-label="Verified"
+            className="size-4 shrink-0 text-white/80"
+          />
+        </div>
+
+        <p className="font-mono text-[11px] text-white/50">
+          @{profile.handle}
         </p>
-        <BadgeCheck aria-hidden="true" className="size-4 shrink-0 text-white/80" />
-      </div>
 
-      <p className="mt-0.5 font-mono text-xs text-white/55">@{profile.handle}</p>
+        <p className="mt-1 flex items-center justify-center gap-1 text-[11px] text-white/45">
+          <MapPin aria-hidden="true" className="size-3" />
+          {profile.location}
+        </p>
 
-      <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-white/75">
-        {profile.bio}
-      </p>
+        <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-white/70">
+          {profile.bio}
+        </p>
 
-      <div className="mt-4 flex items-center justify-center gap-2 text-white/70">
-        <span className="flex size-8 items-center justify-center rounded-full bg-white/10">
-          <Globe aria-hidden="true" className="size-3.5" />
-        </span>
-        <span className="flex size-8 items-center justify-center rounded-full bg-white/10">
-          <Music2 aria-hidden="true" className="size-3.5" />
-        </span>
-        <span className="flex size-8 items-center justify-center rounded-full bg-white/10">
-          <Sparkles aria-hidden="true" className="size-3.5" />
-        </span>
-      </div>
+        <ul className="mt-3 flex flex-wrap justify-center gap-1.5">
+          {profile.tags.map((tag) => (
+            <li
+              key={tag}
+              className="rounded-md border border-white/10 bg-white/[0.06] px-2 py-1 font-mono text-[9px] tracking-[0.1em] text-white/60 uppercase"
+            >
+              {tag}
+            </li>
+          ))}
+        </ul>
 
-      <div className="mt-auto w-full space-y-2 pt-5">
-        {profile.links.slice(0, 3).map((link) => (
+        <div className="mt-3 flex items-center justify-center gap-1.5 text-white/70">
+          <span className="flex size-7 items-center justify-center rounded-md bg-white/10">
+            <Globe aria-hidden="true" className="size-3.5" />
+          </span>
+          <span className="flex size-7 items-center justify-center rounded-md bg-white/10">
+            <Music2 aria-hidden="true" className="size-3.5" />
+          </span>
+          <span className="flex size-7 items-center justify-center rounded-md bg-white/10">
+            <Sparkles aria-hidden="true" className="size-3.5" />
+          </span>
+        </div>
+      </header>
+
+      <div className="mt-4 space-y-1.5">
+        {profile.links.map((link) => (
           <div
             key={link.label}
-            className="w-full truncate rounded-lg border border-white/10 bg-white/10 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-white/15"
+            className="flex items-center justify-between gap-2 rounded-lg border border-white/10 bg-white/[0.06] px-3 py-2.5"
           >
-            {link.label}
+            <span className="truncate text-xs font-medium text-white">
+              {link.label}
+            </span>
+            <span className="flex shrink-0 items-center gap-1 font-mono text-[9px] tracking-[0.12em] text-white/40 uppercase">
+              {link.meta}
+              <ArrowUpRight aria-hidden="true" className="size-3" />
+            </span>
           </div>
         ))}
+      </div>
+
+      <div className="mt-auto pt-3.5">
+        <div className="flex items-center gap-2.5 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-2">
+          <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-white text-black">
+            <Play aria-hidden="true" className="size-3 fill-current" />
+          </span>
+          <div className="min-w-0 flex-1 text-left">
+            <p className="truncate text-[11px] font-medium text-white">
+              {profile.track.title}
+            </p>
+            <p className="truncate text-[10px] text-white/45">
+              {profile.track.artist}
+            </p>
+          </div>
+          <span aria-hidden="true" className="flex shrink-0 items-end gap-[2px]">
+            {bars.map((height, barIndex) => (
+              <span
+                key={barIndex}
+                className="w-[2px] rounded-full bg-white/40"
+                style={{ height }}
+              />
+            ))}
+          </span>
+        </div>
+
+        <p className="mt-3 truncate text-center font-mono text-[9px] tracking-[0.16em] text-white/35 uppercase">
+          {siteConfig.profileDomain}/{profile.handle}
+        </p>
       </div>
     </article>
   );

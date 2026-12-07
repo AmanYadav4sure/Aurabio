@@ -5,6 +5,7 @@ export type ExampleProfile = {
   role: string;
   location: string;
   category: string;
+  tags: string[];
   bio: string;
   track: { title: string; artist: string };
   links: { label: string; meta: string }[];
@@ -29,6 +30,7 @@ export const exampleProfiles: ExampleProfile[] = [
     role: "Producer & visual artist",
     location: "Lisbon, PT",
     category: "Music",
+    tags: ["Music", "Live sets", "Mixing"],
     bio: "Making midnight music for daylight people. New EP out now.",
     track: { title: "Midnight Protocol", artist: "Luna Reyes" },
     links: [
@@ -51,6 +53,7 @@ export const exampleProfiles: ExampleProfile[] = [
     role: "Photographer",
     location: "Tokyo, JP",
     category: "Photography",
+    tags: ["Night work", "Prints", "Commissions"],
     bio: "Night photographs of Tokyo, printed on cotton rag. Commissions open.",
     track: { title: "Tokyo, 4:12 AM", artist: "Field notes" },
     links: [
@@ -73,6 +76,7 @@ export const exampleProfiles: ExampleProfile[] = [
     role: "Developer advocate",
     location: "Toronto, CA",
     category: "Development",
+    tags: ["Writing", "Open source", "Speaking"],
     bio: "Writes about the boring parts of shipping software. Maintains three small tools.",
     track: { title: "Lo-fi for shipping", artist: "Focus queue" },
     links: [
@@ -95,6 +99,7 @@ export const exampleProfiles: ExampleProfile[] = [
     role: "Stylist & creative director",
     location: "Milan, IT",
     category: "Fashion",
+    tags: ["Styling", "Campaigns", "Press"],
     bio: "Wardrobe direction and campaign styling for fashion houses. Selected work and press.",
     track: { title: "Backstage at Marni", artist: "Studio tape" },
     links: [
@@ -117,6 +122,7 @@ export const exampleProfiles: ExampleProfile[] = [
     role: "Streamer & game designer",
     location: "Manchester, UK",
     category: "Gaming",
+    tags: ["Streaming", "Game design", "Community"],
     bio: "Streams co-op runs on Thursdays. Building a small game about a haunted lighthouse.",
     track: { title: "Boss Run", artist: "Theo Blake" },
     links: [

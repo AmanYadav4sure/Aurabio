@@ -1,5 +1,18 @@
 # AuraBio Landing Page - Project Status
 
+## Update: richer portfolio cards + Explore directory (2026-12-07)
+
+- `ProfileCard` now carries a full page's worth of material: centred monogram, name with a verified mark, handle, location, bio, three category tags, a social row, three link rows with labels and actions, a now-playing bar with a small level meter and the profile address. It still renders at 320px in the landing rail and fills the 352px rail card without clipping.
+- `ExampleProfile` gained a `tags` array; no photos were reintroduced (initials monograms only).
+- `/explore` replaces the coming-soon placeholder with a real directory: search across name, handle, role and category, category filter chips, a live result count, a three-column grid of the specimen cards, and an empty state with a reset action.
+- Filters verified in the browser: "kai" returns one card, the Gaming filter returns Theo Blake, a nonsense query shows the empty state, and Reset restores all five. Mobile is a single column at 390px with no horizontal overflow.
+- `/explore` was added to the sitemap and its metadata is now indexable.
+- Verification: `npm run typecheck`, `npm run lint` (0 errors, 3 pre-existing warnings) and `npm run build` pass.
+
+### Still open from the phase 4-10 request
+
+Landing polish (04), deployment prep (05) and Clerk setup (06) were already done in earlier passes. Prompts 07-10 (auth experience polish, onboarding, database schema, Clerk identity sync) were started and the partial scaffolding was removed after the direction changed to the card design. They are not implemented yet.
+
 ## Update: credibility checklist pass (2026-12-07)
 
 Worked through the owner's do/don't list on every public page.
