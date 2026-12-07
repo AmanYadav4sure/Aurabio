@@ -10,10 +10,10 @@ import { z } from "zod";
  */
 const serverEnvSchema = z.object({
   DATABASE_URL: z.string().trim().min(1),
-  AWS_ENDPOINT_URL_S3: z.url({ protocol: /^https?$/ }),
-  AWS_ACCESS_KEY_ID: z.string().trim().min(1),
-  AWS_SECRET_ACCESS_KEY: z.string().trim().min(1),
-  AWS_REGION: z.string().trim().min(1),
+  AWS_ENDPOINT_URL_S3: z.string().trim().optional(),
+  AWS_ACCESS_KEY_ID: z.string().trim().optional(),
+  AWS_SECRET_ACCESS_KEY: z.string().trim().optional(),
+  AWS_REGION: z.string().trim().optional(),
   S3_BUCKET: z.string().trim().min(1).default("assets"),
 });
 

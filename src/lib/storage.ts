@@ -19,6 +19,12 @@ export function getStorageClient(): S3Client {
   if (!client) {
     const env = getServerEnv();
 
+    if (!env.AWS_ENDPOINT_URL_S3 || !env.AWS_ACCESS_KEY_ID || !env.AWS_SECRET_ACCESS_KEY || !env.AWS_REGION) {
+      throw new Error(
+        "S3 storage is not configured. Add AWS_ENDPOINT_URL_S3, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, and AWS_REGION to .env.local.",
+      );
+    }
+
     client = new S3Client({
       region: env.AWS_REGION,
       endpoint: env.AWS_ENDPOINT_URL_S3,
