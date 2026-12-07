@@ -26,6 +26,17 @@ export type AppearanceLayout = (typeof APPEARANCE_LAYOUTS)[number];
 
 export const THEME_PRESETS = ["noir", "paper", "slate"] as const;
 export type ThemePreset = (typeof THEME_PRESETS)[number];
+export const TEMPLATE_PRESETS = [
+  "minimal-dark",
+  "neon-cyber",
+  "developer",
+  "creative-designer",
+  "content-creator",
+  "gaming",
+  "glass-profile",
+  "elegant-minimal",
+] as const;
+export type TemplatePreset = (typeof TEMPLATE_PRESETS)[number];
 
 export const FONT_CHOICES = ["sans", "serif", "mono"] as const;
 export type FontChoice = (typeof FONT_CHOICES)[number];
@@ -66,6 +77,17 @@ export type SectionKind = (typeof SECTION_KINDS)[number];
 
 export const WIDGET_KINDS = ["music", "text", "link"] as const;
 export type WidgetKind = (typeof WIDGET_KINDS)[number];
+export const TEMPLATE_KINDS = [
+  "minimal-dark",
+  "neon-cyber",
+  "developer",
+  "creative-designer",
+  "content-creator",
+  "gaming",
+  "glass-profile",
+  "elegant-minimal",
+] as const;
+export type TemplateKind = (typeof TEMPLATE_KINDS)[number];
 
 export const DEFAULT_ACCENT = "#ffffff";
 
@@ -75,6 +97,7 @@ export type ProfileThemeState = {
   font: FontChoice;
   background: ThemePreset;
   layout: AppearanceLayout;
+  socialLayout: SocialDisplayLayout;
   effects: { grain: boolean; glow: boolean; blur: number; reducedMotion: boolean };
   cardOpacity: number;
   textColor: string;
@@ -122,6 +145,136 @@ export type ProfileDocument = {
   widgets: ProfileWidget[];
 };
 
+export type TemplateDefinition = {
+  id: TemplatePreset;
+  name: string;
+  description: string;
+  theme: Partial<ProfileThemeState>;
+};
+
+export const PROFILE_TEMPLATES: TemplateDefinition[] = [
+  {
+    id: "minimal-dark",
+    name: "Minimal Dark",
+    description: "Clean and focused. Black background, white text, subtle borders.",
+    theme: {
+      preset: "noir",
+      accent: "#ffffff",
+      font: "sans",
+      background: "noir",
+      layout: "vertical",
+      effects: { grain: false, glow: false, blur: 0, reducedMotion: false },
+      cardOpacity: 0.6,
+      textColor: "#ffffff",
+    },
+  },
+  {
+    id: "neon-cyber",
+    name: "Neon Cyber",
+    description: "Vibrant neon accents on a dark canvas. Tech-forward aesthetic.",
+    theme: {
+      preset: "slate",
+      accent: "#a855f7",
+      font: "mono",
+      background: "slate",
+      layout: "grid",
+      effects: { grain: false, glow: true, blur: 0, reducedMotion: false },
+      cardOpacity: 0.7,
+      textColor: "#e8e3f5",
+    },
+  },
+  {
+    id: "developer",
+    name: "Developer",
+    description: "Monospace typography, code-editor feel, GitHub integration ready.",
+    theme: {
+      preset: "slate",
+      accent: "#22d3ee",
+      font: "mono",
+      background: "slate",
+      layout: "vertical",
+      effects: { grain: false, glow: true, blur: 0, reducedMotion: false },
+      cardOpacity: 0.75,
+      textColor: "#e2e8f0",
+    },
+  },
+  {
+    id: "creative-designer",
+    name: "Creative Designer",
+    description: "Warm accents, serif typography, gallery-ready layout.",
+    theme: {
+      preset: "paper",
+      accent: "#e5c3a6",
+      font: "serif",
+      background: "paper",
+      layout: "masonry",
+      effects: { grain: false, glow: false, blur: 0, reducedMotion: false },
+      cardOpacity: 0.85,
+      textColor: "#17150f",
+    },
+  },
+  {
+    id: "content-creator",
+    name: "Content Creator",
+    description: "Social-first layout with prominent links and media sections.",
+    theme: {
+      preset: "noir",
+      accent: "#f472b6",
+      font: "sans",
+      background: "noir",
+      layout: "vertical",
+      effects: { grain: false, glow: true, blur: 0, reducedMotion: false },
+      cardOpacity: 0.65,
+      textColor: "#ffffff",
+    },
+  },
+  {
+    id: "gaming",
+    name: "Gaming",
+    description: "Dark, immersive, with glowing accents and bold typography.",
+    theme: {
+      preset: "noir",
+      accent: "#22c55e",
+      font: "sans",
+      background: "noir",
+      layout: "grid",
+      effects: { grain: true, glow: true, blur: 2, reducedMotion: false },
+      cardOpacity: 0.5,
+      textColor: "#ffffff",
+    },
+  },
+  {
+    id: "glass-profile",
+    name: "Glass Profile",
+    description: "Translucent glass cards over a gradient background.",
+    theme: {
+      preset: "slate",
+      accent: "#cfd6df",
+      font: "sans",
+      background: "slate",
+      layout: "vertical",
+      effects: { grain: false, glow: true, blur: 4, reducedMotion: false },
+      cardOpacity: 0.3,
+      textColor: "#eef1f6",
+    },
+  },
+  {
+    id: "elegant-minimal",
+    name: "Elegant Minimal",
+    description: "Refined typography, generous whitespace, classic elegance.",
+    theme: {
+      preset: "paper",
+      accent: "#8b7355",
+      font: "serif",
+      background: "paper",
+      layout: "vertical",
+      effects: { grain: false, glow: false, blur: 0, reducedMotion: false },
+      cardOpacity: 0.9,
+      textColor: "#17150f",
+    },
+  },
+];
+
 export const MAX_SOCIALS = 12;
 export const MAX_SECTIONS = 12;
 export const MAX_WIDGETS = 8;
@@ -146,6 +299,7 @@ export function createEmptyProfileDocument(): ProfileDocument {
       effects: { grain: false, glow: true, blur: 0, reducedMotion: false },
       cardOpacity: 0.8,
       textColor: "#ffffff",
+      socialLayout: "horizontal",
     },
     socials: [],
     sections: [],
@@ -324,6 +478,7 @@ export function normalizeProfileDocument(input: unknown): ProfileDocument {
   const background = asString(themeRecord.background, 16);
   const font = asString(themeRecord.font, 16);
   const layout = asString(themeRecord.layout, 16);
+  const socialLayout = asString(themeRecord.socialLayout, 16);
   const textColor = asString(themeRecord.textColor, 16);
   const category = asString(record.category, 32);
 
@@ -358,6 +513,7 @@ export function normalizeProfileDocument(input: unknown): ProfileDocument {
       font: isFontChoice(font) ? font : "sans",
       background: isThemePreset(background) ? background : "noir",
       layout: isAppearanceLayout(layout) ? layout : "vertical",
+      socialLayout: isAppearanceLayout(socialLayout) ? socialLayout : "horizontal",
       textColor: asString(textColor, 16) || "#ffffff",
       cardOpacity: asNumber(themeRecord.cardOpacity, 0.8),
       effects: {
@@ -381,6 +537,48 @@ export function normalizeProfileDocument(input: unknown): ProfileDocument {
     })),
   };
 }
+
+export function applyTemplate(
+  doc: ProfileDocument,
+  templateId: TemplatePreset,
+): ProfileDocument {
+  const template = PROFILE_TEMPLATES.find((t) => t.id === templateId);
+  if (!template) return doc;
+  return normalizeProfileDocument({
+    ...doc,
+    theme: { ...doc.theme, ...template.theme },
+  });
+}
+
+/** Detects a social platform from a URL. Returns null if not recognized. */
+export function detectSocialPlatform(url: string): SocialPlatform | null {
+  const raw = url.trim().toLowerCase();
+  if (!raw) return null;
+  const patterns: [RegExp, SocialPlatform][] = [
+    [/(^|\/\/)instagram\.com/i, "instagram"],
+    [/(^|\/\/)tiktok\.com/i, "tiktok"],
+    [/(^|\/\/)youtube\.com|youtu\.be/i, "youtube"],
+    [/(^|\/\/)x\.com|twitter\.com/i, "x"],
+    [/(^|\/\/)discord\.gg|discord\.com/i, "discord"],
+    [/(^|\/\/)github\.com/i, "github"],
+    [/(^|\/\/)linkedin\.com/i, "linkedin"],
+    [/(^|\/\/)twitch\.tv/i, "twitch"],
+    [/(^|\/\/)open\.spotify\.com/i, "spotify"],
+    [/(^|\/\/)t\.me|telegram\.org/i, "telegram"],
+    [/(^|\/\/)reddit\.com/i, "reddit"],
+    [/(^|\/\/)facebook\.com/i, "facebook"],
+    [/(^|\/\/)pinterest\.com/i, "pinterest"],
+  ];
+  for (const [pattern, platform] of patterns) {
+    if (pattern.test(raw)) return platform;
+  }
+  if (raw.startsWith("mailto:")) return "email";
+  if (raw.startsWith("http") && !raw.includes("/") === false) return "website";
+  return null;
+}
+
+export const SOCIAL_DISPLAY_LAYOUTS = ["horizontal", "grid", "vertical", "masonry"] as const;
+export type SocialDisplayLayout = (typeof SOCIAL_DISPLAY_LAYOUTS)[number];
 
 export function visibleSocials(doc: ProfileDocument): ProfileSocialLink[] {
   return doc.socials.filter((social) => social.visible);

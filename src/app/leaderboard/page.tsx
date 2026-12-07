@@ -1,0 +1,118 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Users, TrendingUp, ArrowUpRight } from "lucide-react";
+
+import { Container } from "@/components/layout/container";
+import { SectionHeading } from "@/components/landing/section-heading";
+import { cn } from "@/lib/utils";
+
+// Sample leaderboard data - in production this would come from Supabase
+const LEADERBOARD = [
+  { rank: 1, handle: "luna", name: "Luna Reyes", views: 12458, growth: "+12%" },
+  { rank: 2, handle: "kai", name: "Kai Nakamura", views: 9873, growth: "+8%" },
+  { rank: 3, handle: "imani", name: "Imani Cole", views: 8765, growth: "+5%" },
+  { rank: 4, handle: "sofia", name: "Sofia Marchetti", views: 7654, growth: "+3%" },
+  { rank: 5, handle: "theo", name: "Theo Blake", views: 6543, growth: "+2%" },
+] as const;
+
+export const metadata: Metadata = {
+  title: "Leaderboard",
+  description:
+    "See the most viewed and fastest-growing public profiles on AuraBio.",
+  alternates: { canonical: "/leaderboard" },
+};
+
+export default function LeaderboardPage() {
+  return (
+    <section
+      id="leaderboard"
+      aria-labelledby="leaderboard-heading"
+      className="relative isolate overflow-hidden"
+    >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_18%_-10%,oklch(1_0_0_/_0.55),transparent_58%)]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-grain opacity-[0.06] mix-blend-multiply"
+      />
+
+      <Container className="relative py-24 md:py-32">
+        <div className="max-w-6xl mx-auto">
+          <div className="mx-auto max-w-3xl text-center mb-16">
+            <h2
+              id="leaderboard-heading"
+              className="text-balance font-sans text-[clamp(2rem,4vw,3.5rem)] leading-[1.08] font-semibold tracking-[-0.02em] mb-4"
+            >
+              Leaderboard
+            </h2>
+            <p
+              className="text-lg text-body-lg leading-relaxed text-muted-foreground mb-8 max-w-2xl mx-auto"
+            >
+              The top public profiles this month, ranked by views and community growth.
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-border bg-background p-6 sm:p-8 lg:p-10">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left">
+                <thead>
+                  <tr className="border-b border-border border-white/5">
+                    <th className="text-xs font-medium uppercase tracking-[0.1em] text-muted-foreground p-4">
+                      Rank
+                    </th>
+                    <th className="text-left p-4">
+                      Profile
+                    </th>
+                    <th className="text-right p-4">
+                      Views
+                    </th>
+                    <th className="text-right p-4">
+                      Growth
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {LEADERBOARD.map((entry) => (
+                    <tr key={entry.rank} className="border-b border-border border-white/5 hover:bg-surface-raised">
+                      <td className="text-center p-4 font-medium">
+                        {entry.rank}
+                      </td>
+                      <td className="p-4">
+                        <div className="flex items-center gap-3">
+                          <div className="size-10 rounded-full bg-primary/10 text-primary/70 flex items-center justify-center">
+                            <Users className="size-4" aria-hidden="true" />
+                          </div>
+                          <div>
+                            <Link
+                              href={`/profile/${entry.handle}`}
+                              className="font-medium text-primary hover:underline"
+                            >
+                              {entry.name}
+                            </Link>
+                            <p className="text-xs text-muted-foreground">
+                              @{entry.handle}
+                            </p>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="text-right p-4 font-medium">
+                        {entry.views.toLocaleString()}
+                      </td>
+                      <td className="text-right p-4">
+                        <span className="text-green-400">
+                          {entry.growth}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </Container>
+    </section>
+  );
+}
