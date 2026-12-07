@@ -59,7 +59,6 @@ export function Features() {
           {features.map((feature) => (
             <SpotlightCard
               key={feature.title}
-              data-reveal
               theme="light"
               spotlightColor="#18181b"
               intensity={0.11}
@@ -84,7 +83,7 @@ export function Features() {
                 href="/create"
                 className={cn(
                   buttonVariants({ variant: "outline", size: "sm" }),
-                  "mt-7 self-start rounded-full px-5",
+                  "mt-7 self-start rounded-lg px-5",
                 )}
               >
                 Try it

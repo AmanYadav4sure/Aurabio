@@ -4,7 +4,7 @@ import { z } from "zod";
  * Runtime validation for public environment variables.
  *
  * Next.js only inlines variables prefixed with `NEXT_PUBLIC_`. Never add
- * secrets to this schema — server-only values belong in a separate module
+ * secrets to this schema. Server-only values belong in a separate module
  * that imports `server-only`.
  */
 const envSchema = z.object({

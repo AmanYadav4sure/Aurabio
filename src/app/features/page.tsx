@@ -37,7 +37,7 @@ export default function FeaturesPage() {
               href="/create"
               className={cn(
                 buttonVariants({ size: "xl" }),
-                "min-h-11 rounded-full bg-primary px-7 font-mono text-sm text-primary-foreground hover:bg-primary/90",
+                "min-h-11 rounded-lg bg-primary px-7 font-mono text-sm text-primary-foreground hover:bg-primary/90",
               )}
             >
               aurabio.app/yourname
@@ -47,7 +47,7 @@ export default function FeaturesPage() {
               href="/templates"
               className={cn(
                 buttonVariants({ variant: "outline", size: "xl" }),
-                "min-h-11 rounded-full border-border bg-background px-7 hover:bg-surface-raised",
+                "min-h-11 rounded-lg border-border bg-background px-7 hover:bg-surface-raised",
               )}
             >
               Browse templates

@@ -10,13 +10,6 @@ import { exampleProfiles, type ExampleProfile } from "@/config/profiles";
 
 const finishes = ["Chrome", "Bone", "Graphite", "Ink"] as const;
 
-const avatars = [
-  "/avatars/pfp-3.jpg",
-  "/avatars/pfp-2.png",
-  "/avatars/pfp-1.png",
-  "/avatars/pfp-4.png",
-];
-
 function TemplateTile({
   profile,
   index,
@@ -24,19 +17,18 @@ function TemplateTile({
   profile: ExampleProfile;
   index: number;
 }) {
-  const avatar = avatars[index % avatars.length];
   const finish = finishes[index % finishes.length];
 
   return (
     <div className="flex h-full flex-col justify-between bg-[#0b0d12] p-6 text-white">
       <div>
         <div className="flex items-center gap-3">
-          <img
-            src={avatar}
-            alt=""
-            draggable={false}
-            className="pointer-events-none size-11 shrink-0 rounded-full border border-white/20 object-cover"
-          />
+          <div
+            aria-hidden="true"
+            className="flex size-11 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/[0.06] font-mono text-xs font-semibold tracking-[0.06em]"
+          >
+            {profile.initials}
+          </div>
           <div className="min-w-0">
             <p className="truncate font-sans text-base font-semibold tracking-tight">
               {profile.name}
@@ -55,7 +47,7 @@ function TemplateTile({
           {profile.links.slice(0, 3).map((link) => (
             <div
               key={link.label}
-              className="flex items-center justify-between gap-2 rounded-full border border-white/10 bg-white/10 px-3.5 py-2 text-[11px] font-medium"
+              className="flex items-center justify-between gap-2 rounded-lg border border-white/10 bg-white/10 px-3.5 py-2 text-[11px] font-medium"
             >
               <span className="truncate">{link.label}</span>
               <span className="shrink-0 font-mono text-[9px] tracking-[0.1em] text-white/45 uppercase">
@@ -70,7 +62,7 @@ function TemplateTile({
         <span className="font-mono text-[9px] tracking-[0.18em] text-white/45 uppercase">
           {profile.category}
         </span>
-        <span className="rounded-full bg-white px-3 py-1 text-[10px] font-semibold text-black">
+        <span className="rounded-md bg-white px-3 py-1 text-[10px] font-semibold text-black">
           {finish}
         </span>
       </div>

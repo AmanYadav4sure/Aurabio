@@ -1,5 +1,20 @@
 # AuraBio Landing Page - Project Status
 
+## Update: credibility checklist pass (2026-12-07)
+
+Worked through the owner's do/don't list on every public page.
+
+- **No pill buttons.** Every navigation and action button is now `rounded-lg` (14px) or a 12px radius on the specular CTA. Only circular icon buttons, dots, swatches and avatars keep a full radius.
+- **No em dashes.** 0 left in `src` (metadata titles now use a colon, prose uses commas and full stops).
+- **No AI photos.** All portrait images and the four avatar files are gone; profile cards, the preview, the template gallery and the hero use initials monograms instead. `public/` no longer holds images. The unused `hero-profile-card.tsx` and the WebGL `hero-scene.tsx` were deleted.
+- **No fake metrics.** The hero mock no longer invents "14,820 views, +18% this week"; it says counts start after publishing. No testimonials or customer counters exist.
+- **Concrete hero copy.** H1 is "Everything you make, on one page." with a specific sub-line, and the tagline is "Your links, work and music on one page." The hero's secondary button now goes to `/templates`, not the placeholder `/explore`.
+- **Calmer scrolling.** `motion-orchestrator.tsx` no longer loads Lenis or ScrollTrigger: no smooth-scroll hijack, no scroll-triggered reveals. Only a short hero entrance remains, and it is skipped for reduced motion. The now-inert `data-reveal` attributes were removed.
+- **Legal pages.** `/privacy` and `/terms` exist with honest preview-stage copy, a shared `legal-page.tsx` shell, footer links under a Legal nav, and sitemap entries.
+- **Favicon / domain.** `src/app/icon.svg` is still the monochrome favicon; every canonical and copy reference uses `aurabio.app`.
+- Verification: `npm run typecheck` and `npm run build` pass (`/privacy` and `/terms` in the route table); `npm run lint` reports 0 errors and 3 warnings (all pre-existing). In the browser the home page renders 0 `<img>` elements, buttons measure 14px/12px radius, footer legal links resolve, and there is no horizontal overflow at 1280 or 390.
+- Not verified: the hero entrance animation and the specular/glare hover effects were seen only as still frames because the preview tab pauses animation frames.
+
 ## Update: React Bits components + compact CTA (2026-12-07)
 
 - Four React Bits components now live in `src/components/bits/`: `SpotlightCard` (feature grid), `DepthCarousel` (templates gallery), `SpecularButton` (closing CTA) and `GlareHover` (home link cards). They were pulled from the `reactbits.dev/r/<Component>-TS-CSS` registry and adapted to TypeScript-clean, project-local files.

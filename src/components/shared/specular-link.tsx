@@ -25,7 +25,7 @@ export function SpecularLink({
   return (
     <SpecularButton
       size="md"
-      radius={999}
+      radius={12}
       tint={dark ? "#141416" : "#ffffff"}
       tintOpacity={1}
       textColor={dark ? "#f6f6f4" : "#1d1d1f"}

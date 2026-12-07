@@ -17,7 +17,7 @@ export default function RouteError({
     <ErrorState
       code="Something broke"
       title="That was not supposed to happen."
-      description="An unexpected error interrupted this page. Try again — if it keeps happening, the issue is on our side."
+      description="An unexpected error interrupted this page. Try again. If it keeps happening, the issue is on our side."
     >
       <Button
         variant="gradient"

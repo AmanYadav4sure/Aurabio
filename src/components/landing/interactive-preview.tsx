@@ -153,7 +153,7 @@ export function InteractivePreview() {
             <Button
               type="button"
               onClick={copyLink}
-              className="min-h-11 w-full rounded-full bg-primary text-primary-foreground hover:bg-primary/90"
+              className="min-h-11 w-full rounded-lg bg-primary text-primary-foreground hover:bg-primary/90"
             >
               <Copy className="size-4" />
               Copy profile link
@@ -174,12 +174,13 @@ export function InteractivePreview() {
               />
 
               <div className="relative mx-auto max-w-md rounded-2xl border border-white/15 bg-white/[0.06] p-6 text-center backdrop-blur-md">
-                <img
-                  src="/avatars/pfp-3.jpg"
-                  alt={profile.name}
-                  className="mx-auto size-16 rounded-full border border-white/25 object-cover"
+                <div
+                  aria-hidden="true"
+                  className="mx-auto flex size-16 items-center justify-center rounded-xl border border-white/25 bg-white/[0.06] font-mono text-lg font-semibold tracking-[0.06em]"
                   style={{ boxShadow: `0 0 28px -6px ${accent.value}` }}
-                />
+                >
+                  {profile.initials}
+                </div>
 
                 <div className="mt-4 flex items-center justify-center gap-1.5">
                   <p className="font-sans text-xl font-semibold tracking-tight">
@@ -218,7 +219,7 @@ export function InteractivePreview() {
                   {profile.links.slice(0, 3).map((link) => (
                     <div
                       key={link.label}
-                      className="flex items-center justify-between rounded-full border border-white/10 bg-white/10 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-white/15"
+                      className="flex items-center justify-between rounded-lg border border-white/10 bg-white/10 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-white/15"
                     >
                       <span className="truncate">{link.label}</span>
                       <ArrowUpRight aria-hidden="true" className="size-3.5 shrink-0 text-white/60" />

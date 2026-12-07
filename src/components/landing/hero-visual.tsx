@@ -10,8 +10,8 @@ const sidebarItems = [
 const statTiles = [
   { label: "Username", value: "@alex", sub: "aurabio.app/alex" },
   { label: "Alias", value: "alex.dev", sub: "Custom domain" },
-  { label: "UID", value: "#0042", sub: "Early member" },
-  { label: "Profile Views", value: "14,820", sub: "+18% this week" },
+  { label: "Finish", value: "Chrome", sub: "One of four" },
+  { label: "Privacy", value: "Private", sub: "No tracking pixels" },
 ] as const;
 
 const mobileCards = [
@@ -111,40 +111,16 @@ export function HeroVisual() {
                 <div className="mt-3 rounded-xl border border-white/10 bg-white/[0.03] p-3.5">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-medium text-white/80">
-                      Profile Views
+                      Profile views
                     </span>
                     <span className="font-mono text-[11px] text-white/50">
-                      Last 30 days
+                      After you publish
                     </span>
                   </div>
-                  <svg
-                    viewBox="0 0 360 90"
-                    className="mt-2 h-20 w-full overflow-visible"
-                    aria-hidden="true"
-                  >
-                    <defs>
-                      <linearGradient
-                        id="views-area"
-                        x1="0"
-                        y1="0"
-                        x2="0"
-                        y2="1"
-                      >
-                        <stop offset="0%" stopColor="#ffffff" stopOpacity="0.28" />
-                        <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
-                      </linearGradient>
-                    </defs>
-                    <path
-                      d="M0 72 C 45 64, 70 42, 115 48 C 160 54, 195 22, 240 28 C 285 34, 320 12, 360 16 L 360 90 L 0 90 Z"
-                      fill="url(#views-area)"
-                    />
-                    <path
-                      d="M0 72 C 45 64, 70 42, 115 48 C 160 54, 195 22, 240 28 C 285 34, 320 12, 360 16"
-                      fill="none"
-                      stroke="#ffffff"
-                      strokeWidth="2"
-                    />
-                  </svg>
+                  <p className="mt-2 text-xs leading-relaxed text-white/45">
+                    Counts start when your page goes live. Nothing is measured
+                    before that.
+                  </p>
                 </div>
               </div>
             </div>

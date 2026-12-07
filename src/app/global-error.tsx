@@ -22,7 +22,7 @@ export default function GlobalError({
           <ErrorState
             code="Something broke"
             title="The app hit an unexpected error."
-            description="This one reached the root of the app, so the page could not render. Try again — the error has been surfaced for investigation."
+            description="This one reached the root of the app, so the page could not render. Try again. The error has been surfaced for investigation."
           >
             <Button
               variant="gradient"

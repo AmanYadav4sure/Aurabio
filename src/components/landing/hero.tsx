@@ -23,12 +23,12 @@ export function Hero() {
           <h1 className="font-sans text-4xl leading-[1.05] font-semibold tracking-[-0.02em] sm:text-6xl lg:text-7xl">
             <span className="block overflow-hidden pb-[0.06em]">
               <span data-hero-intro="line" className="block">
-                Your presence.
+                Everything you make,
               </span>
             </span>
             <span className="block overflow-hidden pb-[0.06em]">
               <span data-hero-intro="line" className="block">
-                Beautifully put together
+                on one page
                 <span className="text-foreground/45">.</span>
               </span>
             </span>
@@ -38,7 +38,7 @@ export function Hero() {
             data-hero-intro="copy"
             className="mx-auto mt-4 max-w-xl text-lg leading-[1.47] font-medium text-muted-foreground sm:text-xl"
           >
-            One beautiful page for your work, socials, and projects.
+            Links, portfolio, shop and latest track behind one address you can put in any bio.
           </p>
 
           <div
@@ -49,20 +49,20 @@ export function Hero() {
               href="/create"
               className={cn(
                 buttonVariants({ size: "xl" }),
-                "min-h-11 rounded-full bg-primary px-7 font-mono text-sm text-primary-foreground hover:bg-primary/90",
+                "min-h-11 rounded-lg bg-primary px-7 font-mono text-sm text-primary-foreground hover:bg-primary/90",
               )}
             >
               aurabio.app/yourname
               <ArrowUpRight aria-hidden="true" />
             </Link>
             <Link
-              href="/explore"
+              href="/templates"
               className={cn(
                 buttonVariants({ variant: "outline", size: "xl" }),
-                "min-h-11 rounded-full border-border bg-background px-7 hover:bg-surface-raised",
+                "min-h-11 rounded-lg border-border bg-background px-7 hover:bg-surface-raised",
               )}
             >
-              Explore profiles
+              See templates
             </Link>
           </div>
         </div>

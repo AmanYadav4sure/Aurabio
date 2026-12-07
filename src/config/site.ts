@@ -10,9 +10,9 @@ export const siteConfig = {
   name: "AuraBio",
   url: appUrl,
   profileDomain: env.NEXT_PUBLIC_PROFILE_DOMAIN,
-  tagline: "Your presence. Beautifully put together.",
+  tagline: "Your links, work and music on one page.",
   description:
-    "Your work, your socials, your projects, your personality. Bring everything that makes you, you into one beautiful page.",
+    "One page for your links, portfolio, shop and latest track. Pick a handle, choose a finish, share one address.",
   keywords: [
     "AuraBio",
     "profile page",
@@ -35,6 +35,10 @@ export const siteConfig = {
     { label: "Examples", href: "/templates#examples" },
     { label: "FAQ", href: "/#faq" },
     { label: "Design system", href: "/design" },
+  ],
+  legal: [
+    { label: "Privacy", href: "/privacy" },
+    { label: "Terms", href: "/terms" },
   ],
   demoHandle: "luna",
 } as const;

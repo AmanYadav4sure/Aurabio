@@ -3,13 +3,6 @@ import { BadgeCheck, Globe, Music2, Sparkles } from "lucide-react";
 import type { ExampleProfile } from "@/config/profiles";
 import { cn } from "@/lib/utils";
 
-const avatars = [
-  "/avatars/pfp-3.jpg",
-  "/avatars/pfp-2.png",
-  "/avatars/pfp-1.png",
-  "/avatars/pfp-4.png",
-];
-
 export function ProfileCard({
   profile,
   index = 0,
@@ -19,7 +12,6 @@ export function ProfileCard({
   index?: number;
   className?: string;
 }) {
-  const avatarSrc = avatars[index % avatars.length];
   return (
     <article
       className={cn(
@@ -27,11 +19,15 @@ export function ProfileCard({
         className,
       )}
     >
-      <img
-        src={avatarSrc}
-        alt={profile.name}
-        className="size-16 rounded-full border border-white/20 object-cover"
-      />
+      <div
+        aria-hidden="true"
+        className={cn(
+          "flex size-16 items-center justify-center rounded-xl border border-white/15 font-mono text-lg font-semibold tracking-[0.06em]",
+          index % 2 === 0 ? "bg-white/[0.06]" : "bg-white/[0.09]",
+        )}
+      >
+        {profile.initials}
+      </div>
 
       <div className="mt-4 flex items-center justify-center gap-1.5">
         <p className="truncate font-sans text-lg font-semibold tracking-tight">
@@ -62,7 +58,7 @@ export function ProfileCard({
         {profile.links.slice(0, 3).map((link) => (
           <div
             key={link.label}
-            className="w-full truncate rounded-full border border-white/10 bg-white/10 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-white/15"
+            className="w-full truncate rounded-lg border border-white/10 bg-white/10 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-white/15"
           >
             {link.label}
           </div>

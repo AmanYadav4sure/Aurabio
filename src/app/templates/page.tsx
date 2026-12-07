@@ -36,7 +36,7 @@ export default function TemplatesPage() {
               href="/create"
               className={cn(
                 buttonVariants({ size: "xl" }),
-                "min-h-11 rounded-full bg-primary px-7 font-mono text-sm text-primary-foreground hover:bg-primary/90",
+                "min-h-11 rounded-lg bg-primary px-7 font-mono text-sm text-primary-foreground hover:bg-primary/90",
               )}
             >
               Claim your handle
@@ -46,7 +46,7 @@ export default function TemplatesPage() {
               href="/features"
               className={cn(
                 buttonVariants({ variant: "outline", size: "xl" }),
-                "min-h-11 rounded-full border-border bg-background px-7 hover:bg-surface-raised",
+                "min-h-11 rounded-lg border-border bg-background px-7 hover:bg-surface-raised",
               )}
             >
               See the features

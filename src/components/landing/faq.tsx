@@ -25,7 +25,7 @@ const faqs = [
   {
     question: "Will it be fast on a phone?",
     answer:
-      "Pages are server-rendered and the 3D hero is optional. The layout works without JavaScript and respects reduced-motion settings.",
+      "Pages are server-rendered, images are sized before they arrive, and the layout works without JavaScript. Animations stop when the visitor asks for reduced motion."
   },
   {
     question: "Which platforms will connect?",

@@ -42,7 +42,7 @@ export function FinalCta() {
             <SpecularLink href="/create" label="Claim your handle" />
             <Link
               href="/templates"
-              className="inline-flex min-h-10 items-center gap-2 rounded-full px-1 text-sm font-medium text-paper-foreground/75 underline-offset-4 transition-colors hover:text-paper-foreground hover:underline"
+              className="inline-flex min-h-10 items-center gap-2 text-sm font-medium text-paper-foreground/75 underline-offset-4 transition-colors hover:text-paper-foreground hover:underline"
             >
               Browse templates
               <ArrowUpRight aria-hidden="true" className="size-3.5" />

@@ -62,10 +62,7 @@ export function Customization() {
           />
         </div>
 
-        <div
-          data-reveal
-          className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2"
-        >
+        <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2">
           <div className="relative flex flex-col items-center justify-between overflow-hidden rounded-2xl border border-border bg-surface-raised px-6 py-10 text-center sm:px-10 sm:py-12">
             <div
               aria-hidden="true"
@@ -82,7 +79,7 @@ export function Customization() {
                 href="/design"
                 className={cn(
                   buttonVariants({ variant: "outline", size: "sm" }),
-                  "mt-6 rounded-full px-5",
+                  "mt-6 rounded-lg px-5",
                 )}
               >
                 View tokens
@@ -118,7 +115,7 @@ export function Customization() {
                 href="/create"
                 className={cn(
                   buttonVariants({ size: "sm" }),
-                  "mt-6 rounded-full bg-foreground px-5 text-background hover:bg-foreground/90",
+                  "mt-6 rounded-lg bg-foreground px-5 text-background hover:bg-foreground/90",
                 )}
               >
                 Pick a finish

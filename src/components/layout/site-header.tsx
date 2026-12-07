@@ -57,7 +57,7 @@ export function SiteHeader() {
                   type="button"
                   className={cn(
                     buttonVariants({ size: "sm" }),
-                    "hidden h-9 rounded-full bg-foreground px-4 text-background hover:bg-foreground/90 sm:inline-flex",
+                    "hidden h-9 rounded-lg bg-foreground px-4 text-background hover:bg-foreground/90 sm:inline-flex",
                   )}
                 >
                   {create.label}
@@ -89,7 +89,7 @@ function SignedOutFallback() {
         href="/create"
         className={cn(
           buttonVariants({ size: "sm" }),
-          "hidden h-9 rounded-full bg-foreground px-4 text-background hover:bg-foreground/90 sm:inline-flex",
+          "hidden h-9 rounded-lg bg-foreground px-4 text-background hover:bg-foreground/90 sm:inline-flex",
         )}
       >
         {create.label}

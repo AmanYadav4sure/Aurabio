@@ -32,7 +32,7 @@ export const exampleProfiles: ExampleProfile[] = [
     bio: "Making midnight music for daylight people. New EP out now.",
     track: { title: "Midnight Protocol", artist: "Luna Reyes" },
     links: [
-      { label: "Nightdrive — new EP", meta: "Listen" },
+      { label: "Nightdrive: new EP", meta: "Listen" },
       { label: "Tour dates", meta: "2026" },
       { label: "Studio diary", meta: "Read" },
     ],

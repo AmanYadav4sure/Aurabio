@@ -91,7 +91,7 @@ export function MobileNav() {
           {!isLoaded ? (
             <div
               aria-hidden="true"
-              className="h-11 w-full rounded-full bg-surface"
+              className="h-11 w-full rounded-lg bg-surface"
             />
           ) : isSignedIn ? (
             <div className="flex items-center justify-between gap-4">
@@ -106,7 +106,7 @@ export function MobileNav() {
                 <button
                   type="button"
                   onClick={close}
-                  className="flex h-11 w-full items-center justify-center rounded-full border border-border text-sm font-medium transition-colors hover:bg-surface focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  className="flex h-11 w-full items-center justify-center rounded-lg border border-border text-sm font-medium transition-colors hover:bg-surface focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 >
                   Sign in
                 </button>
@@ -117,7 +117,7 @@ export function MobileNav() {
                   onClick={close}
                   className={cn(
                     buttonVariants({ size: "lg" }),
-                    "h-11 w-full rounded-full bg-foreground px-5 text-background hover:bg-foreground/90",
+                    "h-11 w-full rounded-lg bg-foreground px-5 text-background hover:bg-foreground/90",
                   )}
                 >
                   {create.label}

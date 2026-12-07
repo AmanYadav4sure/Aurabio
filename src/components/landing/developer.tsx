@@ -95,14 +95,14 @@ export function Developer() {
 
           <div className="overflow-hidden rounded-2xl bg-(--surface-dark) p-6 text-white lg:col-span-7">
             <div className="flex items-center justify-between gap-3">
-              <div className="inline-flex rounded-full bg-white/10 p-1">
+              <div className="inline-flex rounded-lg bg-white/10 p-1">
                 {(["request", "response"] as const).map((key) => (
                   <button
                     key={key}
                     type="button"
                     onClick={() => setTab(key)}
                     className={cn(
-                      "rounded-full px-3.5 py-1 text-xs font-medium capitalize transition-colors",
+                      "rounded-md px-3.5 py-1 text-xs font-medium capitalize transition-colors",
                       tab === key
                         ? "bg-white text-black"
                         : "text-white/70 hover:text-white",
@@ -117,7 +117,7 @@ export function Developer() {
                 type="button"
                 onClick={copySnippet}
                 aria-label="Copy code snippet"
-                className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-white/20"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-white/20"
               >
                 {copied ? (
                   <Check className="size-3.5" aria-hidden="true" />

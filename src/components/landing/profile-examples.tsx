@@ -36,7 +36,7 @@ export function ProfileExamples() {
           />
           <Link
             href="/explore"
-            className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-background px-5 text-sm font-medium text-foreground transition-colors hover:bg-surface-raised"
+            className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-background px-5 text-sm font-medium text-foreground transition-colors hover:bg-surface-raised"
           >
             Open directory
             <ArrowUpRight aria-hidden="true" className="size-4" />
@@ -66,7 +66,7 @@ export function ProfileExamples() {
                     <span className="font-sans text-xl font-semibold tracking-tight sm:text-2xl">
                       {item.name}
                     </span>
-                    <span className="rounded-full bg-surface-raised px-3 py-1 text-xs font-medium text-muted-foreground">
+                    <span className="rounded-md bg-surface-raised px-3 py-1 text-xs font-medium text-muted-foreground">
                       {item.category}
                     </span>
                   </button>

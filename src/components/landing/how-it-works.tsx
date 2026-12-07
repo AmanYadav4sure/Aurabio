@@ -51,7 +51,6 @@ export function HowItWorks() {
           {steps.map((step, index) => (
             <li
               key={step.number}
-              data-reveal
               className={cn(
                 "border-b border-border py-8 md:border-r md:border-b-0 md:px-7",
                 index === 0 && "md:pl-0",
