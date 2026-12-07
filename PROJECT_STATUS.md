@@ -1,5 +1,14 @@
 # AuraBio Landing Page - Project Status
 
+## Update: React Bits components + compact CTA (2026-12-07)
+
+- Four React Bits components now live in `src/components/bits/`: `SpotlightCard` (feature grid), `DepthCarousel` (templates gallery), `SpecularButton` (closing CTA) and `GlareHover` (home link cards). They were pulled from the `reactbits.dev/r/<Component>-TS-CSS` registry and adapted to TypeScript-clean, project-local files.
+- The closing CTA is now a compact band: heading, one line of copy, the specular button and a text link. It is 286px tall at 1280 and 342px at 390 (it was 846px), and the oversized preview card, eyebrow and assurances row are gone.
+- `SpecularButton` renders a `<button>` because its light is drawn on a canvas, so `src/components/shared/specular-link.tsx` navigates with `router.push` instead of nesting a button inside a link. Clicking it reaches `/create`.
+- `GlareHover` wraps the two home link cards with a low-opacity dark sheen; the cards keep a hairline border supplied by the component.
+- Verification: `npm run typecheck`, `npm run lint` (0 errors) and `npm run build` pass. The CTA reports 286px/342px heights, a 44px-tall button, one WebGL2 canvas and no horizontal overflow at 1280 and 390; the button click navigates to `/create`.
+- Not verified: the specular sweep and glare hover are animated on pointer movement and the preview tab reports itself hidden (animation frames paused), so only the resting frame was seen.
+
 ## Update: Features and Templates pages (2026-12-07)
 
 - The navbar now has three real routes: `/explore`, `/features`, `/templates` (previously Features and Templates were home-page anchors).
