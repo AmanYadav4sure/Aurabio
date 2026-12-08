@@ -9,6 +9,7 @@ import { InteractivePreview } from "@/components/landing/interactive-preview";
 import { MusicSocial } from "@/components/landing/music-social";
 import { PageIntro } from "@/components/landing/page-intro";
 import { buttonVariants } from "@/components/ui/button";
+import { profileAddress } from "@/lib/urls";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -40,7 +41,7 @@ export default function FeaturesPage() {
                 "min-h-11 rounded-lg bg-primary px-7 font-mono text-sm text-primary-foreground hover:bg-primary/90",
               )}
             >
-              aurabio.app/yourname
+              {profileAddress("yourname")}
               <ArrowUpRight aria-hidden="true" />
             </Link>
             <Link

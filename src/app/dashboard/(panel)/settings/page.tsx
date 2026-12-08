@@ -1,7 +1,14 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { auth, currentUser } from "@clerk/nextjs/server";
 import { getSessionProfile } from "@/lib/identity";
+import { getProfileDiscovery } from "@/lib/services/profile-service";
+import {
+  getAccountOverview,
+  getNotificationPrefs,
+} from "@/lib/services/settings-service";
+import { SettingsForm } from "./settings-form";
 
 export const metadata = {
   title: "Settings",
@@ -16,6 +23,12 @@ export default async function SettingsPage() {
   if (!profile) redirect("/onboarding");
   if (!profile.onboarding_completed_at) redirect("/onboarding");
 
+  const [prefs, overview, discoverable] = await Promise.all([
+    getNotificationPrefs(profile.id),
+    getAccountOverview(profile.id),
+    getProfileDiscovery(profile.id),
+  ]);
+
   return (
     <div className="space-y-6">
       <header>
@@ -25,14 +38,17 @@ export default async function SettingsPage() {
         <h1 className="mt-2 text-2xl font-semibold tracking-tight text-white md:text-3xl">
           Account settings
         </h1>
+        <p className="mt-1 text-sm text-white/55">
+          Account details, privacy, notifications and deletion.
+        </p>
       </header>
 
-      <section className="rounded-2xl border border-white/8 bg-white/[0.025] p-5 space-y-3">
+      <section className="grid gap-3 rounded-2xl border border-white/8 bg-white/[0.025] p-5 sm:grid-cols-3">
         <div>
           <p className="font-mono text-[10px] tracking-[0.16em] text-white/40 uppercase">
             Email
           </p>
-          <p className="mt-1 text-sm text-white/85">
+          <p className="mt-1 truncate text-sm text-white/85">
             {user?.primaryEmailAddress?.emailAddress ?? "Not available"}
           </p>
         </div>
@@ -43,14 +59,64 @@ export default async function SettingsPage() {
           <p className="mt-1 text-sm text-white/85">
             {profile.username ?? "Not set"}
           </p>
+          <Link
+            href="/dashboard/profile"
+            className="mt-1 inline-block text-[11px] text-white/45 underline-offset-4 hover:text-white hover:underline"
+          >
+            Manage username and profile
+          </Link>
         </div>
         <div>
           <p className="font-mono text-[10px] tracking-[0.16em] text-white/40 uppercase">
             Account ID
           </p>
-          <p className="mt-1 font-mono text-xs text-white/55">{profile.clerk_user_id}</p>
+          <p className="mt-1 truncate font-mono text-xs text-white/55">
+            {profile.clerk_user_id}
+          </p>
         </div>
       </section>
+
+      <section className="grid gap-3 sm:grid-cols-3">
+        {[
+          {
+            href: "/dashboard/integrations",
+            label: "Integrations",
+            value: `${overview.connectedIntegrations} connected`,
+          },
+          {
+            href: "/dashboard/domains",
+            label: "Domains",
+            value: `${overview.verifiedDomains} of ${overview.domains} verified`,
+          },
+          {
+            href: "/dashboard/editor",
+            label: "Uploads",
+            value: `${overview.mediaCount} files`,
+          },
+        ].map((item) => (
+          <Link
+            key={item.label}
+            href={item.href}
+            className="rounded-2xl border border-white/8 bg-white/[0.025] p-4 transition-colors hover:bg-white/[0.045]"
+          >
+            <p className="font-mono text-[10px] tracking-[0.16em] text-white/40 uppercase">
+              {item.label}
+            </p>
+            <p className="mt-1 text-sm text-white/80">{item.value}</p>
+            <p className="mt-2 text-[11px] text-white/35">Manage →</p>
+          </Link>
+        ))}
+      </section>
+
+      <SettingsForm
+        profile={{
+          username: profile.username,
+          isVisible: profile.is_visible,
+          isPublished: profile.is_published,
+          discoverable,
+        }}
+        prefs={prefs}
+      />
     </div>
   );
 }

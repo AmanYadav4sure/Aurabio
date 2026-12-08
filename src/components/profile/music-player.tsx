@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, useEffect, useCallback } from "react";
-import { Play, Pause, Volume2, VolumeX } from "lucide-react";
+import { Play, Pause, Volume2, VolumeX, AlertCircle } from "lucide-react";
 
 export type MusicWidgetConfig = {
   title: string;
@@ -10,6 +10,11 @@ export type MusicWidgetConfig = {
   coverArt?: string;
 };
 
+/**
+ * HTML5 audio with no autoplay. Playback only starts from an explicit press,
+ * and a missing or unplayable file shows an inline message instead of a silent
+ * broken control.
+ */
 export function MusicPlayer({
   config,
   accent,
@@ -23,6 +28,10 @@ export function MusicPlayer({
   const [progress, setProgress] = useState(0);
   const [duration, setDuration] = useState(0);
   const [muted, setMuted] = useState(false);
+  // Remember which source failed instead of resetting state in an effect, so
+  // a corrected URL recovers without a remount.
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const unavailable = !config.url || failedUrl === config.url;
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -30,19 +39,31 @@ export function MusicPlayer({
 
     const onTimeUpdate = () => {
       setProgress(audio.currentTime);
-      setDuration(audio.duration || 0);
+      if (Number.isFinite(audio.duration)) setDuration(audio.duration);
+    };
+    const onDurationChange = () => {
+      if (Number.isFinite(audio.duration)) setDuration(audio.duration);
     };
     const onEnded = () => setIsPlaying(false);
+    const onError = () => {
+      setFailedUrl(config.url);
+      setIsPlaying(false);
+    };
 
     audio.addEventListener("timeupdate", onTimeUpdate);
+    audio.addEventListener("durationchange", onDurationChange);
     audio.addEventListener("ended", onEnded);
+    audio.addEventListener("error", onError);
     audio.volume = volume;
 
     return () => {
       audio.removeEventListener("timeupdate", onTimeUpdate);
+      audio.removeEventListener("durationchange", onDurationChange);
       audio.removeEventListener("ended", onEnded);
+      audio.removeEventListener("error", onError);
+      audio.pause();
     };
-  }, [volume]);
+  }, [volume, config.url]);
 
   useEffect(() => {
     if (audioRef.current) {
@@ -52,42 +73,48 @@ export function MusicPlayer({
 
   const togglePlay = useCallback(() => {
     const audio = audioRef.current;
-    if (!audio) return;
+    if (!audio || unavailable) return;
     if (isPlaying) {
       audio.pause();
       setIsPlaying(false);
     } else {
-      audio.play().catch(() => {
-        // Autoplay prevented by browser — user must interact
-      });
-      setIsPlaying(true);
+      audio
+        .play()
+        .then(() => setIsPlaying(true))
+        .catch(() => {
+          // Autoplay policies or an unplayable source: keep the UI paused.
+          setIsPlaying(false);
+        });
     }
-  }, [isPlaying]);
+  }, [isPlaying, unavailable]);
 
-  const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleSeek = (event: React.ChangeEvent<HTMLInputElement>) => {
     const audio = audioRef.current;
     if (!audio) return;
-    const time = parseFloat(e.target.value);
+    const time = Number.parseFloat(event.target.value);
     audio.currentTime = time;
     setProgress(time);
   };
 
   const formatTime = (seconds: number) => {
-    if (!isFinite(seconds)) return "0:00";
+    if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
     const m = Math.floor(seconds / 60);
     const s = Math.floor(seconds % 60);
     return `${m}:${s.toString().padStart(2, "0")}`;
   };
 
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-white/10 bg-white/[0.045] px-3.5 py-3">
-      <audio ref={audioRef} src={config.url} preload="metadata" />
+    <div className="flex w-full flex-col gap-2">
+      {config.url && !unavailable ? (
+        <audio ref={audioRef} src={config.url} preload="metadata" />
+      ) : null}
 
       <div className="flex items-center gap-3">
         {config.coverArt ? (
+          // eslint-disable-next-line @next/next/no-img-element
           <img
             src={config.coverArt}
-            alt={config.title}
+            alt=""
             width={40}
             height={40}
             className="size-10 shrink-0 rounded-lg object-cover"
@@ -104,17 +131,21 @@ export function MusicPlayer({
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium">{config.title}</p>
           <p className="truncate text-[11px] text-white/40">
-            {config.artist || "Now playing"}
+            {unavailable ? "Track unavailable" : config.artist || "Now playing"}
           </p>
         </div>
 
         <button
+          type="button"
           onClick={togglePlay}
-          className="flex size-8 shrink-0 items-center justify-center rounded-full transition-colors"
+          disabled={unavailable}
+          className="flex size-8 shrink-0 items-center justify-center rounded-full transition-opacity disabled:opacity-40"
           style={{ backgroundColor: accent || "#ffffff", color: "#0a0a0a" }}
-          aria-label={isPlaying ? "Pause" : "Play"}
+          aria-label={unavailable ? "Track unavailable" : isPlaying ? "Pause" : "Play"}
         >
-          {isPlaying ? (
+          {unavailable ? (
+            <AlertCircle className="size-3.5" aria-hidden="true" />
+          ) : isPlaying ? (
             <Pause className="size-3.5" aria-hidden="true" />
           ) : (
             <Play className="size-3.5 fill-current" aria-hidden="true" />
@@ -122,54 +153,63 @@ export function MusicPlayer({
         </button>
       </div>
 
-      {/* Progress bar */}
-      <div className="flex items-center gap-2">
-        <span className="w-8 text-right font-mono text-[9px] text-white/30">
-          {formatTime(progress)}
-        </span>
-        <input
-          type="range"
-          min={0}
-          max={duration || 1}
-          step={0.1}
-          value={progress}
-          onChange={handleSeek}
-          className="h-1 flex-1 cursor-pointer appearance-none rounded-full bg-white/10 accent-white"
-          aria-label="Seek"
-        />
-        <span className="w-8 font-mono text-[9px] text-white/30">
-          {formatTime(duration)}
-        </span>
-      </div>
+      {unavailable ? (
+        <p className="text-[10px] leading-relaxed text-white/35" role="status">
+          This track could not be loaded. Check the file or URL in the editor.
+        </p>
+      ) : (
+        <>
+          {/* Progress bar */}
+          <div className="flex items-center gap-2">
+            <span className="w-8 text-right font-mono text-[9px] text-white/30">
+              {formatTime(progress)}
+            </span>
+            <input
+              type="range"
+              min={0}
+              max={duration || 1}
+              step={0.1}
+              value={progress}
+              onChange={handleSeek}
+              className="h-1 flex-1 cursor-pointer appearance-none rounded-full bg-white/10 accent-white"
+              aria-label="Seek"
+            />
+            <span className="w-8 font-mono text-[9px] text-white/30">
+              {formatTime(duration)}
+            </span>
+          </div>
 
-      {/* Volume control */}
-      <div className="flex items-center gap-2">
-        <button
-          onClick={() => setMuted(!muted)}
-          className="text-white/40 transition-colors hover:text-white"
-          aria-label={muted ? "Unmute" : "Mute"}
-        >
-          {muted ? (
-            <VolumeX className="size-3.5" aria-hidden="true" />
-          ) : (
-            <Volume2 className="size-3.5" aria-hidden="true" />
-          )}
-        </button>
-        <input
-          type="range"
-          min={0}
-          max={1}
-          step={0.01}
-          value={muted ? 0 : volume}
-          onChange={(e) => {
-            const v = parseFloat(e.target.value);
-            setVolume(v);
-            setMuted(v === 0);
-          }}
-          className="h-1 w-20 cursor-pointer appearance-none rounded-full bg-white/10 accent-white"
-          aria-label="Volume"
-        />
-      </div>
+          {/* Volume control */}
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setMuted((current) => !current)}
+              className="text-white/40 transition-colors hover:text-white"
+              aria-label={muted ? "Unmute" : "Mute"}
+            >
+              {muted ? (
+                <VolumeX className="size-3.5" aria-hidden="true" />
+              ) : (
+                <Volume2 className="size-3.5" aria-hidden="true" />
+              )}
+            </button>
+            <input
+              type="range"
+              min={0}
+              max={1}
+              step={0.01}
+              value={muted ? 0 : volume}
+              onChange={(event) => {
+                const value = Number.parseFloat(event.target.value);
+                setVolume(value);
+                setMuted(value === 0);
+              }}
+              className="h-1 w-20 cursor-pointer appearance-none rounded-full bg-white/10 accent-white"
+              aria-label="Volume"
+            />
+          </div>
+        </>
+      )}
     </div>
   );
 }

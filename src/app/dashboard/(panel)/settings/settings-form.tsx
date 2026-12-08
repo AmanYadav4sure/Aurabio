@@ -1,0 +1,225 @@
+"use client";
+
+import { SignOutButton } from "@clerk/nextjs";
+import { useActionState, useState } from "react";
+
+import {
+  DarkButton,
+  DarkInput,
+  ToggleField,
+} from "@/components/dashboard/form-controls";
+import {
+  deleteAccountAction,
+  updateNotificationsAction,
+  type SettingsActionState,
+} from "./actions";
+import {
+  toggleDiscovery,
+  togglePublish,
+  toggleVisibility,
+} from "../profile/actions";
+
+const initial: SettingsActionState = { ok: false, message: "" };
+
+export function SettingsForm({
+  profile,
+  prefs,
+}: {
+  profile: {
+    username: string | null;
+    isVisible: boolean;
+    isPublished: boolean;
+    discoverable: boolean;
+  };
+  prefs: {
+    securityAlerts: boolean;
+    productUpdates: boolean;
+    weeklyDigest: boolean;
+  };
+}) {
+  const [visible, setVisible] = useState(profile.isVisible);
+  const [published, setPublished] = useState(profile.isPublished);
+  const [discoverable, setDiscoverable] = useState(profile.discoverable);
+  const [notice, setNotice] = useState("");
+  const [notificationsState, notificationsAction, notificationsPending] =
+    useActionState(updateNotificationsAction, initial);
+  const [deleteState, deleteAction, deletePending] = useActionState(
+    deleteAccountAction,
+    initial,
+  );
+
+  return (
+    <div className="space-y-6">
+      <section className="space-y-4 rounded-2xl border border-white/8 bg-white/[0.025] p-5">
+        <div>
+          <h2 className="text-sm font-medium text-white">Privacy and discovery</h2>
+          <p className="mt-1 text-xs text-white/45">
+            These controls are the same as the ones on your profile page.
+          </p>
+        </div>
+
+        <ToggleField
+          label="Visible on the web"
+          hint="Turn off to hide the page without deleting it."
+          checked={visible}
+          onChange={async (next) => {
+            setVisible(next);
+            const result = await toggleVisibility(next);
+            if (!result.ok) {
+              setVisible(!next);
+              setNotice(result.message);
+            }
+          }}
+        />
+
+        <ToggleField
+          label="Published"
+          hint="Publishing snapshots your latest saved content for visitors."
+          checked={published}
+          onChange={async (next) => {
+            setPublished(next);
+            const result = await togglePublish(next);
+            if (!result.ok) {
+              setPublished(!next);
+              setNotice(result.message);
+            }
+          }}
+        />
+
+        <ToggleField
+          label="Show in Explore"
+          hint="Turn off to keep the page public but unlisted."
+          checked={discoverable}
+          onChange={async (next) => {
+            setDiscoverable(next);
+            const result = await toggleDiscovery(next);
+            if (!result.ok) {
+              setDiscoverable(!next);
+              setNotice(result.message);
+            }
+          }}
+        />
+
+        {notice ? <p className="text-xs text-amber-200">{notice}</p> : null}
+      </section>
+
+      <form action={notificationsAction} className="space-y-4 rounded-2xl border border-white/8 bg-white/[0.025] p-5">
+        <div>
+          <h2 className="text-sm font-medium text-white">Notifications</h2>
+          <p className="mt-1 text-xs text-white/45">
+            Stored with your profile. Security alerts are always recommended.
+          </p>
+        </div>
+
+        <label className="flex items-start gap-2.5 text-sm text-white/75">
+          <input
+            type="checkbox"
+            name="securityAlerts"
+            defaultChecked={prefs.securityAlerts}
+            className="mt-0.5 size-4 rounded border-white/20 bg-black/30"
+          />
+          <span>
+            Security alerts
+            <span className="block text-xs text-white/35">
+              Sign-in and account changes.
+            </span>
+          </span>
+        </label>
+
+        <label className="flex items-start gap-2.5 text-sm text-white/75">
+          <input
+            type="checkbox"
+            name="productUpdates"
+            defaultChecked={prefs.productUpdates}
+            className="mt-0.5 size-4 rounded border-white/20 bg-black/30"
+          />
+          <span>
+            Product updates
+            <span className="block text-xs text-white/35">
+              Occasional changes to the editor and platform.
+            </span>
+          </span>
+        </label>
+
+        <label className="flex items-start gap-2.5 text-sm text-white/75">
+          <input
+            type="checkbox"
+            name="weeklyDigest"
+            defaultChecked={prefs.weeklyDigest}
+            className="mt-0.5 size-4 rounded border-white/20 bg-black/30"
+          />
+          <span>
+            Weekly digest
+            <span className="block text-xs text-white/35">
+              A summary of your profile views.
+            </span>
+          </span>
+        </label>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <DarkButton type="submit" variant="primary" disabled={notificationsPending}>
+            {notificationsPending ? "Saving…" : "Save preferences"}
+          </DarkButton>
+          {notificationsState.message ? (
+            <span
+              className={`text-xs ${
+                notificationsState.ok ? "text-emerald-200" : "text-red-300"
+              }`}
+            >
+              {notificationsState.message}
+            </span>
+          ) : null}
+        </div>
+      </form>
+
+      <section className="space-y-3 rounded-2xl border border-white/8 bg-white/[0.025] p-5">
+        <h2 className="text-sm font-medium text-white">Session</h2>
+        <div className="flex flex-wrap items-center gap-3">
+          <SignOutButton redirectUrl="/">
+            <DarkButton type="button">Sign out</DarkButton>
+          </SignOutButton>
+          <span className="text-xs text-white/40">
+            You will be returned to the home page.
+          </span>
+        </div>
+      </section>
+
+      <form
+        action={deleteAction}
+        className="space-y-3 rounded-2xl border border-red-400/20 bg-red-400/[0.04] p-5"
+      >
+        <div>
+          <h2 className="text-sm font-medium text-red-100">Delete account</h2>
+          <p className="mt-1 max-w-xl text-xs leading-relaxed text-red-100/55">
+            Permanently deletes your profile, editor content, uploaded images,
+            analytics, reports, integrations, domains and reserved mappings,
+            then removes the sign-in account. This cannot be undone.
+          </p>
+        </div>
+        <label className="block text-xs text-red-100/70">
+          Type <span className="font-mono">delete my account</span> to confirm
+          <DarkInput
+            name="confirm"
+            autoComplete="off"
+            required
+            className="mt-1 h-9 max-w-xs"
+          />
+        </label>
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="submit"
+            disabled={deletePending}
+            className="inline-flex h-9 items-center rounded-lg bg-red-400/20 px-3 text-xs font-medium text-red-100 disabled:opacity-50"
+          >
+            {deletePending ? "Deleting…" : "Delete my account"}
+          </button>
+          {deleteState.message ? (
+            <span className="max-w-md text-xs text-red-200">
+              {deleteState.message}
+            </span>
+          ) : null}
+        </div>
+      </form>
+    </div>
+  );
+}

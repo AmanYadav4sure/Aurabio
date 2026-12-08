@@ -2,7 +2,11 @@ import { redirect } from "next/navigation";
 
 import { ProfileForm } from "./profile-form";
 import { getSessionProfile } from "@/lib/identity";
-import { loadProfileDocument } from "@/lib/services/profile-service";
+import {
+  getProfileDiscovery,
+  hasUnpublishedChanges,
+  loadProfileDocument,
+} from "@/lib/services/profile-service";
 
 export const metadata = {
   title: "Profile",
@@ -14,8 +18,15 @@ export default async function ProfilePage() {
   if (!profile) redirect("/sign-in?redirect_url=/dashboard/profile");
   if (!profile.onboarding_completed_at) redirect("/onboarding");
 
-  const doc = await loadProfileDocument(profile.clerk_user_id);
+  const [doc, discoverable] = await Promise.all([
+    loadProfileDocument(profile.clerk_user_id),
+    getProfileDiscovery(profile.id),
+  ]);
   if (!doc) redirect("/onboarding");
+
+  const unpublishedChanges = profile.is_published
+    ? await hasUnpublishedChanges(profile.id, doc)
+    : false;
 
   return (
     <div className="space-y-6">
@@ -36,6 +47,8 @@ export default async function ProfilePage() {
           display_name: profile.display_name,
           is_published: profile.is_published,
           is_visible: profile.is_visible,
+          discoverable,
+          hasUnpublishedChanges: unpublishedChanges,
         }}
         doc={{
           headline: doc.headline,

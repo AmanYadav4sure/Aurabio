@@ -24,6 +24,37 @@ export function errorResponse(error: unknown, event: string): Response {
   );
 }
 
+/**
+ * Rejects cross-site state-changing requests. Browsers send Origin on POST and
+ * PUT; when it is absent (curl, server-to-server) a same-origin fetch hint is
+ * accepted, and a missing hint is treated as non-browser traffic.
+ */
+export function isSameOriginRequest(request: Request): boolean {
+  const origin = request.headers.get("origin");
+  if (!origin) {
+    const site = request.headers.get("sec-fetch-site");
+    return site === null || site === "same-origin" || site === "none";
+  }
+
+  try {
+    // Behind a proxy the internal request URL can use a different hostname
+    // (for example localhost while the browser uses 127.0.0.1). The Host the
+    // browser actually sent is the correct comparison here.
+    const hostHeader =
+      request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+    const requestHost = hostHeader ?? new URL(request.url).host;
+    return new URL(origin).host === requestHost;
+  } catch {
+    return false;
+  }
+}
+
+export function assertSameOrigin(request: Request): void {
+  if (!isSameOriginRequest(request)) {
+    throw new AppError(403, "Requests must come from the site.", "forbidden");
+  }
+}
+
 /** Shared body parsing so every route rejects malformed JSON the same way. */
 export async function readJson(request: Request): Promise<unknown> {
   try {

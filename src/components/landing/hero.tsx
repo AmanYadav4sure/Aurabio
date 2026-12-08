@@ -4,6 +4,7 @@ import { ArrowUpRight } from "lucide-react";
 import { HeroVisual } from "@/components/landing/hero-visual";
 import { Container } from "@/components/layout/container";
 import { buttonVariants } from "@/components/ui/button";
+import { profileAddress } from "@/lib/urls";
 import { cn } from "@/lib/utils";
 
 export function Hero() {
@@ -52,7 +53,7 @@ export function Hero() {
                 "min-h-11 rounded-lg bg-primary px-7 font-mono text-sm text-primary-foreground hover:bg-primary/90",
               )}
             >
-              aurabio.app/yourname
+              {profileAddress("yourname")}
               <ArrowUpRight aria-hidden="true" />
             </Link>
             <Link

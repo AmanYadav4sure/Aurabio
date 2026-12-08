@@ -3,7 +3,12 @@ import { z } from "zod";
 import { setPublishing, setVisibility } from "@/lib/services/profile-service";
 import { requireUserId } from "@/lib/server/auth";
 import { AppError } from "@/lib/server/errors";
-import { errorResponse, logEvent, readJson } from "@/lib/server/http";
+import {
+  assertSameOrigin,
+  errorResponse,
+  logEvent,
+  readJson,
+} from "@/lib/server/http";
 import { enforceRateLimit } from "@/lib/server/rate-limit";
 
 const publishSchema = z.object({
@@ -13,6 +18,7 @@ const publishSchema = z.object({
 
 export async function POST(request: Request): Promise<Response> {
   try {
+    assertSameOrigin(request);
     const userId = await requireUserId();
     enforceRateLimit(`publish:${userId}`, 20, 60_000);
 

@@ -7,7 +7,7 @@ const steps = [
   {
     number: "01",
     title: "Claim it",
-    detail: `Reserve the handle you want. The preview works now; accounts and the editor open next.`,
+    detail: "Create an account and choose an available handle for your page.",
   },
   {
     number: "02",

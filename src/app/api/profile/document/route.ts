@@ -2,7 +2,12 @@ import { normalizeProfileDocument } from "@/lib/profile-document";
 import { saveProfileDocument } from "@/lib/services/profile-service";
 import { requireUserId } from "@/lib/server/auth";
 import { AppError, fieldErrors } from "@/lib/server/errors";
-import { errorResponse, logEvent, readJson } from "@/lib/server/http";
+import {
+  assertSameOrigin,
+  errorResponse,
+  logEvent,
+  readJson,
+} from "@/lib/server/http";
 import { enforceRateLimit } from "@/lib/server/rate-limit";
 import { profileDocumentSchema } from "@/lib/validation/profile";
 
@@ -12,6 +17,7 @@ import { profileDocumentSchema } from "@/lib/validation/profile";
  */
 export async function PUT(request: Request): Promise<Response> {
   try {
+    assertSameOrigin(request);
     const userId = await requireUserId();
     enforceRateLimit(`document:${userId}`, 90, 60_000);
 

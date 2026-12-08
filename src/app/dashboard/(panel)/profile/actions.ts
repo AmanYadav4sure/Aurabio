@@ -5,10 +5,17 @@ import { revalidatePath } from "next/cache";
 import { auth } from "@clerk/nextjs/server";
 import { z } from "zod";
 
-import { getSessionProfile, claimUsername, UsernameTakenError } from "@/lib/identity";
-import { setPublishing, setVisibility, saveProfileDocument } from "@/lib/services/profile-service";
+import { getSessionProfile, UsernameTakenError } from "@/lib/identity";
+import {
+  changeUsername,
+  setDiscoverable,
+  setPublishing,
+  setVisibility,
+  saveProfileDocument,
+} from "@/lib/services/profile-service";
 import { loadProfileDocument } from "@/lib/services/profile-service";
 import { sanitizeImageUrl } from "@/lib/profile-document";
+import { AppError } from "@/lib/server/errors";
 import { profileBasicsSchema } from "@/lib/validation/profile";
 
 export type ProfileActionState = {
@@ -85,7 +92,7 @@ export async function claimHandle(
   }
 
   try {
-    await claimUsername(session.userId, parsed.data);
+    await changeUsername(session.userId, parsed.data);
   } catch (error) {
     if (error instanceof UsernameTakenError) {
       return { ok: false, message: "That handle is already taken." };
@@ -111,6 +118,36 @@ export async function toggleVisibility(
   return { ok: true, message: visible ? "Profile visible." : "Profile hidden." };
 }
 
+export async function toggleDiscovery(
+  discoverable: boolean,
+): Promise<ProfileActionState> {
+  const session = await auth();
+  if (!session.userId) {
+    return { ok: false, message: "You must be signed in." };
+  }
+
+  try {
+    await setDiscoverable(session.userId, discoverable);
+  } catch (error) {
+    return {
+      ok: false,
+      message:
+        error instanceof AppError
+          ? error.message
+          : "Could not update discovery. Try again.",
+    };
+  }
+
+  revalidatePath("/dashboard/profile");
+  revalidatePath("/explore");
+  return {
+    ok: true,
+    message: discoverable
+      ? "Your profile can appear in Explore."
+      : "Your profile is hidden from Explore.",
+  };
+}
+
 export async function togglePublish(
   publish: boolean,
 ): Promise<ProfileActionState> {
@@ -118,7 +155,19 @@ export async function togglePublish(
   if (!session.userId) {
     return { ok: false, message: "You must be signed in." };
   }
-  await setPublishing(session.userId, publish);
+
+  try {
+    await setPublishing(session.userId, publish);
+  } catch (error) {
+    return {
+      ok: false,
+      message:
+        error instanceof AppError
+          ? error.message
+          : "Could not update publishing. Try again.",
+    };
+  }
+
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/profile");
   return {

@@ -15,6 +15,8 @@ import {
 } from "@/components/editor/editor-state";
 import {
   DEFAULT_THEME,
+  MAX_SOCIALS,
+  applyTemplate,
   enabledWidgets,
   getMusicWidget,
   moveItem,
@@ -22,11 +24,29 @@ import {
   type ProfileDocument,
   type ProfileSection,
   type ProfileSocialLink,
+  type SocialPlatform,
   type ProfileWidget,
+  type TemplatePreset,
+  type WidgetKind,
 } from "@/lib/profile-document";
 import { cn } from "@/lib/utils";
 
 const AUTOSAVE_DELAY = 900;
+
+/** Starter config for each widget kind; every value is plain text. */
+const WIDGET_DEFAULTS: Record<WidgetKind, Record<string, string>> = {
+  music: { title: "", artist: "", url: "" },
+  text: { title: "", body: "" },
+  link: { title: "", url: "" },
+  clock: { title: "Local time" },
+  date: { title: "Today" },
+  views: { title: "Profile views" },
+  socials: { title: "Elsewhere" },
+  gallery: { title: "Gallery", images: "" },
+  skills: { title: "Skills", items: "" },
+  projects: { title: "Projects", items: "" },
+  github: { title: "GitHub", username: "", repos: "3" },
+};
 
 function newId(): string {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
@@ -75,6 +95,11 @@ export function EditorShell({
     [apply],
   );
 
+  const chooseTemplate = useCallback(
+    (template: TemplatePreset) => apply(applyTemplate(docRef.current, template)),
+    [apply],
+  );
+
   const patchSocial = useCallback(
     (id: string, partial: Partial<ProfileSocialLink>) => {
       apply({
@@ -87,10 +112,11 @@ export function EditorShell({
     [apply],
   );
 
-  const addSocial = useCallback(() => {
+  const addSocial = useCallback((platform: SocialPlatform = "website") => {
+    if (docRef.current.socials.length >= MAX_SOCIALS) return;
     const social: ProfileSocialLink = {
       id: newId(),
-      platform: "website",
+      platform,
       url: "",
       label: "",
       position: docRef.current.socials.length,
@@ -180,13 +206,13 @@ export function EditorShell({
   );
 
   const addWidget = useCallback(
-    (kind: "text" | "link") => {
+    (kind: WidgetKind) => {
       const widget: ProfileWidget = {
         id: newId(),
         kind,
         position: docRef.current.widgets.length,
         enabled: true,
-        config: kind === "link" ? { title: "", url: "" } : { title: "", body: "" },
+        config: { ...WIDGET_DEFAULTS[kind] },
       };
       apply({
         ...docRef.current,
@@ -427,6 +453,7 @@ export function EditorShell({
               panel={state.panel}
               onPatch={patch}
               onTheme={patchTheme}
+              onApplyTemplate={chooseTemplate}
               onAddSocial={addSocial}
               onSocial={patchSocial}
               onRemoveSocial={removeSocial}

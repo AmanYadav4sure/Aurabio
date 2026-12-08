@@ -12,6 +12,9 @@ import {
   Plug,
   Settings,
   Sparkles,
+  PanelsTopLeft,
+  Award,
+  Images,
   UserCircle2,
 } from "lucide-react";
 
@@ -20,6 +23,9 @@ import { cn } from "@/lib/utils";
 const ITEMS = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
   { href: "/dashboard/editor", label: "Edit profile", icon: Sparkles },
+  { href: "/dashboard/templates", label: "Templates", icon: PanelsTopLeft },
+  { href: "/dashboard/badges", label: "Badges", icon: Award },
+  { href: "/dashboard/media", label: "Media library", icon: Images },
   { href: "/dashboard/profile", label: "Profile", icon: UserCircle2 },
   { href: "/dashboard/editor?panel=appearance", label: "Appearance", icon: Palette },
   { href: "/dashboard/editor?panel=music", label: "Music", icon: Music2 },

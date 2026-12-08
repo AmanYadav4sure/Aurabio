@@ -10,17 +10,17 @@ const faqs = [
   {
     question: "When can I claim a handle?",
     answer:
-      "Accounts open in the next milestone. Until then the create route is a placeholder; nothing you type there is stored.",
+      "Create an account, then choose an available handle during setup. Your handle becomes your profile address.",
   },
   {
     question: "Can I use my own domain?",
     answer:
-      "That is the plan. You will point a domain you own at your page and aurabio will handle certificates and redirects. It is not live in this preview.",
+      "You can add a domain in the dashboard and verify ownership with a DNS record. Your hosting provider must also configure the domain and its TLS certificate before it will serve your page.",
   },
   {
     question: "What can I put on the profile?",
     answer:
-      "Links, sections, a track, images, video and writing. The editor opens with accounts, so the profile content here is example material.",
+      "Links, sections, music, images, video and writing. Sign in to edit your page; the profiles shown here are examples.",
   },
   {
     question: "Will it be fast on a phone?",
@@ -30,7 +30,7 @@ const faqs = [
   {
     question: "Which platforms will connect?",
     answer:
-      "Spotify, Instagram, YouTube and X are designed. Account linking is not live yet; the handles on this page are examples.",
+      "You can show public GitHub repositories by connecting a GitHub username. Other provider connections are listed in the dashboard with their current availability.",
   },
   {
     question: "Is there an API?",

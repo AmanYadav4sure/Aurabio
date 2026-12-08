@@ -1,375 +1,357 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import {
-  ArrowUpRight,
-  Check,
-  X,
-  Zap,
-  Sparkles,
-  Crown,
-  Globe,
-  Music2,
-  Palette,
-  Shield,
-  Headphones,
-  Lock,
-  Infinity,
-} from "lucide-react";
+import { ArrowUpRight, Check, X } from "lucide-react";
 
-import { Container } from "@/components/layout/container";
-import { SectionHeading } from "@/components/landing/section-heading";
 import { SpotlightCard } from "@/components/bits/spotlight-card";
+import { Container } from "@/components/layout/container";
 import { buttonVariants } from "@/components/ui/button";
+import { siteConfig } from "@/config/site";
+import { profileAddress } from "@/lib/urls";
 import { cn } from "@/lib/utils";
 
-const PLANS = [
-  {
-    id: "free",
-    name: "Free",
-    price: "$0",
-    period: "forever",
-    description: "Start building your personal profile page today. No credit card required.",
-    icon: Zap,
-    features: [
-      { text: "1 profile section", included: true },
-      { text: "Basic customization", included: true },
-      { text: "Avatar & banner", included: true },
-      { text: "Social links", included: true },
-      { text: "Community discovery", included: true },
-      { text: "Unlimited sections", included: false },
-      { text: "All theme presets", included: false },
-      { text: "Music player", included: false },
-      { text: "Custom domain", included: false },
-    ],
-    cta: "Get started free",
-    highlighted: false,
-  },
-  {
-    id: "pro",
-    name: "Pro",
-    price: "$19",
-    period: "/ month",
-    description: "Full access to all templates, themes and advanced features.",
-    icon: Crown,
-    features: [
-      { text: "Unlimited sections", included: true },
-      { text: "All theme presets", included: true },
-      { text: "Advanced customization", included: true },
-      { text: "Music player", included: true },
-      { text: "GitHub integration", included: true },
-      { text: "Custom domain", included: true },
-      { text: "Priority support", included: true },
-      { text: "Analytics dashboard", included: true },
-      { text: "Remove branding", included: true },
-    ],
-    cta: "Start Pro trial",
-    highlighted: true,
-  },
-] as const;
+const FREE_FEATURES = [
+  { label: "1 profile page", included: true },
+  { label: "3 starter templates", included: true },
+  { label: "Social links", included: true },
+  { label: "Music player", included: true },
+  { label: "Basic effects", included: true },
+  { label: "All 8 templates", included: false },
+  { label: "Custom domain", included: false },
+  { label: "GitHub repositories", included: false },
+  { label: "Analytics", included: false },
+];
 
-const FAQS = [
+const PRO_FEATURES = [
+  { label: "Unlimited pages", included: true },
+  { label: "All 8 templates", included: true },
+  { label: "Social links & widgets", included: true },
+  { label: "Music player", included: true },
+  { label: "Advanced effects & backgrounds", included: true },
+  { label: "GitHub repository cards", included: true },
+  { label: "Custom domain", included: true },
+  { label: "Analytics dashboard", included: true },
+  { label: "Priority support", included: true },
+];
+
+const COMPARISON = [
+  { feature: "Profile pages", free: "1", pro: "Unlimited" },
+  { feature: "Templates", free: "3", pro: "All 8" },
+  { feature: "Social links", free: "✓", pro: "✓" },
+  { feature: "Music player", free: "✓", pro: "✓" },
+  { feature: "Effects & backgrounds", free: "Basic", pro: "Advanced" },
+  { feature: "GitHub repository cards", free: "—", pro: "✓" },
+  { feature: "Custom domain", free: "—", pro: "✓" },
+  { feature: "Analytics dashboard", free: "—", pro: "✓" },
+  { feature: "Priority support", free: "—", pro: "✓" },
+];
+
+const FAQ = [
   {
-    q: "Can I switch plans at any time?",
-    a: "Yes. Upgrade or downgrade whenever you want — changes take effect immediately and we prorate billing.",
+    question: "Can I cancel anytime?",
+    answer:
+      "Yes. Pro is billed monthly and you can cancel from your dashboard at any time. You keep access until the end of the current billing period.",
   },
   {
-    q: "Is there a free trial for Pro?",
-    a: "Absolutely. Start a 14-day free trial of Pro with no credit card required.",
+    question: "Do I lose my profile if I downgrade?",
+    answer:
+      "No. Your content stays exactly as it is. Pro-only features such as the custom domain and GitHub cards simply stop displaying until you upgrade again.",
   },
   {
-    q: "What happens if I cancel?",
-    a: "Your profile stays live on the Free plan. You keep all your content — you just lose Pro-only features.",
+    question: "Is there a free trial?",
+    answer:
+      "You can use the free plan for as long as you like with no credit card required. Pro includes a 14-day trial when you first subscribe.",
   },
   {
-    q: "Do you offer student discounts?",
-    a: "Yes — email us with a valid .edu address and we'll apply 50% off Pro.",
+    question: "What payment methods do you accept?",
+    answer:
+      "All major credit and debit cards through our payment provider. Billing details are never stored on our servers.",
   },
-] as const;
+];
 
 export const metadata: Metadata = {
   title: "Pricing",
-  description:
-    "Choose the plan that fits your profile. Free to start, Pro for full creative control.",
+  description: `Free to start, $19/month for Pro. One page for your links, work and music on ${siteConfig.name}.`,
   alternates: { canonical: "/pricing" },
 };
 
+function FeatureList({
+  features,
+  tone,
+}: {
+  features: typeof FREE_FEATURES;
+  tone: "light" | "dark";
+}) {
+  return (
+    <ul
+      className={cn(
+        "mt-7 flex flex-col gap-3 border-t pt-6",
+        tone === "dark" ? "border-white/12" : "border-border",
+      )}
+    >
+      {features.map((feature) => (
+        <li key={feature.label} className="flex items-center gap-3 text-sm">
+          <span
+            className={cn(
+              "flex size-5 shrink-0 items-center justify-center rounded-full",
+              feature.included
+                ? tone === "dark"
+                  ? "bg-white text-black"
+                  : "bg-foreground text-background"
+                : tone === "dark"
+                  ? "bg-white/[0.06] text-white/30"
+                  : "bg-surface-raised text-muted-foreground/50",
+            )}
+          >
+            {feature.included ? (
+              <Check className="size-3" aria-hidden="true" />
+            ) : (
+              <X className="size-3" aria-hidden="true" />
+            )}
+          </span>
+          <span
+            className={cn(
+              feature.included
+                ? tone === "dark"
+                  ? "text-white/85"
+                  : "text-foreground/80"
+                : tone === "dark"
+                  ? "text-white/35"
+                  : "text-muted-foreground/60",
+            )}
+          >
+            {feature.label}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export default function PricingPage() {
   return (
-    <section
-      id="pricing"
-      aria-labelledby="pricing-heading"
-      className="relative isolate overflow-hidden"
-    >
-      {/* Background effects */}
+    <section className="relative isolate overflow-hidden">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_18%_-10%,oklch(1_0_0_/_0.55),transparent_58%)]"
+        className="pointer-events-none absolute inset-0 -z-10 bg-aurora opacity-70"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-grain opacity-[0.06] mix-blend-multiply"
+        className="pointer-events-none absolute inset-0 -z-10 bg-grid opacity-30"
       />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
-      >
-        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[600px] w-[600px] rounded-full bg-primary/[0.03] blur-3xl" />
-      </div>
 
-      <Container className="relative py-24 md:py-32">
-        <div className="max-w-5xl mx-auto">
-          {/* Hero */}
-          <div className="mx-auto max-w-2xl text-center mb-16">
-            <div className="inline-flex items-center gap-2 rounded-full border border-border bg-surface-raised px-4 py-1.5 text-xs font-medium text-muted-foreground mb-6">
-              <Sparkles className="size-3.5 text-primary" aria-hidden="true" />
-              Simple, transparent pricing
+      <Container className="py-16 md:py-24">
+        <div className="mx-auto max-w-2xl text-center">
+          <p className="font-mono text-eyebrow tracking-[0.18em] text-muted-foreground uppercase">
+            Pricing
+          </p>
+          <h1 className="mt-4 text-balance font-heading text-heading-1">
+            One price.
+            <br />
+            Everything you need.
+          </h1>
+          <p className="mx-auto mt-5 max-w-lg text-body-lg leading-relaxed text-muted-foreground">
+            Start free and upgrade when your page starts doing work for you.
+            All templates and features are included in Pro — no add-ons.
+          </p>
+          <p className="mt-6 inline-flex items-center rounded-full border border-border bg-background/60 px-4 py-1.5 font-mono text-xs text-muted-foreground">
+            {profileAddress("yourname")}
+          </p>
+        </div>
+
+        <div className="mx-auto mt-12 grid max-w-4xl gap-5 md:mt-14 md:grid-cols-2">
+          <SpotlightCard
+            theme="light"
+            spotlightColor="#18181b"
+            intensity={0.1}
+            spotlightSize={360}
+            softness={0.82}
+            borderGlow={0.55}
+            proximity={90}
+            smoothing={0.34}
+            className="flex h-full flex-col p-7 sm:p-9"
+            style={{ borderRadius: 24 }}
+          >
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-lg font-medium text-foreground">Free</h2>
+              <span className="rounded-full border border-border px-3 py-1 text-[11px] text-muted-foreground">
+                Forever
+              </span>
             </div>
-            <h2
-              id="pricing-heading"
-              className="text-balance font-sans text-[clamp(2rem,4vw,3.5rem)] leading-[1.08] font-semibold tracking-[-0.02em] mb-4"
-            >
-              Pick your plan
-            </h2>
-            <p className="text-lg text-body-lg leading-relaxed text-muted-foreground max-w-2xl mx-auto">
-              Start building your personal profile page today. Free to try, Pro
-              for full creative control.
+            <p className="mt-2 text-sm text-muted-foreground">
+              Everything to publish a clean, personal page.
             </p>
-          </div>
+            <p className="mt-6 flex items-baseline gap-1.5">
+              <span className="font-heading text-5xl tracking-[-0.03em] text-foreground">
+                $0
+              </span>
+              <span className="text-sm text-muted-foreground">/ month</span>
+            </p>
 
-          {/* Plans */}
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 max-w-4xl mx-auto">
-            {PLANS.map((plan) => {
-              const PlanIcon = plan.icon;
-              return (
-                <SpotlightCard
-                  key={plan.id}
-                  theme={plan.highlighted ? "dark" : "light"}
-                  spotlightColor={plan.highlighted ? "#ffffff" : "#18181b"}
-                  intensity={plan.highlighted ? 0.15 : 0.08}
-                  spotlightSize={400}
-                  softness={0.75}
-                  borderGlow={plan.highlighted ? 0.8 : 0.4}
-                  proximity={100}
-                  smoothing={0.3}
-                  grain={0.08}
-                  style={{ borderRadius: 24 }}
-                  className={cn(
-                    "relative flex flex-col p-8 sm:p-10 transition-all duration-300",
-                    plan.highlighted
-                      ? "ring-2 ring-primary/30 shadow-[0_0_40px_-12px_oklch(0.7_0.15_260_/_0.3)]"
-                      : "hover:shadow-lg",
-                  )}
-                >
-                  {/* Popular badge */}
-                  {plan.highlighted ? (
-                    <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-primary px-4 py-1 text-xs font-semibold text-primary-foreground shadow-lg">
-                        <Crown className="size-3" aria-hidden="true" />
-                        Most popular
-                      </span>
-                    </div>
-                  ) : null}
+            <FeatureList features={FREE_FEATURES} tone="light" />
 
-                  {/* Plan header */}
-                  <div className="flex items-start justify-between mb-6">
-                    <div>
-                      <div className="flex items-center gap-3 mb-2">
-                        <div
-                          className={cn(
-                            "flex size-10 items-center justify-center rounded-xl",
-                            plan.highlighted
-                              ? "bg-primary/20 text-primary"
-                              : "bg-surface-raised text-muted-foreground",
-                          )}
-                        >
-                          <PlanIcon className="size-5" aria-hidden="true" />
-                        </div>
-                        <h3 className="font-sans text-2xl font-semibold tracking-[-0.01em]">
-                          {plan.name}
-                        </h3>
-                      </div>
-                      <p className="text-sm text-muted-foreground max-w-xs">
-                        {plan.description}
-                      </p>
-                    </div>
-                  </div>
+            <Link
+              href="/create"
+              className={cn(
+                buttonVariants({ variant: "outline", size: "lg" }),
+                "mt-8 w-full justify-center gap-2",
+              )}
+            >
+              Start free
+              <ArrowUpRight className="size-4" aria-hidden="true" />
+            </Link>
+          </SpotlightCard>
 
-                  {/* Price */}
-                  <div className="mb-8">
-                    <div className="flex items-baseline gap-1">
-                      <span className="text-[clamp(2.5rem,5vw,3.5rem)] font-bold tracking-[-0.03em]">
-                        {plan.price}
-                      </span>
-                      <span className="text-muted-foreground text-sm font-medium">
-                        {plan.period}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Features */}
-                  <ul className="space-y-3 mb-8 flex-1">
-                    {plan.features.map((feature) => (
-                      <li
-                        key={feature.text}
-                        className={cn(
-                          "flex items-center gap-3 text-sm",
-                          feature.included
-                            ? "text-foreground"
-                            : "text-muted-foreground/50",
-                        )}
-                      >
-                        {feature.included ? (
-                          <span
-                            className={cn(
-                              "flex size-5 shrink-0 items-center justify-center rounded-full",
-                              plan.highlighted
-                                ? "bg-primary/20 text-primary"
-                                : "bg-surface-raised text-muted-foreground",
-                            )}
-                          >
-                            <Check className="size-3" aria-hidden="true" />
-                          </span>
-                        ) : (
-                          <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-surface-raised/50 text-muted-foreground/30">
-                            <X className="size-3" aria-hidden="true" />
-                          </span>
-                        )}
-                        <span>{feature.text}</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  {/* CTA */}
-                  <Link
-                    href={`/create${plan.id === "pro" ? "?plan=pro" : ""}`}
-                    className={cn(
-                      buttonVariants({
-                        size: "lg",
-                        variant: plan.highlighted ? "default" : "outline",
-                      }),
-                      "w-full justify-center gap-2",
-                      plan.highlighted &&
-                        "shadow-[0_0_20px_-4px_oklch(0.7_0.15_260_/_0.4)]",
-                    )}
-                  >
-                    {plan.cta}
-                    <ArrowUpRight aria-hidden="true" className="size-4" />
-                  </Link>
-                </SpotlightCard>
-              );
-            })}
-          </div>
-
-          {/* Feature comparison */}
-          <div className="mt-24">
-            <div className="text-center mb-12">
-              <h3 className="text-[clamp(1.5rem,3vw,2rem)] font-semibold tracking-[-0.02em] mb-3">
-                Compare plans
-              </h3>
-              <p className="text-muted-foreground text-sm">
-                Everything you need to know at a glance.
-              </p>
-            </div>
-
-            <div className="overflow-x-auto rounded-2xl border border-border bg-background">
-              <table className="w-full">
-                <thead>
-                  <tr className="border-b border-border">
-                    <th className="text-left p-4 text-sm font-medium text-muted-foreground">
-                      Feature
-                    </th>
-                    <th className="text-center p-4 text-sm font-medium text-muted-foreground">
-                      Free
-                    </th>
-                    <th className="text-center p-4 text-sm font-medium text-primary">
-                      Pro
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {[
-                    { feature: "Profile sections", free: "1", pro: "Unlimited" },
-                    { feature: "Theme presets", free: "3", pro: "All 8" },
-                    { feature: "Custom accent color", free: "✓", pro: "✓" },
-                    { feature: "Social links", free: "✓", pro: "✓" },
-                    { feature: "Music player", free: "—", pro: "✓" },
-                    { feature: "Custom domain", free: "—", pro: "✓" },
-                    { feature: "GitHub integration", free: "—", pro: "✓" },
-                    { feature: "Analytics", free: "—", pro: "✓" },
-                    { feature: "Remove branding", free: "—", pro: "✓" },
-                    { feature: "Priority support", free: "—", pro: "✓" },
-                  ].map((row) => (
-                    <tr
-                      key={row.feature}
-                      className="border-b border-border last:border-0 hover:bg-surface-raised/50 transition-colors"
-                    >
-                      <td className="p-4 text-sm">{row.feature}</td>
-                      <td className="p-4 text-center text-sm text-muted-foreground">
-                        {row.free}
-                      </td>
-                      <td className="p-4 text-center text-sm text-primary font-medium">
-                        {row.pro}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          {/* FAQ */}
-          <div className="mt-24 max-w-3xl mx-auto">
-            <div className="text-center mb-12">
-              <h3 className="text-[clamp(1.5rem,3vw,2rem)] font-semibold tracking-[-0.02em] mb-3">
-                Frequently asked questions
-              </h3>
-            </div>
-            <div className="space-y-4">
-              {FAQS.map((faq) => (
-                <div
-                  key={faq.q}
-                  className="rounded-xl border border-border bg-background p-6 hover:bg-surface-raised/50 transition-colors"
-                >
-                  <h4 className="font-medium mb-2">{faq.q}</h4>
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    {faq.a}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Bottom CTA */}
-          <div className="mt-24 text-center">
-            <div className="rounded-2xl border border-border bg-surface-raised/50 p-10 sm:p-14">
-              <h3 className="text-[clamp(1.5rem,3vw,2rem)] font-semibold tracking-[-0.02em] mb-3">
-                Ready to build your profile?
-              </h3>
-              <p className="text-muted-foreground mb-6 max-w-md mx-auto">
-                Start free, upgrade when you need more. No credit card required.
-              </p>
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-                <Link
-                  href="/create"
-                  className={cn(
-                    buttonVariants({ size: "lg", variant: "default" }),
-                    "gap-2",
-                  )}
-                >
-                  Get started free
-                  <ArrowUpRight aria-hidden="true" className="size-4" />
-                </Link>
-                <Link
-                  href="/templates"
-                  className={cn(buttonVariants({ size: "lg", variant: "outline" }), "gap-2")}
-                >
-                  Browse templates
-                  <ArrowUpRight aria-hidden="true" className="size-4" />
-                </Link>
+          <div className="relative flex">
+            <SpotlightCard
+              theme="dark"
+              spotlightColor="#ffffff"
+              intensity={0.16}
+              spotlightSize={440}
+              softness={0.75}
+              borderGlow={0.8}
+              proximity={100}
+              smoothing={0.3}
+              className="flex h-full w-full flex-col p-7 text-white sm:p-9"
+              style={{ borderRadius: 24 }}
+            >
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="text-lg font-medium text-white">Pro</h2>
+                <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] text-white/80">
+                  14-day trial
+                </span>
               </div>
+              <p className="mt-2 text-sm text-white/55">
+                Every template, effect and integration, unlocked.
+              </p>
+              <p className="mt-6 flex items-baseline gap-1.5">
+                <span className="font-heading text-5xl tracking-[-0.03em] text-white">
+                  $19
+                </span>
+                <span className="text-sm text-white/45">/ month</span>
+              </p>
+
+              <FeatureList features={PRO_FEATURES} tone="dark" />
+
+              <Link
+                href="/create?plan=pro"
+                className={cn(
+                  buttonVariants({ size: "lg" }),
+                  "mt-8 w-full justify-center gap-2 bg-white text-black hover:bg-white/90",
+                )}
+              >
+                Start Pro trial
+                <ArrowUpRight className="size-4" aria-hidden="true" />
+              </Link>
+              <p className="mt-3 text-center text-[11px] text-white/35">
+                No card required for the trial. Cancel anytime.
+              </p>
+            </SpotlightCard>
+            <div className="absolute -top-3 left-7 rounded-full bg-foreground px-3 py-1 text-[10px] font-semibold tracking-[0.08em] text-background uppercase">
+              Most popular
             </div>
           </div>
         </div>
+
+        <div className="mx-auto mt-20 max-w-3xl">
+          <h2 className="text-center font-heading text-heading-3 text-foreground">
+            Compare plans
+          </h2>
+          <p className="mt-2 text-center text-sm text-muted-foreground">
+            Everything you get, side by side.
+          </p>
+
+          <div className="mt-6 overflow-x-auto rounded-2xl border border-border bg-background">
+            <table className="w-full min-w-[520px] border-collapse text-left">
+              <thead>
+                <tr className="border-b border-border">
+                  <th className="p-4 text-xs font-medium tracking-[0.08em] text-muted-foreground uppercase">
+                    Feature
+                  </th>
+                  <th className="p-4 text-center text-xs font-medium tracking-[0.08em] text-muted-foreground uppercase">
+                    Free
+                  </th>
+                  <th className="p-4 text-center text-xs font-medium tracking-[0.08em] text-foreground uppercase">
+                    Pro
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {COMPARISON.map((row) => (
+                  <tr
+                    key={row.feature}
+                    className="border-b border-border last:border-0"
+                  >
+                    <td className="p-4 text-sm text-foreground/80">
+                      {row.feature}
+                    </td>
+                    <td className="p-4 text-center text-sm text-muted-foreground">
+                      {row.free}
+                    </td>
+                    <td className="p-4 text-center text-sm font-medium text-foreground">
+                      {row.pro}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div className="mx-auto mt-20 max-w-3xl">
+          <h2 className="text-center text-sm font-medium tracking-[0.08em] text-muted-foreground uppercase">
+            Questions
+          </h2>
+          <div className="mt-6 divide-y divide-border border-y border-border">
+            {FAQ.map((item) => (
+              <details key={item.question} className="group py-4">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm text-foreground/80">
+                  {item.question}
+                  <span className="text-muted-foreground transition-transform group-open:rotate-45">
+                    +
+                  </span>
+                </summary>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                  {item.answer}
+                </p>
+              </details>
+            ))}
+          </div>
+        </div>
+
+        <SpotlightCard
+          theme="light"
+          spotlightColor="#18181b"
+          intensity={0.08}
+          spotlightSize={520}
+          softness={0.9}
+          borderGlow={0.4}
+          proximity={120}
+          className="mx-auto mt-16 flex max-w-2xl flex-col items-center p-8 text-center sm:p-10"
+          style={{ borderRadius: 24 }}
+        >
+          <p className="max-w-md text-sm leading-relaxed text-muted-foreground">
+            Not sure yet? Explore the templates first — every one is built from
+            the same parts you get on day one.
+          </p>
+          <div className="mt-5 flex flex-col items-center gap-3 sm:flex-row">
+            <Link
+              href="/templates"
+              className={cn(
+                buttonVariants({ size: "sm" }),
+                "gap-2 bg-foreground text-background hover:bg-foreground/90",
+              )}
+            >
+              Browse templates
+              <ArrowUpRight className="size-3.5" aria-hidden="true" />
+            </Link>
+            <Link
+              href="/create"
+              className={cn(buttonVariants({ variant: "outline", size: "sm" }), "gap-2")}
+            >
+              Claim your handle
+            </Link>
+          </div>
+        </SpotlightCard>
       </Container>
     </section>
   );

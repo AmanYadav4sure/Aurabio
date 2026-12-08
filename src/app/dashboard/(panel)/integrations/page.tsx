@@ -1,19 +1,29 @@
 import { redirect } from "next/navigation";
 
+import { DarkButton } from "@/components/dashboard/form-controls";
 import { getSessionProfile } from "@/lib/identity";
+import { INTEGRATION_PROVIDERS } from "@/lib/integrations/registry";
 import { listIntegrations } from "@/lib/services/profile-service";
+import { GithubConnectForm } from "./github-form";
+import { disconnectIntegration } from "./actions";
 
 export const metadata = {
   title: "Integrations",
   robots: { index: false, follow: false },
 };
 
+/**
+ * Every provider the platform knows about, with an honest state: connected,
+ * available by username, or waiting for OAuth credentials this deployment does
+ * not have. No provider is shown as working when it is not.
+ */
 export default async function IntegrationsPage() {
   const profile = await getSessionProfile();
   if (!profile) redirect("/sign-in?redirect_url=/dashboard/integrations");
   if (!profile.onboarding_completed_at) redirect("/onboarding");
 
   const integrations = await listIntegrations(profile.id);
+  const byProvider = new Map(integrations.map((row) => [row.provider, row]));
 
   return (
     <div className="space-y-6">
@@ -24,28 +34,99 @@ export default async function IntegrationsPage() {
         <h1 className="mt-2 text-2xl font-semibold tracking-tight text-white md:text-3xl">
           Connected services
         </h1>
-        <p className="mt-1 text-sm text-white/55">
-          GitHub, Spotify and Discord connections are planned.
+        <p className="mt-1 max-w-xl text-sm text-white/55">
+          Public, read-only data only. Manual social links always work; an
+          integration adds live data where the provider&apos;s API supports it.
         </p>
       </header>
 
-      {integrations.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-white/12 px-6 py-10 text-center text-sm text-white/45">
-          No integrations connected yet.
-        </div>
-      ) : (
-        <ul className="space-y-2">
-          {integrations.map((integration) => (
-            <li
-              key={integration.id}
-              className="flex items-center justify-between rounded-xl border border-white/8 bg-white/[0.025] px-4 py-3"
+      <div className="grid gap-3 md:grid-cols-2">
+        {INTEGRATION_PROVIDERS.map((provider) => {
+          const row = byProvider.get(provider.id);
+          const connected = row?.status === "connected";
+          const username = connected ? row?.external_account_id ?? "" : "";
+
+          return (
+            <section
+              key={provider.id}
+              className="flex flex-col rounded-2xl border border-white/8 bg-white/[0.025] p-5"
             >
-              <span className="text-sm text-white/85">{integration.provider}</span>
-              <span className="text-xs text-white/45">{integration.status}</span>
-            </li>
-          ))}
-        </ul>
-      )}
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h2 className="text-sm font-medium text-white">{provider.name}</h2>
+                  <p className="mt-1 text-xs leading-relaxed text-white/45">
+                    {provider.description}
+                  </p>
+                </div>
+                <span
+                  className={`shrink-0 rounded-md px-2 py-0.5 font-mono text-[10px] tracking-[0.1em] uppercase ${
+                    connected
+                      ? "bg-emerald-400/15 text-emerald-200"
+                      : "bg-white/8 text-white/45"
+                  }`}
+                >
+                  {connected ? "Connected" : "Not connected"}
+                </span>
+              </div>
+
+              <ul className="mt-3 flex flex-wrap gap-1.5">
+                {provider.capabilities.map((capability) => (
+                  <li
+                    key={capability}
+                    className="rounded-md border border-white/10 bg-white/[0.03] px-2 py-0.5 font-mono text-[10px] text-white/50"
+                  >
+                    {capability}
+                  </li>
+                ))}
+              </ul>
+
+              <p className="mt-3 text-[11px] leading-relaxed text-white/35">
+                {provider.notes}
+              </p>
+
+              <div className="mt-auto pt-3">
+                {provider.id === "github" ? (
+                  <>
+                    <GithubConnectForm username={username} />
+                    <p className="mt-2 text-[10px] leading-relaxed text-white/30">
+                      Add a GitHub widget in the editor and enter the same username
+                      to show repositories on your page.
+                    </p>
+                  </>
+                ) : provider.oauthConfigured ? (
+                  <p className="text-[11px] text-white/45">
+                    OAuth credentials detected. The connect flow for this provider
+                    is not wired up yet.
+                  </p>
+                ) : (
+                  <p className="text-[11px] text-white/35">
+                    Needs OAuth credentials in the deployment environment. Use a
+                    manual social link until then.
+                  </p>
+                )}
+
+                {connected && provider.id !== "github" ? (
+                  <form action={disconnectIntegration} className="mt-2">
+                    <input type="hidden" name="provider" value={provider.id} />
+                    <DarkButton type="submit" variant="ghost">
+                      Disconnect
+                    </DarkButton>
+                  </form>
+                ) : null}
+
+                {connected && provider.id === "github" ? (
+                  <form action={disconnectIntegration} className="mt-2">
+                    <input type="hidden" name="provider" value={provider.id} />
+                    <DarkButton type="submit" variant="ghost">
+                      Disconnect GitHub
+                    </DarkButton>
+                  </form>
+                ) : null}
+              </div>
+            </section>
+          );
+        })}
+      </div>
     </div>
   );
 }

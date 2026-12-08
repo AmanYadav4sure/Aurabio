@@ -7,11 +7,12 @@ import { toast } from "sonner";
 import { Container } from "@/components/layout/container";
 import { SectionHeading } from "@/components/landing/section-heading";
 import { exampleProfiles } from "@/config/profiles";
+import { profileHost } from "@/lib/urls";
 import { cn } from "@/lib/utils";
 
 const snippets = {
   request: `GET /v1/profiles/${exampleProfiles[0].handle}
-Host: api.aurabio.app
+Host: api.${profileHost}
 Authorization: Bearer ab_live_••••••
 
 200 OK · application/json`,

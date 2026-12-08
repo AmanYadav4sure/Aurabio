@@ -5,28 +5,20 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import {
-  claimUsername,
   isUsernameAvailable,
   saveOnboardingFields,
   UsernameTakenError,
 } from "@/lib/identity";
+import { changeUsername } from "@/lib/services/profile-service";
+import { recordProductEvent } from "@/lib/services/feedback-service";
 import {
   avatarStepSchema,
   categoryStepSchema,
   identityStepSchema,
-  type OnboardingStep,
 } from "@/lib/onboarding";
 import { validateUsername } from "@/lib/username";
 
-export type OnboardingState = {
-  status: "idle" | "saved" | "error";
-  step?: OnboardingStep;
-  done?: boolean;
-  message?: string;
-  fieldErrors?: Record<string, string>;
-};
-
-export const initialOnboardingState: OnboardingState = { status: "idle" };
+import type { OnboardingState } from "./state";
 
 function fieldErrors(
   issues: { path: PropertyKey[]; message: string }[],
@@ -60,7 +52,7 @@ export async function saveOnboardingStep(
     }
 
     try {
-      await claimUsername(userId, parsed.data.username);
+      await changeUsername(userId, parsed.data.username);
     } catch (error) {
       if (error instanceof UsernameTakenError) {
         return {
@@ -124,6 +116,7 @@ export async function saveOnboardingStep(
       bio: parsed.data.bio,
       complete: true,
     });
+    await recordProductEvent("onboarding_completed", { clerkUserId: userId });
     revalidatePath("/onboarding");
     revalidatePath("/dashboard");
 

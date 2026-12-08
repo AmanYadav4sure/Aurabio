@@ -75,8 +75,46 @@ export const SECTION_KINDS = [
 ] as const;
 export type SectionKind = (typeof SECTION_KINDS)[number];
 
-export const WIDGET_KINDS = ["music", "text", "link"] as const;
+export const WIDGET_KINDS = [
+  "music",
+  "text",
+  "link",
+  "clock",
+  "date",
+  "views",
+  "socials",
+  "gallery",
+  "skills",
+  "projects",
+  "github",
+] as const;
 export type WidgetKind = (typeof WIDGET_KINDS)[number];
+
+export const WIDGET_LABELS: Record<WidgetKind, string> = {
+  music: "Music player",
+  text: "Text card",
+  link: "Link card",
+  clock: "Live clock",
+  date: "Local date",
+  views: "Profile views",
+  socials: "Social links",
+  gallery: "Image gallery",
+  skills: "Skills display",
+  projects: "Project showcase",
+  github: "GitHub repositories",
+};
+
+export const BACKGROUND_KINDS = [
+  "preset",
+  "solid",
+  "gradient",
+  "image",
+  "video",
+  "animated",
+] as const;
+export type BackgroundKind = (typeof BACKGROUND_KINDS)[number];
+
+export const MAX_GALLERY_IMAGES = 6;
 export const TEMPLATE_KINDS = [
   "minimal-dark",
   "neon-cyber",
@@ -91,14 +129,31 @@ export type TemplateKind = (typeof TEMPLATE_KINDS)[number];
 
 export const DEFAULT_ACCENT = "#ffffff";
 
+export type ThemeEffects = {
+  grain: boolean;
+  glow: boolean;
+  blur: number;
+  reducedMotion: boolean;
+  particles: boolean;
+  tilt: boolean;
+  cursorGlow: boolean;
+};
+
 export type ProfileThemeState = {
   preset: ThemePreset;
   accent: string;
   font: FontChoice;
   background: ThemePreset;
+  backgroundKind: BackgroundKind;
+  backgroundColor: string;
+  gradientFrom: string;
+  gradientTo: string;
+  backgroundImageUrl: string;
+  backgroundVideoUrl: string;
+  overlayOpacity: number;
   layout: AppearanceLayout;
   socialLayout: SocialDisplayLayout;
-  effects: { grain: boolean; glow: boolean; blur: number; reducedMotion: boolean };
+  effects: ThemeEffects;
   cardOpacity: number;
   textColor: string;
 };
@@ -149,7 +204,9 @@ export type TemplateDefinition = {
   id: TemplatePreset;
   name: string;
   description: string;
-  theme: Partial<ProfileThemeState>;
+  theme: Partial<Omit<ProfileThemeState, "effects">> & {
+    effects?: Partial<ThemeEffects>;
+  };
 };
 
 export const PROFILE_TEMPLATES: TemplateDefinition[] = [
@@ -284,8 +341,23 @@ export const DEFAULT_THEME: ProfileThemeState = {
   accent: DEFAULT_ACCENT,
   font: "sans",
   background: "noir",
+  backgroundKind: "preset",
+  backgroundColor: "#070708",
+  gradientFrom: "#0b0b12",
+  gradientTo: "#1a1030",
+  backgroundImageUrl: "",
+  backgroundVideoUrl: "",
+  overlayOpacity: 0.35,
   layout: "vertical",
-  effects: { grain: false, glow: true, blur: 0, reducedMotion: false },
+  effects: {
+    grain: false,
+    glow: true,
+    blur: 0,
+    reducedMotion: false,
+    particles: false,
+    tilt: false,
+    cursorGlow: false,
+  },
   cardOpacity: 0.8,
   textColor: "#ffffff",
   socialLayout: "horizontal",
@@ -342,6 +414,16 @@ function asNumber(value: unknown, fallback: number): number {
   return number;
 }
 
+/** Six-digit hex only; anything else keeps the caller's default. */
+function hexOr(value: unknown, fallback: string): string {
+  const raw = asString(value, 7);
+  return /^#[0-9a-fA-F]{6}$/.test(raw) ? raw.toLowerCase() : fallback;
+}
+
+function clamped(value: unknown, fallback: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, asNumber(value, fallback)));
+}
+
 export function isProfileCategory(value: string): value is ProfileCategory {
   return (PROFILE_CATEGORIES as readonly string[]).includes(value);
 }
@@ -366,6 +448,10 @@ export function isWidgetKind(value: string): value is WidgetKind {
   return (WIDGET_KINDS as readonly string[]).includes(value);
 }
 
+export function isBackgroundKind(value: string): value is BackgroundKind {
+  return (BACKGROUND_KINDS as readonly string[]).includes(value);
+}
+
 export function isAppearanceLayout(value: string): value is AppearanceLayout {
   return (APPEARANCE_LAYOUTS as readonly string[]).includes(value);
 }
@@ -385,6 +471,18 @@ export function sanitizeImageUrl(value: unknown): string {
   const raw = asString(value, 500);
   if (!raw) return "";
   if (raw.startsWith("/") && !raw.startsWith("//")) return raw;
+  return sanitizeExternalUrl(raw);
+}
+
+/**
+ * Audio and video may be an uploaded asset (`/api/media/...`) or an external
+ * http(s) source. Other local paths are rejected so a track cannot point at an
+ * API route.
+ */
+export function sanitizeMediaUrl(value: unknown): string {
+  const raw = asString(value, 500);
+  if (!raw) return "";
+  if (raw.startsWith("/api/media/")) return raw;
   return sanitizeExternalUrl(raw);
 }
 
@@ -454,11 +552,31 @@ function normalizeWidget(value: unknown, index: number): ProfileWidget | null {
   for (const [key, entry] of Object.entries(rawConfig)) {
     if (key.length > 24 || config[key] !== undefined) continue;
     if (typeof entry !== "string") continue;
-    config[key] = asString(entry, 300);
+    config[key] = asString(entry, 1200);
   }
 
   if (kind === "music" && config.url) {
+    // Uploaded tracks live behind /api/media; a listen link stays http(s).
+    config.url = sanitizeMediaUrl(config.url);
+  }
+  if (kind === "link" && config.url) {
     config.url = sanitizeExternalUrl(config.url);
+  }
+  if (kind === "music" && config.coverArt) {
+    config.coverArt = sanitizeImageUrl(config.coverArt);
+  }
+
+  if (kind === "gallery" && config.images) {
+    config.images = config.images
+      .split(/\r?\n/)
+      .map((line) => sanitizeImageUrl(line))
+      .filter(Boolean)
+      .slice(0, MAX_GALLERY_IMAGES)
+      .join("\n");
+  }
+
+  if (kind === "github" && config.username) {
+    config.username = config.username.replace(/[^a-zA-Z0-9-]/g, "").slice(0, 39);
   }
 
   return {
@@ -483,12 +601,16 @@ export function normalizeProfileDocument(input: unknown): ProfileDocument {
   const record = asRecord(input);
   const themeRecord = asRecord(record.theme);
   const effectsRecord = asRecord(themeRecord.effects);
+  // Background and effect settings are persisted together in the effects JSON
+  // column, but accepted from either place so older documents still load.
+  const backgroundSource = { ...effectsRecord, ...themeRecord };
   const preset = asString(themeRecord.preset, 16);
   const background = asString(themeRecord.background, 16);
   const font = asString(themeRecord.font, 16);
   const layout = asString(themeRecord.layout, 16);
   const socialLayout = asString(themeRecord.socialLayout, 16);
   const textColor = asString(themeRecord.textColor, 16);
+  const backgroundKind = asString(backgroundSource.backgroundKind, 16);
   const category = asString(record.category, 32);
 
   const socials = (Array.isArray(record.socials) ? record.socials : [])
@@ -521,15 +643,25 @@ export function normalizeProfileDocument(input: unknown): ProfileDocument {
       accent: sanitizeAccent(themeRecord.accent),
       font: isFontChoice(font) ? font : "sans",
       background: isThemePreset(background) ? background : "noir",
+      backgroundKind: isBackgroundKind(backgroundKind) ? backgroundKind : "preset",
+      backgroundColor: hexOr(backgroundSource.backgroundColor, "#070708"),
+      gradientFrom: hexOr(backgroundSource.gradientFrom, "#0b0b12"),
+      gradientTo: hexOr(backgroundSource.gradientTo, "#1a1030"),
+      backgroundImageUrl: sanitizeImageUrl(backgroundSource.backgroundImageUrl),
+      backgroundVideoUrl: sanitizeMediaUrl(backgroundSource.backgroundVideoUrl),
+      overlayOpacity: clamped(backgroundSource.overlayOpacity, 0.35, 0, 0.9),
       layout: isAppearanceLayout(layout) ? layout : "vertical",
       socialLayout: isSocialDisplayLayout(socialLayout) ? socialLayout : "horizontal",
       textColor: asString(textColor, 16) || "#ffffff",
-      cardOpacity: asNumber(themeRecord.cardOpacity, 0.8),
+      cardOpacity: clamped(themeRecord.cardOpacity, 0.8, 0, 1),
       effects: {
         grain: asBoolean(effectsRecord.grain, false),
         glow: asBoolean(effectsRecord.glow, true),
-        blur: asNumber(effectsRecord.blur, 0),
+        blur: clamped(effectsRecord.blur, 0, 0, 24),
         reducedMotion: asBoolean(effectsRecord.reducedMotion, false),
+        particles: asBoolean(effectsRecord.particles, false),
+        tilt: asBoolean(effectsRecord.tilt, false),
+        cursorGlow: asBoolean(effectsRecord.cursorGlow, false),
       },
     },
     socials: byPosition(socials).map((social, index) => ({
@@ -555,7 +687,18 @@ export function applyTemplate(
   if (!template) return doc;
   return normalizeProfileDocument({
     ...doc,
-    theme: { ...doc.theme, ...template.theme },
+    theme: {
+      ...doc.theme,
+      ...template.theme,
+      backgroundKind: "preset",
+      backgroundImageUrl: "",
+      backgroundVideoUrl: "",
+      effects: {
+        ...DEFAULT_THEME.effects,
+        ...template.theme.effects,
+        reducedMotion: doc.theme.effects.reducedMotion,
+      },
+    },
   });
 }
 

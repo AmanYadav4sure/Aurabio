@@ -5,6 +5,7 @@ import { Users } from "lucide-react";
 import { Container } from "@/components/layout/container";
 import { cn } from "@/lib/utils";
 import { getSql } from "@/lib/db";
+import { profilePath } from "@/lib/urls";
 
 export const metadata: Metadata = {
   title: "Leaderboard",
@@ -22,38 +23,51 @@ type LeaderboardEntry = {
   growth: string;
 };
 
+type LeaderboardRow = {
+  username: string;
+  display_name: string;
+  total_views: number;
+};
+
 async function getLeaderboard(): Promise<LeaderboardEntry[]> {
   "use cache";
-  try {
-    const sql = getSql();
-    const rows = (await sql`
-      select
-        p.username,
-        p.display_name,
-        coalesce(sum(pa.views), 0)::int as total_views
-      from profiles p
-      left join profile_analytics pa on pa.profile_id = p.id
-      where p.is_published = true
-        and p.username is not null
-      group by p.id, p.username, p.display_name
-      order by total_views desc
-      limit 20
-    `) as unknown as Array<{
-      username: string;
-      display_name: string;
-      total_views: number;
-    }>;
+  const sql = getSql();
 
-    return rows.map((row, index) => ({
-      rank: index + 1,
-      handle: row.username,
-      name: row.display_name || row.username,
-      views: row.total_views,
-      growth: "+0%",
-    }));
+  const run = async (withModeration: boolean) =>
+    (await sql.query(
+      `select
+         p.username,
+         p.display_name,
+         coalesce(sum(pa.views), 0)::int as total_views
+       from profiles p
+       left join profile_analytics pa on pa.profile_id = p.id
+       where p.is_published = true
+         and p.is_visible = true
+         and p.username is not null${withModeration ? " and coalesce(p.moderation_status, 'active') = 'active'" : ""}
+       group by p.id, p.username, p.display_name
+       order by total_views desc
+       limit 20`,
+    )) as unknown as LeaderboardRow[];
+
+  let rows: LeaderboardRow[] = [];
+  try {
+    rows = await run(true);
   } catch {
-    return [];
+    // Before migration 0006 there is no moderation column; keep the board working.
+    try {
+      rows = await run(false);
+    } catch {
+      return [];
+    }
   }
+
+  return rows.map((row, index) => ({
+    rank: index + 1,
+    handle: row.username,
+    name: row.display_name || row.username,
+    views: row.total_views,
+    growth: "+0%",
+  }));
 }
 
 export default async function LeaderboardPage() {
@@ -127,7 +141,7 @@ export default async function LeaderboardPage() {
                             </div>
                             <div>
                               <Link
-                                href={`/profile/${entry.handle}`}
+                                href={profilePath(entry.handle)}
                                 className="font-medium text-primary hover:underline"
                               >
                                 {entry.name}

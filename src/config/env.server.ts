@@ -15,6 +15,7 @@ const serverEnvSchema = z.object({
   AWS_SECRET_ACCESS_KEY: z.string().trim().optional(),
   AWS_REGION: z.string().trim().optional(),
   S3_BUCKET: z.string().trim().min(1).default("assets"),
+  ADMIN_EMAILS: z.string().trim().optional(),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
@@ -29,6 +30,7 @@ function parseServerEnv() {
     AWS_SECRET_ACCESS_KEY: process.env.AWS_SECRET_ACCESS_KEY,
     AWS_REGION: process.env.AWS_REGION,
     S3_BUCKET: process.env.S3_BUCKET,
+    ADMIN_EMAILS: process.env.ADMIN_EMAILS,
   });
 }
 

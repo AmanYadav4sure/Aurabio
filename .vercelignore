@@ -1,0 +1,21 @@
+# Vercel builds from source; keep generated/Cloudflare artefacts out of the upload.
+.next
+.build
+.open-next
+.open-next-*
+.open-next-worker.js
+.wrangler
+cache
+cloudflare
+deploy-assets
+deploy-entry.js
+freebuff-sites-build
+server-functions
+sites-manifest.json
+wrangler-preview-deploy.json
+freebuff.wrangler.jsonc
+freebuff.open-next.config.ts
+node_modules
+*.tsbuildinfo
+.env*
+!.env.example

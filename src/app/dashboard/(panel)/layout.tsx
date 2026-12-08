@@ -1,3 +1,4 @@
+import { DashboardMobileNav } from "@/components/dashboard/dashboard-mobile-nav";
 import { DashboardNav } from "@/components/dashboard/dashboard-nav";
 
 export default function DashboardPanelLayout({
@@ -7,6 +8,9 @@ export default function DashboardPanelLayout({
 }) {
   return (
     <div className="mx-auto w-full max-w-[1400px] px-4 py-8 md:px-6 md:py-10">
+      <div className="mb-4 lg:hidden">
+        <DashboardMobileNav />
+      </div>
       <div className="grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
         <aside className="hidden lg:block">
           <div className="sticky top-6 rounded-2xl border border-white/8 bg-white/[0.025] p-3">

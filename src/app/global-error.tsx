@@ -9,10 +9,10 @@ import { siteConfig } from "@/config/site";
 import "./globals.css";
 
 export default function GlobalError({
-  retry,
+  reset,
 }: {
-  error: unknown;
-  retry: () => void;
+  error: Error & { digest?: string };
+  reset: () => void;
 }) {
   return (
     <html lang="en" className="dark">
@@ -28,7 +28,7 @@ export default function GlobalError({
               variant="gradient"
               size="lg"
               className="h-11 px-5"
-              onClick={() => retry()}
+              onClick={() => reset()}
             >
               <RotateCcw aria-hidden="true" />
               Try again

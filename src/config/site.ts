@@ -10,6 +10,8 @@ export const siteConfig = {
   name: "AuraBio",
   url: appUrl,
   profileDomain: env.NEXT_PUBLIC_PROFILE_DOMAIN,
+  /** Path-based addresses remain canonical until wildcard DNS is configured. */
+  subdomains: env.NEXT_PUBLIC_PROFILE_SUBDOMAINS === "true",
   tagline: "Your links, work and music on one page.",
   description:
     "One page for your links, portfolio, shop and latest track. Pick a handle, choose a finish, share one address.",
@@ -38,6 +40,7 @@ export const siteConfig = {
     { label: "Examples", href: "/templates#examples" },
     { label: "FAQ", href: "/#faq" },
     { label: "Design system", href: "/design" },
+    { label: "Beta feedback", href: "/feedback" },
   ],
   legal: [
     { label: "Privacy", href: "/privacy" },

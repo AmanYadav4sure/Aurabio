@@ -3,8 +3,14 @@
 import { memo } from "react";
 import {
   ArrowUpRight,
+  Calendar,
+  Clock,
+  Eye,
+  Folder,
   Globe,
+  Image as ImageIcon,
   Link2,
+  List,
   Mail,
   MessageCircle,
   Music2,
@@ -20,10 +26,17 @@ import {
   visibleSections,
   visibleSocials,
   type ProfileDocument,
+  type ProfileThemeState,
   type ProfileWidget,
 } from "@/lib/profile-document";
 import { cn } from "@/lib/utils";
+import { profileBadges } from "@/lib/badges";
 import { MusicPlayer } from "@/components/profile/music-player";
+import {
+  CursorGlow,
+  GithubRepos,
+  LiveClock,
+} from "@/components/profile/profile-widgets";
 
 const SOCIAL_ICONS: Record<string, LucideIcon> = {
   website: Globe,
@@ -89,13 +102,60 @@ const fontClass = {
   mono: "font-mono",
 } as const;
 
-function Avatar({
-  doc,
-  palette,
-}: {
-  doc: ProfileDocument;
-  palette: (typeof palettes)[keyof typeof palettes];
-}) {
+/** Fixed positions keep server and client markup identical. */
+const PARTICLES = [
+  { left: "8%", top: "14%", delay: "0s", size: 3 },
+  { left: "82%", top: "8%", delay: "-2s", size: 2 },
+  { left: "68%", top: "26%", delay: "-4s", size: 4 },
+  { left: "22%", top: "38%", delay: "-1s", size: 2 },
+  { left: "91%", top: "48%", delay: "-3s", size: 3 },
+  { left: "12%", top: "62%", delay: "-5s", size: 2 },
+  { left: "54%", top: "72%", delay: "-2.5s", size: 3 },
+  { left: "34%", top: "84%", delay: "-4.5s", size: 2 },
+  { left: "76%", top: "88%", delay: "-1.5s", size: 3 },
+  { left: "46%", top: "12%", delay: "-3.5s", size: 2 },
+] as const;
+
+type Palette = (typeof palettes)[keyof typeof palettes];
+
+/** Fire-and-forget social click count; never blocks navigation. */
+function trackLinkClick(username: string, platform: string) {
+  if (typeof navigator === "undefined" || !username) return;
+  const body = JSON.stringify({ kind: "link", username, platform });
+
+  try {
+    if (typeof navigator.sendBeacon === "function") {
+      navigator.sendBeacon(
+        "/api/profile/track",
+        new Blob([body], { type: "application/json" }),
+      );
+      return;
+    }
+  } catch {
+    // Fall through to fetch.
+  }
+
+  void fetch("/api/profile/track", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body,
+    keepalive: true,
+  }).catch(() => {});
+}
+
+function backgroundBase(theme: ProfileThemeState): string | null {
+  switch (theme.backgroundKind) {
+    case "solid":
+      return theme.backgroundColor;
+    case "gradient":
+    case "animated":
+      return `linear-gradient(135deg, ${theme.gradientFrom}, ${theme.gradientTo})`;
+    default:
+      return null;
+  }
+}
+
+function Avatar({ doc, palette }: { doc: ProfileDocument; palette: Palette }) {
   const size = "size-20";
 
   if (doc.avatarUrl) {
@@ -137,7 +197,7 @@ function WidgetCard({
   interactive,
 }: {
   widget: ProfileWidget;
-  palette: (typeof palettes)[keyof typeof palettes];
+  palette: Palette;
   interactive: boolean;
 }) {
   if (widget.kind === "link") {
@@ -181,13 +241,46 @@ function WidgetCard({
   );
 }
 
+function StatCard({
+  widget,
+  palette,
+  icon: Icon,
+  children,
+}: {
+  widget: ProfileWidget;
+  palette: Palette;
+  icon: LucideIcon;
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      className={cn(
+        "flex items-center justify-between gap-3 rounded-xl border px-3.5 py-3",
+        palette.card,
+      )}
+    >
+      <div className="flex min-w-0 items-center gap-2.5">
+        <Icon className={cn("size-3.5 shrink-0", palette.subtle)} aria-hidden="true" />
+        <span className={cn("truncate text-xs", palette.muted)}>
+          {widget.config.title || "Live"}
+        </span>
+      </div>
+      {children}
+    </div>
+  );
+}
+
 export const ProfileRenderer = memo(function ProfileRenderer({
   document,
   interactive = true,
+  stats,
+  featured = false,
   className,
 }: {
   document: ProfileDocument;
   interactive?: boolean;
+  stats?: { views?: number };
+  featured?: boolean;
   className?: string;
 }) {
   const doc = normalizeProfileDocument(document);
@@ -196,43 +289,120 @@ export const ProfileRenderer = memo(function ProfileRenderer({
   const sections = visibleSections(doc);
   const music = getMusicWidget(doc);
   const widgets = enabledWidgets(doc).filter((widget) => widget.id !== music?.id);
+  const badges = profileBadges(doc, stats?.views ?? 0)
+    .filter((badge) => ["connected", "maker", "sound", "live", "ten-views", "hundred-views"].includes(badge.id))
+    .filter((badge) => badge.current >= badge.goal)
+    .slice(0, 3);
   const theme = doc.theme;
+  const reduced = theme.effects.reducedMotion;
+  const gradient = backgroundBase(theme);
+  const usesMediaBackground =
+    (theme.backgroundKind === "image" && Boolean(theme.backgroundImageUrl)) ||
+    (theme.backgroundKind === "video" && Boolean(theme.backgroundVideoUrl));
   const cardStyle = {
     backgroundColor: `rgba(255, 255, 255, ${theme.cardOpacity * 0.14})`,
     backdropFilter: theme.effects.blur > 0 ? `blur(${theme.effects.blur}px)` : undefined,
   };
+  const tiltClass = theme.effects.tilt && !reduced ? "profile-tilt" : undefined;
 
   return (
     <div
-      data-reduced-motion={theme.effects.reducedMotion ? "true" : undefined}
+      data-reduced-motion={reduced ? "true" : undefined}
       className={cn(
         "relative isolate flex min-h-full w-full flex-col overflow-hidden",
         fontClass[theme.font],
-        palette.shell,
-        theme.effects.reducedMotion &&
+        theme.backgroundKind === "preset" ? palette.shell : "bg-[#070708] text-white",
+        reduced &&
           "[&_*]:!transition-none [&_*]:!duration-0 motion-reduce:[&_*]:!transition-none",
         className,
       )}
       style={theme.textColor ? { color: theme.textColor } : undefined}
     >
-      {doc.theme.effects.glow ? (
+      {/* Background layers: colour, gradient, image or video plus overlay. */}
+      {theme.backgroundKind !== "preset" ? (
+        <div aria-hidden="true" className="absolute inset-0 -z-20 overflow-hidden">
+          {gradient ? (
+            <div
+              className={cn(
+                "absolute inset-0",
+                theme.backgroundKind === "animated" && !reduced && "profile-bg-animated",
+              )}
+              style={{ backgroundImage: gradient }}
+            />
+          ) : null}
+
+          {theme.backgroundKind === "image" && theme.backgroundImageUrl ? (
+            <img
+              src={theme.backgroundImageUrl}
+              alt=""
+              loading="lazy"
+              className="absolute inset-0 size-full object-cover"
+            />
+          ) : null}
+
+          {theme.backgroundKind === "video" && theme.backgroundVideoUrl ? (
+            <video
+              src={theme.backgroundVideoUrl}
+              muted
+              loop
+              playsInline
+              autoPlay={!reduced}
+              preload="metadata"
+              tabIndex={-1}
+              className="absolute inset-0 size-full object-cover"
+            />
+          ) : null}
+
+          {usesMediaBackground || gradient ? (
+            <div
+              className="absolute inset-0"
+              style={{ backgroundColor: `rgba(0,0,0,${theme.overlayOpacity})` }}
+            />
+          ) : null}
+        </div>
+      ) : null}
+
+      {theme.effects.glow ? (
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-72"
           style={{
-            background: `radial-gradient(60% 55% at 50% 0%, ${doc.theme.accent}24, transparent 72%)`,
+            background: `radial-gradient(60% 55% at 50% 0%, ${theme.accent}24, transparent 72%)`,
           }}
         />
       ) : null}
 
-      {doc.theme.effects.grain ? (
+      {theme.effects.grain ? (
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 -z-10 bg-grain opacity-[0.06]"
         />
       ) : null}
 
-      <div className="mx-auto w-full max-w-[26rem] px-5 pb-10">
+      {theme.effects.particles && !reduced ? (
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+          {PARTICLES.map((particle) => (
+            <span
+              key={`${particle.left}-${particle.top}`}
+              className="profile-particle absolute rounded-full"
+              style={{
+                left: particle.left,
+                top: particle.top,
+                width: particle.size,
+                height: particle.size,
+                backgroundColor: theme.accent,
+                animationDelay: particle.delay,
+              }}
+            />
+          ))}
+        </div>
+      ) : null}
+
+      {interactive && theme.effects.cursorGlow ? (
+        <CursorGlow accent={theme.accent} />
+      ) : null}
+
+      <div className="relative mx-auto w-full max-w-[26rem] px-5 pb-10">
         {doc.bannerUrl ? (
           <div className="relative -mx-5 h-28 overflow-hidden sm:h-32">
             <img
@@ -245,7 +415,15 @@ export const ProfileRenderer = memo(function ProfileRenderer({
               aria-hidden="true"
               className="absolute inset-0"
               style={{
-                background: `linear-gradient(to bottom, transparent 20%, ${doc.theme.background === "paper" ? "#f2efe7" : doc.theme.background === "slate" ? "#101318" : "#070708"} 100%)`,
+                background: `linear-gradient(to bottom, transparent 20%, ${
+                  theme.backgroundKind !== "preset"
+                    ? "rgba(0,0,0,0.85)"
+                    : theme.background === "paper"
+                      ? "#f2efe7"
+                      : theme.background === "slate"
+                        ? "#101318"
+                        : "#070708"
+                } 100%)`,
               }}
             />
           </div>
@@ -264,24 +442,38 @@ export const ProfileRenderer = memo(function ProfileRenderer({
           </h1>
 
           {doc.username ? (
-            <p className={cn("font-mono text-[11px]", palette.subtle)}>
-              @{doc.username}
-            </p>
+            <p className={cn("font-mono text-[11px]", palette.subtle)}>@{doc.username}</p>
           ) : null}
 
           {doc.headline ? (
             <p className={cn("mt-2 text-sm", palette.muted)}>{doc.headline}</p>
           ) : null}
 
-          {doc.category ? (
-            <p
-              className={cn(
-                "mt-3 inline-flex rounded-md border px-2 py-1 font-mono text-[9px] tracking-[0.14em] uppercase",
-                palette.chip,
-              )}
-            >
-              {categoryLabel(doc.category)}
-            </p>
+          {doc.category || featured ? (
+            <div className="mt-3 flex flex-wrap justify-center gap-1.5">
+              {doc.category ? (
+                <p
+                  className={cn(
+                    "inline-flex rounded-md border px-2 py-1 font-mono text-[9px] tracking-[0.14em] uppercase",
+                    palette.chip,
+                  )}
+                >
+                  {categoryLabel(doc.category)}
+                </p>
+              ) : null}
+              {featured ? (
+                <p
+                  className="inline-flex rounded-md border px-2 py-1 font-mono text-[9px] tracking-[0.14em] uppercase"
+                  style={{
+                    borderColor: `${theme.accent}55`,
+                    color: theme.accent,
+                    backgroundColor: `${theme.accent}14`,
+                  }}
+                >
+                  Featured
+                </p>
+              ) : null}
+            </div>
           ) : null}
 
           {doc.bio ? (
@@ -295,21 +487,28 @@ export const ProfileRenderer = memo(function ProfileRenderer({
             </p>
           ) : null}
 
+          {badges.length > 0 ? (
+            <ul className="mt-3 flex flex-wrap justify-center gap-1.5" aria-label="Profile badges">
+              {badges.map((badge) => (
+                <li key={badge.id} title={badge.description} className={cn("rounded-full border px-2.5 py-1 font-mono text-[9px]", palette.chip)}>
+                  {badge.name}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+
           {socials.length > 0 ? (
             <div
-              className={cn(
-                "social-layout-" + doc.theme.socialLayout,
-                "mt-4",
-                palette.subtle,
-              )}
+              className={cn("social-layout-" + theme.socialLayout, "mt-4", palette.subtle)}
             >
               <ul
                 className={cn(
                   "flex gap-1.5",
-                  doc.theme.socialLayout === "grid" && "grid grid-cols-3",
-                  doc.theme.socialLayout === "vertical" && "flex-col",
-                  doc.theme.socialLayout === "masonry" && "columns-2 gap-2",
-                  (doc.theme.socialLayout === "horizontal" || !doc.theme.socialLayout) && "flex-wrap",
+                  theme.socialLayout === "grid" && "grid grid-cols-3",
+                  theme.socialLayout === "vertical" && "flex-col",
+                  theme.socialLayout === "masonry" && "columns-2 gap-2",
+                  (theme.socialLayout === "horizontal" || !theme.socialLayout) &&
+                    "flex-wrap",
                 )}
               >
                 {socials.map((social) => {
@@ -325,6 +524,9 @@ export const ProfileRenderer = memo(function ProfileRenderer({
                           rel="noreferrer noopener"
                           aria-label={label}
                           title={label}
+                          onClick={() =>
+                            trackLinkClick(doc.username, social.platform)
+                          }
                           className={cn(
                             "flex size-8 items-center justify-center rounded-md border transition-colors",
                             palette.social,
@@ -335,7 +537,10 @@ export const ProfileRenderer = memo(function ProfileRenderer({
                       ) : (
                         <span
                           title={label}
-                          className={cn("flex size-8 items-center justify-center rounded-md border", palette.social)}
+                          className={cn(
+                            "flex size-8 items-center justify-center rounded-md border",
+                            palette.social,
+                          )}
                         >
                           <Icon className="size-3.5" aria-hidden="true" />
                         </span>
@@ -366,16 +571,13 @@ export const ProfileRenderer = memo(function ProfileRenderer({
                   "rounded-xl border px-4 py-3.5",
                   theme.layout === "masonry" ? "mb-2.5 break-inside-avoid" : "block",
                   palette.card,
+                  tiltClass,
                 )}
                 style={cardStyle}
               >
-                {section.title ? (
-                  <h2 className="text-sm font-medium">{section.title}</h2>
-                ) : null}
+                {section.title ? <h2 className="text-sm font-medium">{section.title}</h2> : null}
                 {section.body ? (
-                  <p
-                    className={cn("mt-1 text-xs leading-relaxed whitespace-pre-line", palette.muted)}
-                  >
+                  <p className={cn("mt-1 text-xs leading-relaxed whitespace-pre-line", palette.muted)}>
                     {section.body}
                   </p>
                 ) : null}
@@ -386,7 +588,10 @@ export const ProfileRenderer = memo(function ProfileRenderer({
 
         {music ? (
           <div
-            className={cn("mt-3 flex items-center gap-3 rounded-xl border px-3.5 py-3", palette.card)}
+            className={cn(
+              "mt-3 flex items-center gap-3 rounded-xl border px-3.5 py-3",
+              palette.card,
+            )}
             style={cardStyle}
           >
             <MusicPlayer
@@ -403,14 +608,202 @@ export const ProfileRenderer = memo(function ProfileRenderer({
 
         {widgets.length > 0 ? (
           <div className="mt-3 flex flex-col gap-2">
-            {widgets.map((widget) => (
-              <WidgetCard
-                key={widget.id}
-                widget={widget}
-                palette={palette}
-                interactive={interactive}
-              />
-            ))}
+            {widgets.map((widget) => {
+              const cardClass = cn("rounded-xl border px-3.5 py-3", palette.card, tiltClass);
+
+              switch (widget.kind) {
+                case "clock":
+                  return (
+                    <StatCard key={widget.id} widget={widget} palette={palette} icon={Clock}>
+                      <LiveClock mode="clock" />
+                    </StatCard>
+                  );
+
+                case "date":
+                  return (
+                    <StatCard key={widget.id} widget={widget} palette={palette} icon={Calendar}>
+                      <LiveClock mode="date" />
+                    </StatCard>
+                  );
+
+                case "views":
+                  return (
+                    <StatCard key={widget.id} widget={widget} palette={palette} icon={Eye}>
+                      <span className="font-mono text-sm tabular-nums">
+                        {typeof stats?.views === "number" ? stats.views.toLocaleString() : "—"}
+                      </span>
+                    </StatCard>
+                  );
+
+                case "socials":
+                  return (
+                    <div key={widget.id} className={cardClass}>
+                      <p className="text-sm font-medium">{widget.config.title || "Elsewhere"}</p>
+                      {socials.length === 0 ? (
+                        <p className={cn("mt-1 text-xs", palette.muted)}>No links added yet.</p>
+                      ) : (
+                        <ul className="mt-2 flex flex-wrap gap-1.5">
+                          {socials.map((social) => {
+                            const Icon = SOCIAL_ICONS[social.platform] ?? Link2;
+                            const label =
+                              social.label || SOCIAL_LABELS[social.platform] || "Link";
+                            return (
+                              <li key={social.id}>
+                                <a
+                                  href={social.url}
+                                  target="_blank"
+                                  rel="noreferrer noopener"
+                                  aria-label={label}
+                                  title={label}
+                                  onClick={() =>
+                                    trackLinkClick(doc.username, social.platform)
+                                  }
+                                  className={cn(
+                                    "flex size-7 items-center justify-center rounded-md border",
+                                    palette.social,
+                                  )}
+                                >
+                                  <Icon className="size-3" aria-hidden="true" />
+                                </a>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      )}
+                    </div>
+                  );
+
+                case "gallery": {
+                  const images = (widget.config.images ?? "")
+                    .split("\n")
+                    .filter(Boolean);
+                  return (
+                    <div key={widget.id} className={cardClass}>
+                      <p className="mb-2 flex items-center gap-1.5 text-sm font-medium">
+                        <ImageIcon className="size-3.5 opacity-60" aria-hidden="true" />
+                        {widget.config.title || "Gallery"}
+                      </p>
+                      {images.length === 0 ? (
+                        <p className={cn("text-xs", palette.muted)}>No images yet.</p>
+                      ) : (
+                        <div className="grid grid-cols-3 gap-1.5">
+                          {images.map((image) => (
+                            <img
+                              key={image}
+                              src={image}
+                              alt=""
+                              loading="lazy"
+                              className="aspect-square w-full rounded-md object-cover"
+                            />
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                }
+
+                case "skills": {
+                  const items = (widget.config.items ?? "")
+                    .split(",")
+                    .map((item) => item.trim())
+                    .filter(Boolean)
+                    .slice(0, 12);
+                  return (
+                    <div key={widget.id} className={cardClass}>
+                      <p className="mb-2 flex items-center gap-1.5 text-sm font-medium">
+                        <List className="size-3.5 opacity-60" aria-hidden="true" />
+                        {widget.config.title || "Skills"}
+                      </p>
+                      {items.length === 0 ? (
+                        <p className={cn("text-xs", palette.muted)}>No skills listed.</p>
+                      ) : (
+                        <ul className="flex flex-wrap gap-1.5">
+                          {items.map((item) => (
+                            <li
+                              key={item}
+                              className={cn("rounded-md border px-2 py-0.5 text-[11px]", palette.chip)}
+                            >
+                              {item}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  );
+                }
+
+                case "projects": {
+                  const items = (widget.config.items ?? "")
+                    .split("\n")
+                    .map((line) => line.trim())
+                    .filter(Boolean)
+                    .slice(0, 8)
+                    .map((line) => {
+                      const [title, url] = line.split("|").map((part) => part.trim());
+                      return { title, url: url && interactive ? url : "" };
+                    });
+                  return (
+                    <div key={widget.id} className={cardClass}>
+                      <p className="mb-1.5 flex items-center gap-1.5 text-sm font-medium">
+                        <Folder className="size-3.5 opacity-60" aria-hidden="true" />
+                        {widget.config.title || "Projects"}
+                      </p>
+                      {items.length === 0 ? (
+                        <p className={cn("text-xs", palette.muted)}>No projects yet.</p>
+                      ) : (
+                        <ul className="flex flex-col gap-1">
+                          {items.map((item) =>
+                            item.url ? (
+                              <li key={item.title}>
+                                <a
+                                  href={item.url}
+                                  target="_blank"
+                                  rel="noreferrer noopener"
+                                  className={cn(
+                                    "flex items-center justify-between gap-2 text-xs hover:opacity-80",
+                                    palette.muted,
+                                  )}
+                                >
+                                  <span className="truncate">{item.title}</span>
+                                  <ArrowUpRight className="size-3 shrink-0" aria-hidden="true" />
+                                </a>
+                              </li>
+                            ) : (
+                              <li key={item.title} className={cn("text-xs", palette.muted)}>
+                                {item.title}
+                              </li>
+                            ),
+                          )}
+                        </ul>
+                      )}
+                    </div>
+                  );
+                }
+
+                case "github":
+                  return (
+                    <div key={widget.id} className={cardClass}>
+                      <p className="mb-2 text-sm font-medium">
+                        {widget.config.title || "GitHub"}
+                      </p>
+                      <GithubRepos
+                        username={widget.config.username ?? ""}
+                        limit={Math.min(6, Math.max(1, Number(widget.config.repos) || 3))}
+                      />
+                    </div>
+                  );
+
+                default:
+                  return (
+                    <WidgetCard
+                      key={widget.id}
+                      widget={widget}
+                      palette={palette}
+                      interactive={interactive}
+                    />
+                  );
+              }
+            })}
           </div>
         ) : null}
 

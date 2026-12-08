@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import {
   ArrowDown,
   ArrowUp,
@@ -19,6 +20,7 @@ import {
   TextField,
   ToggleField,
 } from "@/components/dashboard/form-controls";
+import { AssetUpload } from "@/components/dashboard/asset-upload";
 import { ImageUpload } from "@/components/dashboard/image-upload";
 import {
   EDITOR_PANEL_LABELS,
@@ -28,15 +30,20 @@ import { siteConfig } from "@/config/site";
 import { AVATAR_OPTIONS } from "@/lib/onboarding";
 import {
   APPEARANCE_LAYOUTS,
-  TEMPLATE_PRESETS,
+  BACKGROUND_KINDS,
+  PROFILE_TEMPLATES,
+  WIDGET_KINDS,
+  WIDGET_LABELS,
   FONT_CHOICES,
   PROFILE_CATEGORIES,
+  MAX_SOCIALS,
   SECTION_KINDS,
   SOCIAL_DISPLAY_LAYOUTS,
   SOCIAL_PLATFORMS,
   THEME_PRESETS,
   categoryLabel,
   detectSocialPlatform,
+  type BackgroundKind,
   type FontChoice,
   type ProfileCategory,
   type ProfileDocument,
@@ -48,6 +55,8 @@ import {
   type SocialDisplayLayout,
   type SocialPlatform,
   type ThemePreset,
+  type TemplatePreset,
+  type WidgetKind,
 } from "@/lib/profile-document";
 import { cn } from "@/lib/utils";
 
@@ -56,7 +65,8 @@ export type InspectorProps = {
   panel: EditorPanel;
   onPatch: (patch: Partial<ProfileDocument>) => void;
   onTheme: (patch: Partial<ProfileThemeState>) => void;
-  onAddSocial: () => void;
+  onApplyTemplate: (template: TemplatePreset) => void;
+  onAddSocial: (platform?: SocialPlatform) => void;
   onSocial: (id: string, patch: Partial<ProfileSocialLink>) => void;
   onRemoveSocial: (id: string) => void;
   onMoveSocial: (id: string, direction: -1 | 1) => void;
@@ -66,7 +76,7 @@ export type InspectorProps = {
   onSection: (id: string, patch: Partial<ProfileSection>) => void;
   onRemoveSection: (id: string) => void;
   onMoveSection: (id: string, direction: -1 | 1) => void;
-  onAddWidget: (kind: "text" | "link") => void;
+  onAddWidget: (kind: WidgetKind) => void;
   onWidget: (id: string, patch: Partial<ProfileWidget>) => void;
   onRemoveWidget: (id: string) => void;
   onAddMusic: () => void;
@@ -92,22 +102,20 @@ const LABEL_LAYOUTS: Record<"vertical" | "grid" | "masonry", string> = {
   masonry: "Masonry",
 };
 
-const TEMPLATE_LABELS: Record<string, string> = {
-  "minimal-dark": "Minimal Dark",
-  "neon-cyber": "Neon Cyber",
-  developer: "Developer",
-  "creative-designer": "Creative Designer",
-  "content-creator": "Content Creator",
-  gaming: "Gaming",
-  "glass-profile": "Glass Profile",
-  "elegant-minimal": "Elegant Minimal",
-};
-
 const SOCIAL_LAYOUT_LABELS: Record<SocialDisplayLayout, string> = {
   horizontal: "Horizontal",
   grid: "Grid",
   vertical: "Vertical",
   masonry: "Masonry",
+};
+
+const BACKGROUND_LABELS: Record<BackgroundKind, string> = {
+  preset: "Theme preset",
+  solid: "Solid colour",
+  gradient: "Gradient",
+  image: "Image",
+  video: "Video",
+  animated: "Animated gradient",
 };
 
 function SectionHeading({ title, note }: { title: string; note?: string }) {
@@ -208,13 +216,13 @@ export function EditorInspector(props: InspectorProps) {
             <p className="mt-0.5 truncate font-mono text-xs text-white/80">
               {siteConfig.profileDomain}/{doc.username || "your-handle"}
             </p>
-            <a
+            <Link
               href="/dashboard/profile"
               className="mt-1.5 inline-flex items-center gap-1 text-[11px] text-white/55 underline-offset-4 hover:text-white hover:underline"
             >
               Change handle in profile settings
               <ExternalLink className="size-3" aria-hidden="true" />
-            </a>
+            </Link>
           </div>
           <ToggleField
             label="Visible on the web"
@@ -281,18 +289,19 @@ export function EditorInspector(props: InspectorProps) {
             <p className="text-[10px] text-white/38 uppercase tracking-[0.1em] mb-1">Template</p>
             <select
               aria-label="Template"
-              value={doc.theme.preset}
-              onChange={(event) =>
-                props.onTheme({
-                  preset: event.target.value as ThemePreset,
-                  background: event.target.value as ThemePreset,
-                  layout: APPEARANCE_LAYOUTS.find((l) => l === "vertical") ?? "vertical",
-                })}  
+              defaultValue=""
+              onChange={(event) => {
+                props.onApplyTemplate(event.target.value as TemplatePreset);
+                event.target.value = "";
+              }}
               className="w-full rounded-md border border-white/12 bg-white/[0.04] px-2.5 py-1.5 text-xs text-white outline-none"
             >
-              {TEMPLATE_PRESETS.map((template) => (
-                <option key={template} value={template} className="bg-[#111113]">
-                  {TEMPLATE_LABELS[template] || template}
+              <option value="" disabled className="bg-[#111113]">
+                Choose a template
+              </option>
+              {PROFILE_TEMPLATES.map((template) => (
+                <option key={template.id} value={template.id} className="bg-[#111113]">
+                  {template.name}
                 </option>
               ))}
             </select>
@@ -376,9 +385,148 @@ export function EditorInspector(props: InspectorProps) {
             onChange={(background) => props.onTheme({ background })}
           />
           <p className="rounded-lg border border-white/8 bg-white/[0.025] px-3 py-2.5 text-[11px] leading-relaxed text-white/40">
-            The background sets the readable text colour for the whole page. Keep
-            the theme and background together for the intended contrast.
+            The theme preset sets the base palette and text colour. A custom
+            background sits underneath your cards and respects reduced motion.
           </p>
+
+          <FieldShell label="Background type">
+            <select
+              aria-label="Background type"
+              value={doc.theme.backgroundKind}
+              onChange={(event) =>
+                props.onTheme({ backgroundKind: event.target.value as BackgroundKind })
+              }
+              className="h-8 w-full rounded-md border border-white/12 bg-white/[0.04] px-2 text-xs text-white outline-none"
+            >
+              {BACKGROUND_KINDS.map((kind) => (
+                <option key={kind} value={kind} className="bg-[#111113]">
+                  {BACKGROUND_LABELS[kind]}
+                </option>
+              ))}
+            </select>
+          </FieldShell>
+
+          {doc.theme.backgroundKind === "solid" ? (
+            <FieldShell label="Background colour">
+              <input
+                type="color"
+                aria-label="Background colour"
+                value={doc.theme.backgroundColor}
+                onChange={(event) =>
+                  props.onTheme({ backgroundColor: event.target.value })
+                }
+                className="size-7 cursor-pointer rounded-md border border-white/15 bg-transparent"
+              />
+            </FieldShell>
+          ) : null}
+
+          {doc.theme.backgroundKind === "gradient" ||
+          doc.theme.backgroundKind === "animated" ? (
+            <FieldShell label="Gradient colours">
+              <div className="flex items-center gap-2">
+                <input
+                  type="color"
+                  aria-label="Gradient start"
+                  value={doc.theme.gradientFrom}
+                  onChange={(event) =>
+                    props.onTheme({ gradientFrom: event.target.value })
+                  }
+                  className="size-7 cursor-pointer rounded-md border border-white/15 bg-transparent"
+                />
+                <input
+                  type="color"
+                  aria-label="Gradient end"
+                  value={doc.theme.gradientTo}
+                  onChange={(event) => props.onTheme({ gradientTo: event.target.value })}
+                  className="size-7 cursor-pointer rounded-md border border-white/15 bg-transparent"
+                />
+                <span className="text-[10px] text-white/35">
+                  135°, {doc.theme.backgroundKind === "animated" ? "slowly panning" : "static"}
+                </span>
+              </div>
+            </FieldShell>
+          ) : null}
+
+          {doc.theme.backgroundKind === "image" ? (
+            <>
+              <AssetUpload
+                kind="background-image"
+                label="Upload background image"
+                value={doc.theme.backgroundImageUrl}
+                onChange={(backgroundImageUrl) =>
+                  props.onTheme({ backgroundImageUrl })
+                }
+              />
+              <FieldShell label="Background image URL">
+                <DarkInput
+                  aria-label="Background image URL"
+                  value={doc.theme.backgroundImageUrl}
+                  onChange={(event) =>
+                    props.onTheme({ backgroundImageUrl: event.target.value })
+                  }
+                  placeholder="https:// or /api/media/..."
+                />
+                <p className="text-[10px] leading-relaxed text-white/32">
+                  Only http(s) URLs and local uploads are accepted. There is no
+                  server-side image compression, so upload something already
+                  optimised.
+                </p>
+              </FieldShell>
+            </>
+          ) : null}
+
+          {doc.theme.backgroundKind === "video" ? (
+            <>
+              <AssetUpload
+                kind="background-video"
+                label="Upload background video"
+                value={doc.theme.backgroundVideoUrl}
+                onChange={(backgroundVideoUrl) =>
+                  props.onTheme({ backgroundVideoUrl })
+                }
+              />
+              <FieldShell label="Background video URL">
+                <DarkInput
+                  aria-label="Background video URL"
+                  value={doc.theme.backgroundVideoUrl}
+                  onChange={(event) =>
+                    props.onTheme({ backgroundVideoUrl: event.target.value })
+                  }
+                  placeholder="https://example.com/loop.mp4"
+                />
+                <p className="text-[10px] leading-relaxed text-white/32">
+                  Muted, looping and paused when the visitor prefers reduced motion.
+                  Keep clips short and under 16 MB.
+                </p>
+              </FieldShell>
+            </>
+          ) : null}
+
+          {doc.theme.backgroundKind !== "preset" ? (
+            <FieldShell label={`Dark overlay — ${Math.round(doc.theme.overlayOpacity * 100)}%`}>
+              <input
+                type="range"
+                min={0}
+                max={0.9}
+                step={0.05}
+                aria-label="Background overlay opacity"
+                value={doc.theme.overlayOpacity}
+                onChange={(event) =>
+                  props.onTheme({ overlayOpacity: Number(event.target.value) })
+                }
+                className="w-full accent-white"
+              />
+            </FieldShell>
+          ) : null}
+
+          <ToggleField
+            label="Floating particles"
+            hint="A few accent dots drifting over the background; off when motion is reduced."
+            checked={doc.theme.effects.particles}
+            onChange={(particles) =>
+              props.onTheme({ effects: { ...doc.theme.effects, particles } })
+            }
+          />
           <ToggleField
             label="Corner glow"
             hint="A soft light behind the header, from your accent colour."
@@ -460,6 +608,22 @@ export function EditorInspector(props: InspectorProps) {
 
       {panel === "socials" ? (
         <div className="space-y-3">
+          <div>
+            <p className="mb-2 text-[11px] font-medium text-white/65">Add a platform</p>
+            <div className="grid grid-cols-3 gap-1.5">
+              {SOCIAL_PLATFORMS.map((platform) => (
+                <button
+                  key={platform.id}
+                  type="button"
+                  disabled={doc.socials.length >= MAX_SOCIALS}
+                  onClick={() => props.onAddSocial(platform.id)}
+                  className="min-h-10 rounded-lg border border-white/10 bg-white/[0.025] px-2 text-[11px] text-white/65 hover:border-white/25 hover:bg-white/[0.06] hover:text-white disabled:opacity-30"
+                >
+                  {platform.label}
+                </button>
+              ))}
+            </div>
+          </div>
           <OptionGrid
             label="Layout"
             value={doc.theme.socialLayout}
@@ -557,7 +721,7 @@ export function EditorInspector(props: InspectorProps) {
             </div>
           ))}
 
-          <DarkButton onClick={props.onAddSocial} className="w-full">
+          <DarkButton onClick={() => props.onAddSocial()} disabled={doc.socials.length >= MAX_SOCIALS} className="w-full">
             <Plus className="size-3.5" aria-hidden="true" />
             Add social link
           </DarkButton>
@@ -608,29 +772,7 @@ export function EditorInspector(props: InspectorProps) {
                   }
                   placeholder="Title"
                 />
-                {widget.kind === "link" ? (
-                  <DarkInput
-                    aria-label="Widget URL"
-                    value={widget.config.url ?? ""}
-                    onChange={(event) =>
-                      props.onWidget(widget.id, {
-                        config: { ...widget.config, url: event.target.value },
-                      })
-                    }
-                    placeholder="https://example.com"
-                  />
-                ) : (
-                  <DarkInput
-                    aria-label="Widget text"
-                    value={widget.config.body ?? ""}
-                    onChange={(event) =>
-                      props.onWidget(widget.id, {
-                        config: { ...widget.config, body: event.target.value },
-                      })
-                    }
-                    placeholder="Text"
-                  />
-                )}
+                <WidgetFields widget={widget} onWidget={props.onWidget} />
                 <ToggleField
                   label="Show on page"
                   checked={widget.enabled}
@@ -639,15 +781,16 @@ export function EditorInspector(props: InspectorProps) {
               </div>
             ))}
 
+          <p className="text-[10px] tracking-[0.12em] text-white/35 uppercase">
+            Add a widget
+          </p>
           <div className="grid grid-cols-2 gap-1.5">
-            <DarkButton onClick={() => props.onAddWidget("text")}>
-              <Plus className="size-3.5" aria-hidden="true" />
-              Text
-            </DarkButton>
-            <DarkButton onClick={() => props.onAddWidget("link")}>
-              <Plus className="size-3.5" aria-hidden="true" />
-              Link
-            </DarkButton>
+            {WIDGET_KINDS.filter((kind) => kind !== "music").map((kind) => (
+              <DarkButton key={kind} onClick={() => props.onAddWidget(kind)}>
+                <Plus className="size-3.5" aria-hidden="true" />
+                {WIDGET_LABELS[kind]}
+              </DarkButton>
+            ))}
           </div>
         </div>
       ) : null}
@@ -670,9 +813,31 @@ export function EditorInspector(props: InspectorProps) {
               props.onTheme({ effects: { ...doc.theme.effects, grain } })
             }
           />
+          <ToggleField
+            label="Floating particles"
+            hint="A few accent dots drifting over the page."
+            checked={doc.theme.effects.particles}
+            onChange={(particles) =>
+              props.onTheme({ effects: { ...doc.theme.effects, particles } })
+            }
+          />
+          <ToggleField
+            label="Card tilt on hover"
+            hint="Cards lean slightly toward the pointer. Ignored on touch screens."
+            checked={doc.theme.effects.tilt}
+            onChange={(tilt) => props.onTheme({ effects: { ...doc.theme.effects, tilt } })}
+          />
+          <ToggleField
+            label="Cursor glow"
+            hint="A soft accent light follows the pointer on devices with a mouse."
+            checked={doc.theme.effects.cursorGlow}
+            onChange={(cursorGlow) =>
+              props.onTheme({ effects: { ...doc.theme.effects, cursorGlow } })
+            }
+          />
           <p className="rounded-lg border border-white/8 bg-white/[0.025] px-3 py-2.5 text-[11px] leading-relaxed text-white/40">
-            Effects are limited to these safe, server-rendered layers. Custom CSS,
-            HTML and scripts are never accepted.
+            Effects are safe, CSS-only layers plus one pointer listener. Custom CSS,
+            HTML and scripts are never accepted, and reduced motion turns them off.
           </p>
         </div>
       ) : null}
@@ -691,13 +856,13 @@ export function EditorInspector(props: InspectorProps) {
             <p className="mt-0.5 text-sm text-white/85">
               {doc.isPublished ? "Published" : "Draft"}
             </p>
-            <a
+            <Link
               href="/dashboard/profile"
               className="mt-1.5 inline-flex items-center gap-1 text-[11px] text-white/55 underline-offset-4 hover:text-white hover:underline"
             >
               Publish or unpublish
               <ExternalLink className="size-3" aria-hidden="true" />
-            </a>
+            </Link>
           </div>
 
           <div className="space-y-2">
@@ -804,6 +969,121 @@ export function EditorInspector(props: InspectorProps) {
   );
 }
 
+function WidgetFields({
+  widget,
+  onWidget,
+}: {
+  widget: ProfileWidget;
+  onWidget: (id: string, patch: Partial<ProfileWidget>) => void;
+}) {
+  const set = (key: string, value: string) =>
+    onWidget(widget.id, { config: { ...widget.config, [key]: value } });
+
+  const hint = (text: string) => (
+    <p className="text-[10px] leading-relaxed text-white/32">{text}</p>
+  );
+
+  switch (widget.kind) {
+    case "text":
+      return (
+        <>
+          <DarkInput
+            aria-label="Widget text"
+            value={widget.config.body ?? ""}
+            onChange={(event) => set("body", event.target.value)}
+            placeholder="Text"
+          />
+        </>
+      );
+
+    case "link":
+      return (
+        <DarkInput
+          aria-label="Widget URL"
+          value={widget.config.url ?? ""}
+          onChange={(event) => set("url", event.target.value)}
+          placeholder="https://example.com"
+        />
+      );
+
+    case "gallery":
+      return (
+        <>
+          <textarea
+            aria-label="Gallery images"
+            value={widget.config.images ?? ""}
+            onChange={(event) => set("images", event.target.value)}
+            placeholder={"One image URL per line\nhttps://..."}
+            className="min-h-20 w-full resize-y rounded-lg border border-white/12 bg-white/[0.04] px-2.5 py-2 text-xs text-white placeholder:text-white/32 outline-none focus:border-white/30"
+          />
+          {hint("Up to six http(s) or uploaded images. Empty or invalid lines are dropped.")}
+        </>
+      );
+
+    case "skills":
+      return (
+        <>
+          <DarkInput
+            aria-label="Skills"
+            value={widget.config.items ?? ""}
+            onChange={(event) => set("items", event.target.value)}
+            placeholder="TypeScript, Figma, Writing"
+          />
+          {hint("Comma separated. The first twelve are shown.")}
+        </>
+      );
+
+    case "projects":
+      return (
+        <>
+          <textarea
+            aria-label="Projects"
+            value={widget.config.items ?? ""}
+            onChange={(event) => set("items", event.target.value)}
+            placeholder={"Project title|https://link\nAnother project"}
+            className="min-h-20 w-full resize-y rounded-lg border border-white/12 bg-white/[0.04] px-2.5 py-2 text-xs text-white placeholder:text-white/32 outline-none focus:border-white/30"
+          />
+          {hint("One project per line. Add | and a URL to make the row a link.")}
+        </>
+      );
+
+    case "github":
+      return (
+        <>
+          <DarkInput
+            aria-label="GitHub username"
+            value={widget.config.username ?? ""}
+            onChange={(event) => set("username", event.target.value)}
+            placeholder="octocat"
+          />
+          <DarkInput
+            aria-label="Repository count"
+            type="number"
+            value={widget.config.repos ?? "3"}
+            onChange={(event) => set("repos", event.target.value)}
+            placeholder="3"
+          />
+          {hint(
+            "Public repositories only, read from the GitHub API and cached. OAuth connection is not configured yet.",
+          )}
+        </>
+      );
+
+    case "socials":
+      return hint("Shows the visible social links, including their chosen layout.");
+
+    case "views":
+      return hint("Real view count from profile analytics; shows a dash before the first visit.");
+
+    case "clock":
+    case "date":
+      return hint("Rendered in the visitor's own timezone and updated on the client.");
+
+    default:
+      return null;
+  }
+}
+
 function MusicPanel(props: InspectorProps) {
   const music = props.doc.widgets.find((widget) => widget.kind === "music");
 
@@ -843,15 +1123,31 @@ function MusicPanel(props: InspectorProps) {
         }
         placeholder="Artist"
       />
+      <AssetUpload
+        kind="audio"
+        label="Audio track"
+        value={music.config.url ?? ""}
+        onChange={(url) =>
+          props.onWidget(music.id, { config: { ...music.config, url } })
+        }
+      />
       <DarkInput
-        aria-label="Listen URL"
+        aria-label="Audio URL"
         value={music.config.url ?? ""}
         onChange={(event) =>
           props.onWidget(music.id, {
             config: { ...music.config, url: event.target.value },
           })
         }
-        placeholder="https://open.spotify.com/..."
+        placeholder="https://... or upload above"
+      />
+      <AssetUpload
+        kind="cover"
+        label="Cover artwork"
+        value={music.config.coverArt ?? ""}
+        onChange={(coverArt) =>
+          props.onWidget(music.id, { config: { ...music.config, coverArt } })
+        }
       />
       <ToggleField
         label="Show on page"
@@ -859,7 +1155,9 @@ function MusicPanel(props: InspectorProps) {
         onChange={(enabled) => props.onWidget(music.id, { enabled })}
       />
       <p className="text-[10px] leading-relaxed text-white/32">
-        The card links to your track. Audio is not hosted or autoplayed.
+        Only upload audio you have the rights to share. Playback starts only when
+        the visitor presses play, and a broken or removed file is reported inside
+        the player instead of failing silently.
       </p>
     </div>
   );

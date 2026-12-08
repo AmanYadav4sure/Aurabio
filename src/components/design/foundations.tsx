@@ -1,4 +1,5 @@
 import { DesignBlock, DesignSection } from "@/components/design/design-section";
+import { profileAddress } from "@/lib/urls";
 import { cn } from "@/lib/utils";
 
 const colors = [
@@ -80,7 +81,7 @@ const typeScale = [
   {
     label: "mono",
     className: "font-mono text-caption text-muted-foreground",
-    sample: "aurabio.app/nyx",
+    sample: profileAddress("nyx"),
   },
 ] as const;
 

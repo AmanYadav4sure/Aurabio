@@ -21,13 +21,11 @@ import {
   THEME_LABELS,
   USERNAME_MAX_LENGTH,
 } from "@/lib/username";
+import { profileHost } from "@/lib/urls";
 import { cn } from "@/lib/utils";
 
-import {
-  checkUsernameAvailability,
-  initialOnboardingState,
-  saveOnboardingStep,
-} from "./actions";
+import { checkUsernameAvailability, saveOnboardingStep } from "./actions";
+import { initialOnboardingState } from "./state";
 
 type Values = {
   username: string;
@@ -106,7 +104,7 @@ export function OnboardingForm({
               <Label htmlFor="username">Username</Label>
               <div className="flex items-center rounded-xl border border-input bg-foreground/[0.03] pr-3 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/25">
                 <span className="pl-3.5 font-mono text-sm text-muted-foreground">
-                  aurabio.app/
+                  {profileHost}/
                 </span>
                 <Input
                   id="username"

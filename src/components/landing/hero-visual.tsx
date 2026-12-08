@@ -1,3 +1,4 @@
+import { HeroScene } from "@/components/landing/hero-scene";
 import { ProfileCard } from "@/components/landing/profile-card";
 import { exampleProfiles } from "@/config/profiles";
 
@@ -11,6 +12,11 @@ export function HeroVisual() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-10 top-10 bottom-0 rounded-[3rem] bg-[radial-gradient(ellipse_at_50%_30%,oklch(1_0_0_/_0.08),transparent_70%)]"
       />
+
+      {/* Lazy 3D layer; renders nothing without WebGL, so the cards stand alone. */}
+      <div className="pointer-events-none absolute inset-x-0 -top-32 h-[32rem] opacity-80 [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_70%)]">
+        <HeroScene />
+      </div>
 
       <div className="relative flex items-start justify-center">
         <div className="hidden w-[13rem] -rotate-6 translate-y-10 md:block lg:w-[14.5rem] -mr-16">

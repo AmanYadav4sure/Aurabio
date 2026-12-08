@@ -1,44 +1,59 @@
 import "server-only";
 
 import { getSql } from "@/lib/db";
+import {
+  checkMediaUpload,
+  type MediaCategory,
+  type MediaUploadKind,
+} from "@/lib/media-validation";
 import { AppError } from "@/lib/server/errors";
 
-const ALLOWED_TYPES = new Set([
-  "image/png",
-  "image/jpeg",
-  "image/webp",
-  "image/gif",
-]);
+export type UploadKind = MediaUploadKind;
 
-const EXTENSIONS: Record<string, string> = {
-  "image/png": "png",
-  "image/jpeg": "jpg",
-  "image/webp": "webp",
-  "image/gif": "gif",
+export type MediaAsset = {
+  id: string;
+  storage_key: string;
+  kind: UploadKind;
+  mime_type: string | null;
+  byte_size: number | null;
+  created_at: string;
 };
 
-export const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
+export async function listMediaAssets(profileId: string): Promise<MediaAsset[]> {
+  return (await getSql()`
+    select id, storage_key, kind, mime_type, byte_size, created_at
+    from media_assets
+    where profile_id = ${profileId}
+    order by created_at desc
+    limit 60
+  `) as unknown as MediaAsset[];
+}
 
-export type UploadKind = "avatar" | "banner";
-
-/** Validates an incoming file before anything touches object storage. */
-export function validateImageFile(file: File): {
+/**
+ * Validates an incoming file before anything touches object storage. Declared
+ * type and size are checked here; the route also verifies magic bytes.
+ */
+export function validateUploadFile(
+  file: File,
+  kind: string,
+): {
   mimeType: string;
   extension: string;
+  category: MediaCategory;
+  maxBytes: number;
 } {
-  if (!ALLOWED_TYPES.has(file.type)) {
-    throw new AppError(
-      415,
-      "Upload a PNG, JPEG, WebP or GIF image.",
-      "unsupported_type",
-    );
+  const check = checkMediaUpload(file, kind);
+
+  if (!check.ok) {
+    throw new AppError(check.status, check.message, check.code);
   }
 
-  if (file.size <= 0 || file.size > MAX_UPLOAD_BYTES) {
-    throw new AppError(413, "Keep the image under 4 MB.", "too_large");
-  }
-
-  return { mimeType: file.type, extension: EXTENSIONS[file.type] };
+  return {
+    mimeType: check.mimeType,
+    extension: check.extension,
+    category: check.category,
+    maxBytes: check.maxBytes,
+  };
 }
 
 export function buildStorageKey(

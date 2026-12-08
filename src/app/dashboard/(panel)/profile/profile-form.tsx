@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useActionState } from "react";
 
 import { DarkButton, DarkInput, DarkSelect, DarkTextarea, FieldShell, ToggleField } from "@/components/dashboard/form-controls";
-import { claimHandle, togglePublish, toggleVisibility, updateProfileBasics, type ProfileActionState } from "./actions";
+import { claimHandle, toggleDiscovery, togglePublish, toggleVisibility, updateProfileBasics, type ProfileActionState } from "./actions";
 import { PROFILE_CATEGORIES, categoryLabel } from "@/lib/profile-document";
 
 const initial: ProfileActionState = { ok: false, message: "" };
@@ -18,6 +18,8 @@ export function ProfileForm({
     display_name: string;
     is_published: boolean;
     is_visible: boolean;
+    discoverable: boolean;
+    hasUnpublishedChanges: boolean;
   };
   doc: {
     headline: string;
@@ -30,6 +32,7 @@ export function ProfileForm({
   const [basicsState, basicsAction, basicsPending] = useActionState(updateProfileBasics, initial);
   const [handleState, handleAction, handlePending] = useActionState(claimHandle, initial);
   const [publishState, setPublishPending] = useState<string | null>(null);
+  const [publishMessage, setPublishMessage] = useState<string | null>(null);
 
   const [username, setUsername] = useState(profile.username ?? "");
   const [displayName, setDisplayName] = useState(profile.display_name);
@@ -40,6 +43,8 @@ export function ProfileForm({
   const [bannerUrl, setBannerUrl] = useState(doc.bannerUrl);
   const [visible, setVisible] = useState(profile.is_visible);
   const [published, setPublished] = useState(profile.is_published);
+  const [discoverable, setDiscoverable] = useState(profile.discoverable);
+  const [hasChanges, setHasChanges] = useState(profile.hasUnpublishedChanges);
 
   useEffect(() => {
     if (basicsState.ok) {
@@ -190,22 +195,58 @@ export function ProfileForm({
             if (!result.ok) setVisible(!next);
           }}
         />
+        <ToggleField
+          label="Show in Explore"
+          hint="Lets other people find your page in the public directory. Turn off to keep the page public but unlisted."
+          checked={discoverable}
+          onChange={async (next) => {
+            setDiscoverable(next);
+            const result = await toggleDiscovery(next);
+            if (!result.ok) setDiscoverable(!next);
+          }}
+        />
         <div className="flex flex-wrap items-center gap-3">
           <DarkButton
             variant={published ? "secondary" : "primary"}
             disabled={publishState !== null}
             onClick={async () => {
+              const target = published && !hasChanges ? false : true;
               setPublishPending("working");
-              const result = await togglePublish(!published);
-              if (result.ok) setPublished(!published);
-              setPublishPending(null);
+              setPublishMessage(null);
+              try {
+                const result = await togglePublish(target);
+                if (result.ok) {
+                  setPublished(target);
+                  if (target) setHasChanges(false);
+                }
+                setPublishMessage(result.message || null);
+              } catch {
+                setPublishMessage("Could not reach the server. Try again.");
+              } finally {
+                setPublishPending(null);
+              }
             }}
           >
-            {publishState ? "Working…" : published ? "Unpublish" : "Publish"}
+            {publishState
+              ? "Working…"
+              : published && !hasChanges
+                ? "Unpublish"
+                : published
+                  ? "Publish changes"
+                  : "Publish"}
           </DarkButton>
           <span className="text-xs text-white/45">
-            {published ? "Profile is live." : "Profile is a draft."}
+            {!published
+              ? "Profile is a draft."
+              : hasChanges
+                ? "Your live page still shows the last published version."
+                : "Profile is live."}
           </span>
+          {publishMessage ? (
+            <span className="text-xs text-white/70" role="status">
+              {publishMessage}
+            </span>
+          ) : null}
         </div>
       </section>
     </div>

@@ -5,13 +5,14 @@ import { Container } from "@/components/layout/container";
 import { SectionHeading } from "@/components/landing/section-heading";
 import { SpotlightCard } from "@/components/bits/spotlight-card";
 import { buttonVariants } from "@/components/ui/button";
+import { profileAddress } from "@/lib/urls";
 import { cn } from "@/lib/utils";
 
 const features = [
   {
     title: "A domain you own",
     detail:
-      "Use aurabio.app/yourname or point a domain you already own at the page. Certificates and redirects are handled.",
+      `Use ${profileAddress("yourname")} or point a domain you already own at the page. Certificates and redirects are handled.`,
   },
   {
     title: "A theme with rules",

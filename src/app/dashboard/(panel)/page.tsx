@@ -2,11 +2,18 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { ProfileRenderer } from "@/components/profile/profile-renderer";
+import { profileBadges } from "@/lib/badges";
 import { CopyProfileUrl } from "@/components/dashboard/copy-profile-url";
+import { ShareProfile } from "@/components/dashboard/share-profile";
 import { siteConfig } from "@/config/site";
 import { getSessionProfile } from "@/lib/identity";
-import { getProfileCounts } from "@/lib/services/profile-service";
-import { loadProfileDocument } from "@/lib/services/profile-service";
+import {
+  getProfileCounts,
+  listIntegrations,
+  loadProfileDocument,
+} from "@/lib/services/profile-service";
+import { getTotalProfileViews } from "@/lib/services/analytics-service";
+import { profileUrl } from "@/lib/urls";
 
 export const metadata = {
   title: "Dashboard",
@@ -18,14 +25,29 @@ export default async function DashboardOverviewPage() {
   if (!profile) redirect("/sign-in?redirect_url=/dashboard");
   if (!profile.onboarding_completed_at) redirect("/onboarding");
 
-  const [doc, counts] = await Promise.all([
+  const [doc, counts, views, integrations] = await Promise.all([
     loadProfileDocument(profile.clerk_user_id),
     getProfileCounts(profile.id),
+    getTotalProfileViews(profile.id),
+    listIntegrations(profile.id),
   ]);
   if (!doc) redirect("/onboarding");
 
   const username = profile.username ?? "";
-  const profileUrl = `${siteConfig.url}/${username}`;
+  const canonicalUrl = profileUrl(username);
+  const connected = integrations.filter((row) => row.status === "connected");
+  const setup = profileBadges(doc, views, counts.domains).filter((badge) =>
+    ["claimed", "portrait", "story", "connected", "live"].includes(badge.id),
+  );
+  const completed = setup.filter((badge) => badge.current >= badge.goal).length;
+  const date = (value: string | null) =>
+    value
+      ? new Date(value).toLocaleDateString("en-US", {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+        })
+      : null;
 
   return (
     <div className="space-y-6">
@@ -49,20 +71,26 @@ export default async function DashboardOverviewPage() {
           >
             Open editor
           </Link>
-          <Link
-            href={username ? `/${username}` : "#"}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex h-9 items-center rounded-lg border border-white/12 bg-white/[0.05] px-4 text-xs font-medium text-white/85 hover:bg-white/[0.08]"
-          >
-            View public page
-          </Link>
+          {username ? (
+            <Link
+              href={`/${username}`}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex h-9 items-center rounded-lg border border-white/12 bg-white/[0.05] px-4 text-xs font-medium text-white/85 hover:bg-white/[0.08]"
+            >
+              View public page
+            </Link>
+          ) : (
+            <span className="inline-flex h-9 cursor-not-allowed items-center rounded-lg border border-white/8 px-4 text-xs font-medium text-white/30">
+              Claim a handle to view
+            </span>
+          )}
         </div>
       </header>
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {[
-          { label: "Sections", value: counts.sections },
+          { label: "Total views", value: views },
           { label: "Social links", value: counts.socials },
           { label: "Widgets", value: counts.widgets },
           { label: "Domains", value: counts.domains },
@@ -77,6 +105,43 @@ export default async function DashboardOverviewPage() {
             <p className="mt-2 text-2xl font-semibold text-white">{item.value}</p>
           </div>
         ))}
+      </section>
+
+      <section className="rounded-2xl border border-white/8 bg-white/[0.025] p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-sm font-medium text-white">Make your page yours</h2>
+            <p className="mt-1 text-xs text-white/45">{completed} of {setup.length} setup steps complete</p>
+          </div>
+          <Link href="/dashboard/badges" className="text-xs text-white/65 underline-offset-4 hover:text-white hover:underline">
+            View all badges
+          </Link>
+        </div>
+        <div
+          role="progressbar"
+          aria-label="Profile setup"
+          aria-valuenow={completed}
+          aria-valuemin={0}
+          aria-valuemax={setup.length}
+          className="mt-4 h-1.5 overflow-hidden rounded-full bg-white/10"
+        >
+          <div className="h-full rounded-full bg-white/80" style={{ width: `${Math.round((completed / setup.length) * 100)}%` }} />
+        </div>
+        {completed < setup.length ? (
+          <div className="mt-4 flex flex-wrap gap-2">
+            {setup.filter((badge) => badge.current < badge.goal).map((badge) => (
+              <Link
+                key={badge.id}
+                href={badge.href}
+                className="rounded-lg border border-white/12 bg-white/[0.035] px-3 py-2 text-xs text-white/70 hover:bg-white/[0.07] hover:text-white"
+              >
+                {badge.description}
+              </Link>
+            ))}
+          </div>
+        ) : (
+          <p className="mt-4 text-xs text-white/55">Your page is ready to share. Keep building to unlock more milestones.</p>
+        )}
       </section>
 
       <section className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
@@ -98,7 +163,7 @@ export default async function DashboardOverviewPage() {
               <span className="font-mono text-sm text-white/85">
                 {siteConfig.profileDomain}/{username || "your-handle"}
               </span>
-              <CopyProfileUrl url={profileUrl} />
+              <CopyProfileUrl url={canonicalUrl} />
             </div>
             <p className="mt-3 text-xs leading-relaxed text-white/45">
               {profile.is_published
@@ -115,25 +180,46 @@ export default async function DashboardOverviewPage() {
             </div>
           </div>
 
+          <ShareProfile
+            url={canonicalUrl}
+            username={username}
+            displayName={profile.display_name}
+            published={profile.is_published && profile.is_visible}
+          />
+
           <div className="rounded-2xl border border-white/8 bg-white/[0.025] p-5">
             <h2 className="text-sm font-medium text-white">Recent activity</h2>
             <ul className="mt-3 space-y-2 text-sm text-white/55">
-              <li>Profile saved automatically as you edit.</li>
+              <li>Profile created {date(profile.created_at) ?? "recently"}.</li>
+              <li>Last edited {date(profile.updated_at) ?? "recently"}.</li>
               <li>
-                Visibility is {profile.is_visible ? "on" : "off"} for the public page.
+                {profile.is_published
+                  ? `Published ${date(profile.published_at) ?? "previously"}.`
+                  : "Not published yet."}
               </li>
-              <li>
-                {profile.is_published ? "Last published." : "Not published yet."}
-              </li>
+              <li>Visibility is {profile.is_visible ? "on" : "off"}.</li>
             </ul>
           </div>
 
           <div className="rounded-2xl border border-white/8 bg-white/[0.025] p-5">
             <h2 className="text-sm font-medium text-white">Integrations</h2>
-            <p className="mt-2 text-xs text-white/45">
-              No integrations connected yet. GitHub, Spotify and Discord are
-              planned.
-            </p>
+            {connected.length === 0 ? (
+              <p className="mt-2 text-xs text-white/45">
+                No integrations connected yet. You can connect a public GitHub
+                username from the integrations page.
+              </p>
+            ) : (
+              <ul className="mt-2 space-y-1 text-xs text-white/60">
+                {connected.map((row) => (
+                  <li key={row.provider}>
+                    {row.provider}
+                    {row.external_account_id ? (
+                      <span className="text-white/35"> · @{row.external_account_id}</span>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            )}
             <Link
               href="/dashboard/integrations"
               className="mt-3 inline-flex text-xs text-white/70 underline-offset-4 hover:text-white hover:underline"

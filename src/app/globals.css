@@ -478,3 +478,66 @@ html.lenis body {
     transparent 100%
   );
 }
+
+/* Profile background, particle and tilt effects (prompts 21-23). */
+.profile-bg-animated {
+  background-size: 200% 200%;
+  animation: profile-bg-pan 18s ease-in-out infinite alternate;
+}
+
+@keyframes profile-bg-pan {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 100% 50%;
+  }
+}
+
+.profile-particle {
+  opacity: 0.35;
+  animation: profile-float 9s ease-in-out infinite alternate;
+}
+
+@keyframes profile-float {
+  from {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.15;
+  }
+  to {
+    transform: translate3d(0, -14px, 0);
+    opacity: 0.45;
+  }
+}
+
+.profile-tilt {
+  transition: transform 0.3s ease;
+}
+
+.profile-tilt:hover {
+  transform: perspective(700px) rotateX(1.5deg) rotateY(-1.5deg) translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-bg-animated,
+  .profile-particle {
+    animation: none;
+  }
+
+  .profile-tilt,
+  .profile-tilt:hover {
+    transition: none;
+    transform: none;
+  }
+}
+
+[data-reduced-motion="true"] .profile-bg-animated,
+[data-reduced-motion="true"] .profile-particle {
+  animation: none;
+}
+
+[data-reduced-motion="true"] .profile-tilt,
+[data-reduced-motion="true"] .profile-tilt:hover {
+  transition: none;
+  transform: none;
+}

@@ -3,9 +3,11 @@ import "server-only";
 import { cacheLife, cacheTag, updateTag } from "next/cache";
 
 import { getSql } from "@/lib/db";
-import { getProfileByClerkId, type Profile } from "@/lib/identity";
+import { claimUsername, getProfileByClerkId, type Profile } from "@/lib/identity";
 import { normalizeUsername } from "@/lib/username";
 import { AppError } from "@/lib/server/errors";
+import { logEvent } from "@/lib/server/log";
+import { recordProductEvent } from "@/lib/services/feedback-service";
 import {
   normalizeProfileDocument,
   type ProfileDocument,
@@ -42,6 +44,9 @@ export async function loadDocumentForProfile(
   ]);
 
   const theme = (themeRows as Array<Record<string, unknown>>)[0] ?? {};
+  // Background and effect settings share the effects JSON column, so a
+  // deployment does not need a schema change to store them.
+  const effects = (theme.effects ?? {}) as Record<string, unknown>;
 
   return normalizeProfileDocument({
     username: profile.username ?? "",
@@ -62,7 +67,14 @@ export async function loadDocumentForProfile(
       socialLayout: theme.social_layout ?? "horizontal",
       textColor: theme.text_color ?? "#ffffff",
       cardOpacity: theme.card_opacity ?? 0.8,
-      effects: theme.effects ?? {},
+      backgroundKind: effects.backgroundKind,
+      backgroundColor: effects.backgroundColor,
+      gradientFrom: effects.gradientFrom,
+      gradientTo: effects.gradientTo,
+      backgroundImageUrl: effects.backgroundImageUrl,
+      backgroundVideoUrl: effects.backgroundVideoUrl,
+      overlayOpacity: effects.overlayOpacity,
+      effects,
     },
     socials: (socialRows as Array<Record<string, unknown>>).map((row) => ({
       id: row.id,
@@ -97,8 +109,12 @@ export type PublicProfile = {
 
 const USERNAME_PATTERN = /^[a-z0-9][a-z0-9_-]{2,29}$/;
 
-const PUBLIC_PROFILE_COLUMNS =
+const PUBLIC_PROFILE_COLUMNS_BASE =
   "id, clerk_user_id, username, display_name, bio, category, avatar_url, banner_url, headline, onboarding_completed_at, is_published, is_visible, published_at, created_at, updated_at";
+
+const PUBLIC_PROFILE_COLUMNS = `${PUBLIC_PROFILE_COLUMNS_BASE}, is_featured, moderation_status`;
+
+export const EXPLORE_CACHE_TAG = "explore:profiles";
 
 export function profileCacheTag(username: string): string {
   return `profile:${username.toLowerCase()}`;
@@ -110,6 +126,8 @@ export async function invalidateProfileCache(
 ): Promise<void> {
   if (!username) return;
   await updateTag(profileCacheTag(username));
+  // Publishing, renaming, hiding or a moderation change alters the directory.
+  await updateTag(EXPLORE_CACHE_TAG);
 }
 
 /**
@@ -131,17 +149,116 @@ export async function getPublicProfileByUsername(
   cacheTag(profileCacheTag(username));
   cacheLife("minutes");
 
-  const rows = (await getSql().query(
-    `select ${PUBLIC_PROFILE_COLUMNS} from profiles
-      where lower(username) = $1 and is_published and is_visible
-      limit 1`,
-    [username],
-  )) as unknown as Profile[];
+  const sql = getSql();
+  let rows: Profile[];
+
+  try {
+    rows = (await sql.query(
+      `select ${PUBLIC_PROFILE_COLUMNS} from profiles
+        where lower(username) = $1 and is_published and is_visible
+          and coalesce(moderation_status, 'active') = 'active'
+        limit 1`,
+      [username],
+    )) as unknown as Profile[];
+  } catch (error) {
+    if (!isUndefinedColumn(error)) throw error;
+    // Deployment before migration 0006: fall back to the columns that exist.
+    rows = (await sql.query(
+      `select ${PUBLIC_PROFILE_COLUMNS_BASE} from profiles
+        where lower(username) = $1 and is_published and is_visible
+        limit 1`,
+      [username],
+    )) as unknown as Profile[];
+  }
 
   const profile = rows[0];
   if (!profile) return null;
 
-  return { profile, document: await loadDocumentForProfile(profile) };
+  return { profile, document: await loadPublishedDocument(profile) };
+}
+
+function isMissingTable(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    (error as { code?: string }).code === "42P01"
+  );
+}
+
+function isUndefinedColumn(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    (error as { code?: string }).code === "42703"
+  );
+}
+
+/**
+ * Public pages render the published snapshot, never the live editor rows, so
+ * autosaved drafts cannot leak to visitors between publish actions. Profiles
+ * published before snapshots existed fall back to their live document; the
+ * next publish writes a snapshot.
+ */
+export async function loadPublishedDocument(
+  profile: Profile,
+): Promise<ProfileDocument> {
+  try {
+    const rows = (await getSql()`
+      select document from profile_publications where profile_id = ${profile.id} limit 1
+    `) as unknown as Array<{ document: unknown }>;
+
+    if (rows[0]?.document) {
+      return normalizeProfileDocument({
+        ...(rows[0].document as Record<string, unknown>),
+        username: profile.username ?? "",
+        isPublished: true,
+        isVisible: profile.is_visible,
+      });
+    }
+  } catch (error) {
+    if (!isMissingTable(error)) throw error;
+  }
+
+  return loadDocumentForProfile(profile);
+}
+
+/**
+ * Writes the live document as the public snapshot. If the publication table
+ * has not been migrated yet the publish still succeeds, but the page keeps
+ * rendering live rows; the migration is reported separately.
+ */
+async function savePublication(
+  profileId: string,
+  doc: ProfileDocument,
+): Promise<boolean> {
+  try {
+    await getSql()`
+      insert into profile_publications (profile_id, document, published_at)
+      values (${profileId}, ${JSON.stringify(doc)}::jsonb, now())
+      on conflict (profile_id) do update
+        set document = excluded.document, published_at = now()
+    `;
+    return true;
+  } catch (error) {
+    if (!isMissingTable(error)) throw error;
+    logEvent("warn", "profile.publication.table_missing", { profileId });
+    return false;
+  }
+}
+
+/**
+ * Renames a handle: records the old one so its address can redirect, drops any
+ * stale history row for the new one, and returns the handle now in use.
+ */
+export async function changeUsername(
+  clerkUserId: string,
+  rawUsername: string,
+): Promise<string> {
+  const username = await claimUsername(clerkUserId, rawUsername);
+  await invalidateProfileCache(username);
+  return username;
 }
 
 /** Username history, oldest first, used to redirect retired handles. */
@@ -189,6 +306,17 @@ export async function saveProfileDocument(
     where id = ${profile.id} and clerk_user_id = ${clerkUserId}
   `;
 
+  const themeEffects = {
+    ...doc.theme.effects,
+    backgroundKind: doc.theme.backgroundKind,
+    backgroundColor: doc.theme.backgroundColor,
+    gradientFrom: doc.theme.gradientFrom,
+    gradientTo: doc.theme.gradientTo,
+    backgroundImageUrl: doc.theme.backgroundImageUrl,
+    backgroundVideoUrl: doc.theme.backgroundVideoUrl,
+    overlayOpacity: doc.theme.overlayOpacity,
+  };
+
   await sql`
     insert into profile_themes (
       profile_id, preset, accent, font, background,
@@ -204,7 +332,7 @@ export async function saveProfileDocument(
       ${doc.theme.socialLayout},
       ${doc.theme.textColor},
       ${doc.theme.cardOpacity},
-      ${JSON.stringify(doc.theme.effects)}::jsonb
+      ${JSON.stringify(themeEffects)}::jsonb
     )
     on conflict (profile_id) do update
       set preset = excluded.preset,
@@ -268,12 +396,68 @@ export async function saveProfileDocument(
   return { savedAt: new Date().toISOString(), profile };
 }
 
+function canonicalJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
+  if (value && typeof value === "object") {
+    const record = value as Record<string, unknown>;
+    return `{${Object.keys(record)
+      .sort()
+      .map((key) => `${JSON.stringify(key)}:${canonicalJson(record[key])}`)
+      .join(",")}}`;
+  }
+  return JSON.stringify(value ?? null);
+}
+
+/**
+ * True when the saved document differs from the published snapshot, so the
+ * owner can be told the live page has not picked up their latest edits yet.
+ */
+export async function hasUnpublishedChanges(
+  profileId: string,
+  doc: ProfileDocument,
+): Promise<boolean> {
+  const rows = (await getSql().query(
+    "select document from profile_publications where profile_id = $1",
+    [profileId],
+  )) as unknown as Array<{ document: unknown }>;
+
+  const published = rows[0]?.document;
+  if (!published) return true;
+  return canonicalJson(published) !== canonicalJson(doc);
+}
+
 /** Publishing is separate from autosave so edits never go live by accident. */
 export async function setPublishing(
   clerkUserId: string,
   published: boolean,
 ): Promise<void> {
   const sql = getSql();
+  let publishedProfileId: string | null = null;
+
+  if (published) {
+    const profile = await getProfileByClerkId(clerkUserId);
+    if (!profile) throw new AppError(404, "Profile not found.", "profile_not_found");
+    publishedProfileId = profile.id;
+
+    const doc = await loadDocumentForProfile(profile);
+    if (!doc.username) {
+      throw new AppError(
+        422,
+        "Claim a handle before publishing your page.",
+        "username_required",
+      );
+    }
+    if (!doc.displayName.trim()) {
+      throw new AppError(
+        422,
+        "Add a display name before publishing your page.",
+        "display_name_required",
+      );
+    }
+
+    await savePublication(profile.id, doc);
+  }
+
   const rows = (await sql.query(
     `update profiles
         set is_published = $1,
@@ -287,6 +471,13 @@ export async function setPublishing(
   if (!rows[0]) throw new AppError(404, "Profile not found.", "profile_not_found");
 
   await invalidateProfileCache(rows[0].username);
+
+  if (published && publishedProfileId) {
+    await recordProductEvent("profile_published", {
+      profileId: publishedProfileId,
+      clerkUserId,
+    });
+  }
 }
 
 /**
@@ -355,4 +546,194 @@ export async function disconnectIntegration(
     where provider = ${provider}
       and profile_id in (select id from profiles where clerk_user_id = ${clerkUserId})
   `;
+}
+
+export type PublicProfileListItem = {
+  username: string;
+  displayName: string;
+  bio: string;
+  category: string;
+  avatarUrl: string;
+  isFeatured: boolean;
+  publishedAt: string | null;
+  views: number;
+};
+
+/**
+ * Directory query for /explore (prompt 34). Only published, visible, active and
+ * discoverable profiles are returned, never drafts or suspended pages. Cached
+ * under the explore tag that every publish/visibility/discovery change bumps.
+ */
+export async function listPublicProfiles(options: {
+  query?: string;
+  category?: string;
+  sort?: "recent" | "popular";
+  page?: number;
+  perPage?: number;
+}): Promise<{
+  items: PublicProfileListItem[];
+  total: number;
+  page: number;
+  pages: number;
+}> {
+  "use cache";
+  cacheTag(EXPLORE_CACHE_TAG);
+  cacheLife("minutes");
+
+  const page = Math.max(1, Math.trunc(options.page ?? 1));
+  const perPage = Math.min(36, Math.max(6, Math.trunc(options.perPage ?? 24)));
+  const needle = (options.query ?? "").trim().toLowerCase().slice(0, 60);
+  const category = (options.category ?? "").trim().slice(0, 32);
+  const sort = options.sort === "popular" ? "popular" : "recent";
+
+  const clauses = [
+    "p.is_published = true",
+    "p.is_visible = true",
+    "p.username is not null",
+    "coalesce(p.is_discoverable, true) = true",
+    "coalesce(p.moderation_status, 'active') = 'active'",
+  ];
+  const values: unknown[] = [];
+
+  if (needle) {
+    values.push(`%${needle}%`);
+    clauses.push(
+      `(lower(p.username) like $${values.length} or lower(p.display_name) like $${values.length})`,
+    );
+  }
+
+  if (category && /^[a-z-]{3,32}$/.test(category)) {
+    values.push(category);
+    clauses.push(`p.category = $${values.length}`);
+  }
+
+  const where = clauses.join(" and ");
+  const order =
+    sort === "popular"
+      ? "views desc, p.published_at desc nulls last"
+      : "p.is_featured desc, p.published_at desc nulls last";
+
+  try {
+    const sql = getSql();
+    const countRows = (await sql.query(
+      `select count(*)::int as total from profiles p where ${where}`,
+      values,
+    )) as unknown as Array<{ total: number }>;
+
+    const total = countRows[0]?.total ?? 0;
+    const pages = Math.max(1, Math.ceil(total / perPage));
+    const safePage = Math.min(page, pages);
+    const offset = (safePage - 1) * perPage;
+
+    const rows = (await sql.query(
+      `select p.username, p.display_name, p.bio, p.category, p.avatar_url,
+              p.is_featured, p.published_at,
+              coalesce((select sum(pa.views) from profile_analytics pa where pa.profile_id = p.id), 0)::int as views
+         from profiles p
+        where ${where}
+        order by ${order}
+        limit $${values.length + 1} offset $${values.length + 2}`,
+      [...values, perPage, offset],
+    )) as unknown as Array<Record<string, unknown>>;
+
+    return {
+      items: rows.map((row) => ({
+        username: String(row.username ?? ""),
+        displayName: String(row.display_name ?? ""),
+        bio: String(row.bio ?? ""),
+        category: String(row.category ?? ""),
+        avatarUrl: String(row.avatar_url ?? ""),
+        isFeatured: Boolean(row.is_featured),
+        publishedAt: row.published_at ? String(row.published_at) : null,
+        views: Number(row.views ?? 0),
+      })),
+      total,
+      page: safePage,
+      pages,
+    };
+  } catch (error) {
+    if (isUndefinedColumn(error) || isMissingTable(error)) {
+      return { items: [], total: 0, page: 1, pages: 1 };
+    }
+    throw error;
+  }
+}
+
+/** Discovery opt-in for the owner; defaults to on for published profiles. */
+export async function getProfileDiscovery(profileId: string): Promise<boolean> {
+  try {
+    const rows = (await getSql()`
+      select is_discoverable from profiles where id = ${profileId} limit 1
+    `) as unknown as Array<{ is_discoverable: boolean }>;
+
+    return rows[0]?.is_discoverable ?? true;
+  } catch (error) {
+    if (isUndefinedColumn(error)) return true;
+    throw error;
+  }
+}
+
+export async function setDiscoverable(
+  clerkUserId: string,
+  discoverable: boolean,
+): Promise<void> {
+  try {
+    const rows = (await getSql()`
+      update profiles
+      set is_discoverable = ${discoverable}, updated_at = now()
+      where clerk_user_id = ${clerkUserId}
+      returning username
+    `) as unknown as Array<{ username: string | null }>;
+
+    if (!rows[0]) {
+      throw new AppError(404, "Profile not found.", "profile_not_found");
+    }
+
+    await invalidateProfileCache(rows[0].username);
+  } catch (error) {
+    if (isUndefinedColumn(error)) {
+      throw new AppError(
+        503,
+        "Discovery settings need the latest database migration.",
+        "migration_required",
+      );
+    }
+    throw error;
+  }
+}
+
+/**
+ * Custom-domain resolver (prompt 32). A host only resolves when a verified
+ * domain record points at a published, visible, active profile. The username
+ * then goes through the same public loader as /handle, so caching and
+ * moderation rules are shared.
+ */
+export async function resolveVerifiedDomain(
+  rawHost: string,
+): Promise<PublicProfile | null> {
+  const host = rawHost
+    .trim()
+    .toLowerCase()
+    .replace(/:\d+$/, "")
+    .replace(/\.+$/, "");
+  if (!host) return null;
+
+  try {
+    const rows = (await getSql()`
+      select p.username
+      from profile_domains d
+      join profiles p on p.id = d.profile_id
+      where lower(d.hostname) = ${host}
+        and d.verified_at is not null
+      limit 1
+    `) as unknown as Array<{ username: string | null }>;
+
+    const username = rows[0]?.username;
+    if (!username) return null;
+
+    return getPublicProfileByUsername(username);
+  } catch (error) {
+    if (isMissingTable(error)) return null;
+    throw error;
+  }
 }

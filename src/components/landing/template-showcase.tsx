@@ -22,7 +22,11 @@ function previewDocument(template: TemplateDefinition) {
   return {
     ...base,
     ...SPECIMEN,
-    theme: { ...base.theme, ...template.theme },
+    theme: {
+      ...base.theme,
+      ...template.theme,
+      effects: { ...base.theme.effects, ...(template.theme.effects ?? {}) },
+    },
     socials: (
       [
         ["github", "github"],
@@ -66,21 +70,21 @@ export function TemplateShowcase() {
         </h2>
       </div>
 
-      <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
         {PROFILE_TEMPLATES.map((template) => (
           <li
             key={template.id}
             className="flex flex-col overflow-hidden rounded-xl border border-border bg-background"
           >
-            <div className="pointer-events-none h-72 overflow-hidden border-b border-border">
-              <div className="h-full origin-top scale-[0.86]">
+            <div className="pointer-events-none h-52 overflow-hidden border-b border-border sm:h-72">
+              <div className="h-full origin-top scale-[0.7] sm:scale-[0.86]">
                 <ProfileRenderer
                   document={previewDocument(template)}
                   interactive={false}
                 />
               </div>
             </div>
-            <div className="flex flex-1 flex-col gap-1.5 p-4">
+            <div className="flex flex-1 flex-col gap-1.5 p-3 sm:p-4">
               <h3 className="text-sm font-medium text-foreground">{template.name}</h3>
               <p className="text-xs leading-relaxed text-muted-foreground">
                 {template.description}

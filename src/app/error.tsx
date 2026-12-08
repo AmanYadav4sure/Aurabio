@@ -8,10 +8,10 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export default function RouteError({
-  retry,
+  reset,
 }: {
-  error: unknown;
-  retry: () => void;
+  error: Error & { digest?: string };
+  reset: () => void;
 }) {
   return (
     <ErrorState
@@ -23,7 +23,7 @@ export default function RouteError({
         variant="gradient"
         size="lg"
         className="h-11 px-5"
-        onClick={() => retry()}
+        onClick={() => reset()}
       >
         <RotateCcw aria-hidden="true" />
         Try again

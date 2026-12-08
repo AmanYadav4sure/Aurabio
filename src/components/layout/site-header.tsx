@@ -26,7 +26,7 @@ export function SiteHeader() {
           <Logo />
         </Link>
 
-        <nav aria-label="Primary" className="hidden md:block">
+        <nav aria-label="Primary" className="hidden lg:block">
           <ul className="flex items-center gap-7">
             {siteConfig.nav.map((item) => (
               <li key={item.href}>
@@ -47,7 +47,7 @@ export function SiteHeader() {
               <SignInButton mode="redirect">
                 <button
                   type="button"
-                  className="hidden text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:inline-flex"
+                  className="hidden text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none lg:inline-flex"
                 >
                   Sign in
                 </button>
@@ -57,7 +57,7 @@ export function SiteHeader() {
                   type="button"
                   className={cn(
                     buttonVariants({ size: "sm" }),
-                    "hidden h-9 rounded-lg bg-foreground px-4 text-background hover:bg-foreground/90 sm:inline-flex",
+                    "hidden h-9 rounded-lg bg-foreground px-4 text-background hover:bg-foreground/90 lg:inline-flex",
                   )}
                 >
                   {create.label}
@@ -81,7 +81,7 @@ function SignedOutFallback() {
     <>
       <Link
         href="/login"
-        className="hidden text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:inline-flex"
+        className="hidden text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none lg:inline-flex"
       >
         Sign in
       </Link>
@@ -89,7 +89,7 @@ function SignedOutFallback() {
         href="/create"
         className={cn(
           buttonVariants({ size: "sm" }),
-          "hidden h-9 rounded-lg bg-foreground px-4 text-background hover:bg-foreground/90 sm:inline-flex",
+          "hidden h-9 rounded-lg bg-foreground px-4 text-background hover:bg-foreground/90 lg:inline-flex",
         )}
       >
         {create.label}

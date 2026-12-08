@@ -26,6 +26,10 @@ export type Profile = {
   published_at: string | null;
   created_at: string;
   updated_at: string;
+  /** Present only when the row was selected from the public column set. */
+  is_featured?: boolean;
+  is_discoverable?: boolean;
+  moderation_status?: "active" | "suspended" | null;
 };
 
 const PROFILE_COLUMNS =
@@ -45,6 +49,28 @@ function isUniqueViolation(error: unknown): boolean {
     "code" in error &&
     (error as { code?: string }).code === "23505"
   );
+}
+
+function isMissingTable(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    (error as { code?: string }).code === "42P01"
+  );
+}
+
+/** Admin-reserved names, in addition to the static list. */
+async function isDatabaseReserved(username: string): Promise<boolean> {
+  try {
+    const rows = (await getSql()`
+      select 1 from reserved_usernames where lower(name) = ${username} limit 1
+    `) as unknown as unknown[];
+    return rows.length > 0;
+  } catch (error) {
+    if (isMissingTable(error)) return false;
+    throw error;
+  }
 }
 
 export async function getProfileByClerkId(
@@ -97,6 +123,7 @@ export async function isUsernameAvailable(
 ): Promise<boolean> {
   const username = normalizeUsername(rawUsername);
   if (validateUsername(username)) return false;
+  if (await isDatabaseReserved(username)) return false;
 
   const rows = (await getSql()`
     select 1
@@ -115,6 +142,9 @@ export async function claimUsername(
   const username = normalizeUsername(rawUsername);
   const problem = validateUsername(username);
   if (problem) throw new Error(problem);
+  if (await isDatabaseReserved(username)) {
+    throw new Error("That username is reserved.");
+  }
 
   try {
     const sql = getSql();
