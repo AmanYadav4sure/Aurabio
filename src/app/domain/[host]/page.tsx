@@ -79,7 +79,7 @@ export default async function DomainProfilePage({ params }: PageProps) {
   });
 
   return (
-    <div className="mx-auto w-full max-w-[26rem] py-6">
+    <div data-public-profile className="relative min-h-dvh w-full">
       {jsonLd ? (
         <script
           type="application/ld+json"
@@ -90,14 +90,16 @@ export default async function DomainProfilePage({ params }: PageProps) {
         document={result.document}
         stats={{ views }}
         featured={Boolean(result.profile.is_featured)}
-        className="min-h-[70vh] rounded-2xl shadow-2xl ring-1 ring-white/10"
+        fullPage
+        footer={
+          <p className="rounded-full bg-background/90 px-3 py-1 text-center font-mono text-[10px] text-muted-foreground shadow-sm backdrop-blur">
+            Verified domain ·{" "}
+            <a className="underline underline-offset-4" href={profileUrl(result.document.username)}>
+              canonical profile
+            </a>
+          </p>
+        }
       />
-      <p className="mt-3 text-center font-mono text-[10px] text-muted-foreground">
-        Verified domain ·{" "}
-        <a className="underline underline-offset-4" href={profileUrl(result.document.username)}>
-          canonical profile
-        </a>
-      </p>
       <ViewTracker username={result.document.username} />
     </div>
   );

@@ -22,6 +22,7 @@ import {
 } from "@/components/dashboard/form-controls";
 import { AssetUpload } from "@/components/dashboard/asset-upload";
 import { ImageUpload } from "@/components/dashboard/image-upload";
+import { SocialPlatformIcon } from "@/components/profile/social-platform-icon";
 import {
   EDITOR_PANEL_LABELS,
   type EditorPanel,
@@ -617,8 +618,9 @@ export function EditorInspector(props: InspectorProps) {
                   type="button"
                   disabled={doc.socials.length >= MAX_SOCIALS}
                   onClick={() => props.onAddSocial(platform.id)}
-                  className="min-h-10 rounded-lg border border-white/10 bg-white/[0.025] px-2 text-[11px] text-white/65 hover:border-white/25 hover:bg-white/[0.06] hover:text-white disabled:opacity-30"
+                  className="flex min-h-12 flex-col items-center justify-center gap-1 rounded-lg border border-white/10 bg-white/[0.025] px-2 text-[11px] text-white/65 hover:border-white/25 hover:bg-white/[0.06] hover:text-white disabled:opacity-30"
                 >
+                  <SocialPlatformIcon platform={platform.id} className="size-4" />
                   {platform.label}
                 </button>
               ))}

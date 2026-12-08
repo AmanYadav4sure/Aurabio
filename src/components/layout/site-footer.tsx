@@ -13,7 +13,7 @@ export async function SiteFooter() {
   const year = await getCopyrightYear();
 
   return (
-    <footer className="relative z-10 overflow-hidden border-t border-border bg-background">
+    <footer className="site-chrome relative z-10 overflow-hidden border-t border-border bg-background">
       <Container className="pt-14">
         <div className="grid gap-10 pb-16 sm:grid-cols-2 lg:grid-cols-[1.7fr_1fr_1fr_1fr]">
           <div className="max-w-xs">

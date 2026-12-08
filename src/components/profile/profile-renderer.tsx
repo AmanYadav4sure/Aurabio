@@ -1,19 +1,14 @@
 "use client";
 
-import { memo } from "react";
+import { memo, type ReactNode } from "react";
 import {
   ArrowUpRight,
   Calendar,
   Clock,
   Eye,
   Folder,
-  Globe,
   Image as ImageIcon,
-  Link2,
   List,
-  Mail,
-  MessageCircle,
-  Music2,
   type LucideIcon,
 } from "lucide-react";
 
@@ -32,38 +27,18 @@ import {
 import { cn } from "@/lib/utils";
 import { profileBadges } from "@/lib/badges";
 import { MusicPlayer } from "@/components/profile/music-player";
+import { SocialPlatformIcon } from "@/components/profile/social-platform-icon";
 import {
   CursorGlow,
   GithubRepos,
   LiveClock,
 } from "@/components/profile/profile-widgets";
 
-const SOCIAL_ICONS: Record<string, LucideIcon> = {
-  website: Globe,
-  x: Link2,
-  instagram: Link2,
-  github: Link2,
-  youtube: Link2,
-  tiktok: Music2,
-  twitch: Link2,
-  linkedin: Link2,
-  discord: MessageCircle,
-  spotify: Music2,
-  email: Mail,
-};
-
 const SOCIAL_LABELS: Record<string, string> = {
-  website: "Website",
-  x: "X",
-  instagram: "Instagram",
-  github: "GitHub",
-  youtube: "YouTube",
-  tiktok: "TikTok",
-  twitch: "Twitch",
-  linkedin: "LinkedIn",
-  discord: "Discord",
-  spotify: "Spotify",
-  email: "Email",
+  website: "Website", x: "X", instagram: "Instagram", github: "GitHub",
+  youtube: "YouTube", tiktok: "TikTok", twitch: "Twitch", linkedin: "LinkedIn",
+  discord: "Discord", spotify: "Spotify", email: "Email", telegram: "Telegram",
+  reddit: "Reddit", facebook: "Facebook", pinterest: "Pinterest",
 };
 
 const palettes = {
@@ -275,12 +250,16 @@ export const ProfileRenderer = memo(function ProfileRenderer({
   interactive = true,
   stats,
   featured = false,
+  fullPage = false,
+  footer,
   className,
 }: {
   document: ProfileDocument;
   interactive?: boolean;
   stats?: { views?: number };
   featured?: boolean;
+  fullPage?: boolean;
+  footer?: ReactNode;
   className?: string;
 }) {
   const doc = normalizeProfileDocument(document);
@@ -310,6 +289,7 @@ export const ProfileRenderer = memo(function ProfileRenderer({
       data-reduced-motion={reduced ? "true" : undefined}
       className={cn(
         "relative isolate flex min-h-full w-full flex-col overflow-hidden",
+        fullPage && "min-h-dvh justify-center",
         fontClass[theme.font],
         theme.backgroundKind === "preset" ? palette.shell : "bg-[#070708] text-white",
         reduced &&
@@ -327,7 +307,7 @@ export const ProfileRenderer = memo(function ProfileRenderer({
                 "absolute inset-0",
                 theme.backgroundKind === "animated" && !reduced && "profile-bg-animated",
               )}
-              style={{ backgroundImage: gradient }}
+              style={theme.backgroundKind === "solid" ? { backgroundColor: gradient } : { backgroundImage: gradient }}
             />
           ) : null}
 
@@ -402,40 +382,27 @@ export const ProfileRenderer = memo(function ProfileRenderer({
         <CursorGlow accent={theme.accent} />
       ) : null}
 
-      <div className="relative mx-auto w-full max-w-[26rem] px-5 pb-10">
+      <div className={cn("relative mx-auto w-full max-w-[26rem] px-5 pb-10", fullPage && "max-w-[32rem] py-8 sm:py-12")}>
         {doc.bannerUrl ? (
-          <div className="relative -mx-5 h-28 overflow-hidden sm:h-32">
+          <div className={cn("relative -mx-5 h-28 overflow-hidden sm:h-32", fullPage && "rounded-2xl sm:h-44")}>
             <img
               src={doc.bannerUrl}
               alt=""
               loading="lazy"
-              className="size-full object-cover opacity-80"
-            />
-            <div
-              aria-hidden="true"
-              className="absolute inset-0"
-              style={{
-                background: `linear-gradient(to bottom, transparent 20%, ${
-                  theme.backgroundKind !== "preset"
-                    ? "rgba(0,0,0,0.85)"
-                    : theme.background === "paper"
-                      ? "#f2efe7"
-                      : theme.background === "slate"
-                        ? "#101318"
-                        : "#070708"
-                } 100%)`,
-              }}
+              className="size-full object-cover"
             />
           </div>
         ) : null}
 
         <header
           className={cn(
-            "flex flex-col items-center text-center",
+            "relative z-10 flex flex-col items-center text-center",
             doc.bannerUrl ? "-mt-10" : "pt-9",
           )}
         >
-          <Avatar doc={doc} palette={palette} />
+          <div className="relative z-10 rounded-full border-4 border-current/10 bg-inherit shadow-xl">
+            <Avatar doc={doc} palette={palette} />
+          </div>
 
           <h1 className="mt-4 max-w-full truncate text-[1.65rem] leading-tight font-semibold tracking-[-0.02em]">
             {doc.displayName}
@@ -512,7 +479,6 @@ export const ProfileRenderer = memo(function ProfileRenderer({
                 )}
               >
                 {socials.map((social) => {
-                  const Icon = SOCIAL_ICONS[social.platform] ?? Link2;
                   const label = social.label || SOCIAL_LABELS[social.platform] || "Link";
 
                   return (
@@ -532,7 +498,7 @@ export const ProfileRenderer = memo(function ProfileRenderer({
                             palette.social,
                           )}
                         >
-                          <Icon className="size-3.5" aria-hidden="true" />
+                          <SocialPlatformIcon platform={social.platform} className="size-3.5" />
                         </a>
                       ) : (
                         <span
@@ -542,7 +508,7 @@ export const ProfileRenderer = memo(function ProfileRenderer({
                             palette.social,
                           )}
                         >
-                          <Icon className="size-3.5" aria-hidden="true" />
+                          <SocialPlatformIcon platform={social.platform} className="size-3.5" />
                         </span>
                       )}
                     </li>
@@ -644,7 +610,6 @@ export const ProfileRenderer = memo(function ProfileRenderer({
                       ) : (
                         <ul className="mt-2 flex flex-wrap gap-1.5">
                           {socials.map((social) => {
-                            const Icon = SOCIAL_ICONS[social.platform] ?? Link2;
                             const label =
                               social.label || SOCIAL_LABELS[social.platform] || "Link";
                             return (
@@ -663,7 +628,7 @@ export const ProfileRenderer = memo(function ProfileRenderer({
                                     palette.social,
                                   )}
                                 >
-                                  <Icon className="size-3" aria-hidden="true" />
+                                  <SocialPlatformIcon platform={social.platform} className="size-3" />
                                 </a>
                               </li>
                             );
@@ -816,6 +781,7 @@ export const ProfileRenderer = memo(function ProfileRenderer({
           {siteConfig.profileDomain}
           {doc.username ? `/${doc.username}` : ""}
         </p>
+        {footer ? <div className="mt-6 flex justify-center">{footer}</div> : null}
       </div>
     </div>
   );

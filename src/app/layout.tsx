@@ -103,7 +103,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <TooltipProvider delay={200}>
             <div
               aria-hidden="true"
-              className="pointer-events-none fixed inset-0 z-0 bg-aurora opacity-70"
+              className="site-aurora pointer-events-none fixed inset-0 z-0 bg-aurora opacity-70"
             />
             <a
               href="#main-content"

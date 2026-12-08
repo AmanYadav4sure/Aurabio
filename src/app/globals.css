@@ -541,3 +541,13 @@ html.lenis body {
   transition: none;
   transform: none;
 }
+
+/* A published profile owns the entire viewport, including its theme background. */
+body:has([data-public-profile]) .site-chrome,
+body:has([data-public-profile]) .site-aurora {
+  display: none;
+}
+
+body:has([data-public-profile]) #main-content {
+  isolation: isolate;
+}

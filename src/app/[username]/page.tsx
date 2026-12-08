@@ -127,7 +127,7 @@ function PublicProfileContent({
   });
 
   return (
-    <div className="mx-auto w-full max-w-[26rem] py-6">
+    <div data-public-profile className="relative min-h-dvh w-full">
       {jsonLd ? (
         <script
           type="application/ld+json"
@@ -138,11 +138,13 @@ function PublicProfileContent({
         document={document}
         stats={{ views }}
         featured={featured}
-        className="min-h-[70vh] rounded-2xl shadow-2xl ring-1 ring-white/10"
+        fullPage
+        footer={
+          <div className="rounded-full bg-background/90 px-3 py-1 shadow-sm backdrop-blur">
+            <ReportProfile username={document.username} />
+          </div>
+        }
       />
-      <div className="mt-4">
-        <ReportProfile username={document.username} />
-      </div>
       <ViewTracker username={document.username} />
     </div>
   );
