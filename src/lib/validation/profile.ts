@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import {
   APPEARANCE_LAYOUTS,
+  BACKGROUND_KINDS,
   FONT_CHOICES,
   PROFILE_CATEGORIES,
   SECTION_KINDS,
@@ -46,6 +47,13 @@ export const profileDocumentSchema = z.object({
     accent: z.string().trim().max(7),
     font: z.enum(FONT_CHOICES),
     background: z.enum(THEME_PRESETS),
+    backgroundKind: z.enum(BACKGROUND_KINDS).default("preset"),
+    backgroundColor: z.string().trim().max(7).default("#070708"),
+    gradientFrom: z.string().trim().max(7).default("#0b0b12"),
+    gradientTo: z.string().trim().max(7).default("#1a1030"),
+    backgroundImageUrl: z.string().trim().max(500).default(""),
+    backgroundVideoUrl: z.string().trim().max(500).default(""),
+    overlayOpacity: z.number().min(0).max(0.9).default(0.35),
     layout: z.enum(APPEARANCE_LAYOUTS).default("vertical"),
     socialLayout: z.enum(SOCIAL_DISPLAY_LAYOUTS).default("horizontal"),
     textColor: z.string().trim().max(16).default("#ffffff"),
@@ -55,6 +63,9 @@ export const profileDocumentSchema = z.object({
       glow: z.boolean(),
       blur: z.number().min(0).max(24).default(0),
       reducedMotion: z.boolean().default(false),
+      particles: z.boolean().default(false),
+      tilt: z.boolean().default(false),
+      cursorGlow: z.boolean().default(false),
     }),
   }),
   socials: z
@@ -90,7 +101,7 @@ export const profileDocumentSchema = z.object({
         kind: z.enum(WIDGET_KINDS),
         position: z.number().int().min(0).max(99),
         enabled: z.boolean(),
-        config: z.record(z.string().max(24), z.string().max(300)).default({}),
+        config: z.record(z.string().max(24), z.string().max(1200)).default({}),
       }),
     )
     .max(8)

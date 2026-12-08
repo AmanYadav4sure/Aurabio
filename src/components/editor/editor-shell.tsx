@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useReducer } from "react";
+import { useCallback, useEffect, useRef, useReducer, useState } from "react";
 
 import { ProfileRenderer } from "@/components/profile/profile-renderer";
 import { EditorInspector } from "@/components/editor/editor-inspector";
@@ -11,13 +11,11 @@ import {
   EDITOR_PANEL_LABELS,
   type EditorPanel,
   type EditorSaveState,
-  type EditorState,
 } from "@/components/editor/editor-state";
 import {
   DEFAULT_THEME,
   MAX_SOCIALS,
   applyTemplate,
-  enabledWidgets,
   getMusicWidget,
   moveItem,
   withPositions,
@@ -68,6 +66,7 @@ export function EditorShell({
       ? { ...base, panel: initialPanel }
       : base;
   });
+  const [mobileView, setMobileView] = useState<"preview" | "edit">("edit");
 
   const docRef = useRef(state.doc);
   useEffect(() => {
@@ -336,15 +335,15 @@ export function EditorShell({
     saved: state.savedAt ? `Saved ${new Date(state.savedAt).toLocaleTimeString()}` : "Saved",
     dirty: "Unsaved changes",
     saving: "Saving…",
-    error: state.error ?? "Save failed",
+    error: "Save failed",
   };
 
   const deviceWidth = state.device === "desktop" ? "max-w-[48rem]" : "max-w-[24rem]";
 
   return (
-    <div className="flex h-[calc(100dvh-4rem)] flex-col bg-[#0a0a0b] text-white">
-      <header className="flex items-center justify-between gap-3 border-b border-white/8 px-4 py-3">
-        <div className="flex items-center gap-3">
+    <div className="flex h-[calc(100dvh-4rem)] min-h-[32rem] min-w-0 flex-col overflow-hidden bg-[#0a0a0b] text-white">
+      <header className="flex flex-col gap-2 border-b border-white/8 px-3 py-2 sm:flex-row sm:items-center sm:justify-between sm:px-4 sm:py-3">
+        <div className="flex min-w-0 items-center gap-3">
           <h1 className="text-sm font-medium">Editor</h1>
           <span
             className={cn(
@@ -355,7 +354,7 @@ export function EditorShell({
             {saveStateLabel[state.saveState]}
           </span>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-1.5 sm:flex-nowrap sm:gap-2">
           <button
             type="button"
             onClick={() => dispatch({ type: "undo" })}
@@ -417,8 +416,42 @@ export function EditorShell({
         </div>
       ) : null}
 
-      <div className="grid min-h-0 flex-1 grid-cols-1 gap-0 lg:grid-cols-[14.5rem_minmax(0,1fr)_21rem]">
-        <aside className="hidden min-h-0 overflow-y-auto border-r border-white/8 lg:block">
+      <div className="grid grid-cols-2 gap-2 border-b border-white/8 px-3 py-2 md:hidden">
+        {(["edit", "preview"] as const).map((view) => (
+          <button
+            key={view}
+            type="button"
+            aria-pressed={mobileView === view}
+            onClick={() => setMobileView(view)}
+            className={cn(
+              "min-h-10 rounded-lg text-sm font-medium",
+              mobileView === view ? "bg-white/15 text-white" : "text-white/55",
+            )}
+          >
+            {view === "edit" ? "Customize" : "Preview"}
+          </button>
+        ))}
+      </div>
+
+      {mobileView === "edit" ? (
+        <div className="border-b border-white/8 px-3 py-2 md:hidden">
+          <select
+            aria-label="Editor panel"
+            value={state.panel}
+            onChange={(event) => dispatch({ type: "panel", panel: event.target.value as EditorPanel })}
+            className="h-10 w-full rounded-md border border-white/12 bg-[#171719] px-2 text-sm text-white"
+          >
+            {EDITOR_PANELS.map((panel) => (
+              <option key={panel} value={panel}>
+                {EDITOR_PANEL_LABELS[panel]}
+              </option>
+            ))}
+          </select>
+        </div>
+      ) : null}
+
+      <div className="grid min-h-0 min-w-0 flex-1 grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(17rem,20rem)] xl:grid-cols-[14.5rem_minmax(0,1fr)_21rem]">
+        <aside className="hidden min-h-0 overflow-y-auto border-r border-white/8 xl:block">
           <nav className="flex flex-col gap-1 p-3">
             {EDITOR_PANELS.map((panel) => (
               <button
@@ -438,15 +471,15 @@ export function EditorShell({
           </nav>
         </aside>
 
-        <main className="min-h-0 overflow-y-auto p-4 md:p-6">
-          <div className={cn("mx-auto", deviceWidth)}>
+        <main className={cn("min-h-0 min-w-0 overflow-x-hidden overflow-y-auto p-3 md:block md:p-4 xl:p-6", mobileView === "preview" ? "block" : "hidden")}>
+          <div className={cn("mx-auto w-full", deviceWidth)}>
             <div className="h-[calc(100dvh-15rem)] min-h-[520px] overflow-y-auto rounded-2xl border border-white/10 bg-black/20">
               <ProfileRenderer document={state.doc} interactive={false} />
             </div>
           </div>
         </main>
 
-        <aside className="hidden min-h-0 overflow-y-auto border-l border-white/8 lg:block">
+        <aside className={cn("min-h-0 min-w-0 overflow-y-auto border-l border-white/8 md:block", mobileView === "edit" ? "block" : "hidden")}>
           <div className="p-4">
             <EditorInspector
               doc={state.doc}
@@ -473,21 +506,6 @@ export function EditorShell({
         </aside>
       </div>
 
-      {/* Mobile panel picker */}
-      <div className="border-t border-white/8 px-3 py-2 lg:hidden">
-        <select
-          aria-label="Editor panel"
-          value={state.panel}
-          onChange={(event) => dispatch({ type: "panel", panel: event.target.value as EditorPanel })}
-          className="h-9 w-full rounded-md border border-white/12 bg-white/[0.04] px-2 text-sm text-white"
-        >
-          {EDITOR_PANELS.map((panel) => (
-            <option key={panel} value={panel} className="bg-[#111113]">
-              {EDITOR_PANEL_LABELS[panel]}
-            </option>
-          ))}
-        </select>
-      </div>
     </div>
   );
 }

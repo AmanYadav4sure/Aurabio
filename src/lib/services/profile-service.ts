@@ -1,6 +1,6 @@
 import "server-only";
 
-import { cacheLife, cacheTag, updateTag } from "next/cache";
+import { cacheLife, cacheTag, revalidateTag } from "next/cache";
 
 import { getSql } from "@/lib/db";
 import { claimUsername, getProfileByClerkId, type Profile } from "@/lib/identity";
@@ -125,9 +125,9 @@ export async function invalidateProfileCache(
   username: string | null | undefined,
 ): Promise<void> {
   if (!username) return;
-  await updateTag(profileCacheTag(username));
+  revalidateTag(profileCacheTag(username), { expire: 0 });
   // Publishing, renaming, hiding or a moderation change alters the directory.
-  await updateTag(EXPLORE_CACHE_TAG);
+  revalidateTag(EXPLORE_CACHE_TAG, { expire: 0 });
 }
 
 /**
