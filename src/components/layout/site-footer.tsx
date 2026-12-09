@@ -1,11 +1,31 @@
 import Link from "next/link";
+import { cacheLife } from "next/cache";
 
 import { Container } from "@/components/layout/container";
 import { Logo } from "@/components/shared/logo";
 import { siteConfig } from "@/config/site";
 
+import "./site-footer.css";
+
+const columns = [
+  { title: "Product", links: siteConfig.nav },
+  { title: "Account", links: siteConfig.account },
+  {
+    title: "Resources",
+    links: siteConfig.resources,
+  },
+  {
+    title: "Legal",
+    links: siteConfig.legal.map((item) => ({
+      href: item.href,
+      label: item.href === "/privacy" ? "Privacy Policy" : "Terms of Service",
+    })),
+  },
+];
+
 async function getCopyrightYear() {
   "use cache";
+  cacheLife("hours");
   return new Date().getFullYear();
 }
 
@@ -13,91 +33,34 @@ export async function SiteFooter() {
   const year = await getCopyrightYear();
 
   return (
-    <footer className="site-chrome relative z-10 overflow-hidden border-t border-border bg-background">
-      <Container className="pt-14">
-        <div className="grid gap-10 pb-16 sm:grid-cols-2 lg:grid-cols-[1.7fr_1fr_1fr_1fr]">
-          <div className="max-w-xs">
-            <Logo />
-            <p className="mt-5 text-body-sm leading-6 text-muted-foreground">
-              One profile for your links, music and work. Pick a handle, tune the
-              page, share one URL.
-            </p>
+    <footer id="site-footer" className="site-chrome site-footer">
+      <Container>
+        <div className="site-footer__main">
+          <div className="site-footer__brand">
+            <Link href="/" className="site-footer__logo" aria-label={`${siteConfig.name} home`}>
+              <Logo />
+            </Link>
+            <p>One link for everything you create, share and build.</p>
           </div>
 
-          <nav aria-label="Product">
-            <h2 className="text-xs font-semibold text-foreground">
-              Product
-            </h2>
-            <ul className="mt-4 flex flex-col gap-3">
-              {siteConfig.nav.map((item) => (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    className="inline-flex rounded text-body-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          <nav aria-label="Account">
-            <h2 className="text-xs font-semibold text-foreground">
-              Account
-            </h2>
-            <ul className="mt-4 flex flex-col gap-3">
-              {siteConfig.account.map((item) => (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    className="inline-flex rounded text-body-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          <nav aria-label="Resources">
-            <h2 className="font-mono text-[9px] tracking-[0.2em] text-muted-foreground uppercase">
-              Resources
-            </h2>
-            <ul className="mt-4 flex flex-col gap-3">
-              {siteConfig.resources.map((item) => (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    className="inline-flex rounded text-body-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+          <nav className="site-footer__nav" aria-label="Footer">
+            {columns.map((column) => (
+              <div key={column.title}>
+                <h2>{column.title}</h2>
+                <ul>
+                  {column.links.map((item) => (
+                    <li key={item.href}>
+                      <Link href={item.href} className="site-footer__link">{item.label}</Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </nav>
         </div>
 
-        <div className="flex flex-col gap-3 border-t border-border py-4 font-mono text-[9px] tracking-[0.16em] text-muted-foreground uppercase sm:flex-row sm:items-center sm:justify-between">
-          <p>
-            © {year} {siteConfig.name}
-          </p>
-          <nav aria-label="Legal">
-            <ul className="flex items-center gap-5">
-              {siteConfig.legal.map((item) => (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    className="inline-flex rounded transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-          <p>One link. Every side of you.</p>
+        <div className="site-footer__bottom">
+          <p>© {year} {siteConfig.name}. All rights reserved.</p>
         </div>
       </Container>
     </footer>

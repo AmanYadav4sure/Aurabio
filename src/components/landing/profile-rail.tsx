@@ -1,98 +1,190 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { CaretLeft, CaretRight } from "@phosphor-icons/react/ssr";
+import { animate, useReducedMotion } from "motion/react";
+import { useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 
 import { ProfileCard } from "@/components/landing/profile-card";
 import { exampleProfiles } from "@/config/profiles";
 
-/** How long each card rests before the rail advances to the next one. */
-const ADVANCE_MS = 3200;
+const profiles = [exampleProfiles[3], exampleProfiles[1], exampleProfiles[0], exampleProfiles[2], exampleProfiles[4]];
+const count = profiles.length;
+const first = count + 2;
+const items = [...profiles, ...profiles, ...profiles];
 
-/**
- * Auto-advancing specimen rail.
- *
- * One card at a time on phones with the next peeking, snapping card by card.
- * The list renders twice so the loop has no visible seam: once the rail passes
- * the first copy it jumps back by exactly half its scroll width, which lands on
- * an identical card. Advancing pauses while the visitor hovers, focuses or
- * touches the rail, and never runs when reduced motion is requested.
- */
+function snapPosition(rail: HTMLDivElement, index: number) {
+  const card = rail.children[index] as HTMLElement;
+  const paired = getComputedStyle(rail).getPropertyValue("--showcase-pair").trim() === "1";
+  const stride = (rail.children[1] as HTMLElement).offsetLeft - (rail.children[0] as HTMLElement).offsetLeft;
+  const padding = (rail.clientWidth - card.offsetWidth - (paired ? stride : 0)) / 2;
+  return card.offsetLeft - padding;
+}
+
+function nearestIndex(rail: HTMLDivElement) {
+  const stride = (rail.children[1] as HTMLElement).offsetLeft - (rail.children[0] as HTMLElement).offsetLeft;
+  if (!stride) return first;
+  return Math.max(0, Math.min(items.length - 1, Math.round((rail.scrollLeft - snapPosition(rail, 0)) / stride)));
+}
+
 export function ProfileRail() {
   const railRef = useRef<HTMLDivElement>(null);
+  const controls = useRef<ReturnType<typeof animate> | null>(null);
+  const target = useRef<number | null>(null);
+  const drag = useRef<{ id: number; x: number; start: number; index: number; moved: boolean } | null>(null);
+  const [active, setActive] = useState(first);
+  const reduced = useReducedMotion();
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const rail = railRef.current;
     if (!rail) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    let paused = false;
+    function restore() {
+      if (!rail) return;
+      const index = Number(rail.dataset.active ?? first);
+      rail.scrollLeft = snapPosition(rail, index);
+    }
 
-    const advance = () => {
-      if (paused || document.hidden) return;
+    function settle() {
+      if (!rail || drag.current?.moved || target.current !== null) return;
+      const current = nearestIndex(rail);
+      const equivalent = count + current % count;
+      if (current !== equivalent) rail.scrollLeft = snapPosition(rail, equivalent);
+      setActive(equivalent);
+    }
 
-      const cards = rail.children;
-      const first = cards[0] as HTMLElement | undefined;
-      const second = cards[1] as HTMLElement | undefined;
-      const repeat = cards[cards.length / 2] as HTMLElement | undefined;
-      if (!first || !second || !repeat) return;
-
-      // Width of one full set of cards, measured card to card so the loop
-      // jump lands exactly on a copy of the first card.
-      const loopWidth = repeat.offsetLeft - first.offsetLeft;
-      const stride = second.offsetLeft - first.offsetLeft;
-      if (loopWidth <= 0 || stride <= 0) return;
-
-      if (rail.scrollLeft >= loopWidth - 1) {
-        rail.scrollLeft -= loopWidth;
-      }
-
-      rail.scrollTo({ left: rail.scrollLeft + stride, behavior: "smooth" });
-    };
-
-    const timer = window.setInterval(advance, ADVANCE_MS);
-
-    const pause = () => {
-      paused = true;
-    };
-    const resume = () => {
-      paused = false;
-    };
-
-    rail.addEventListener("pointerenter", pause);
-    rail.addEventListener("pointerleave", resume);
-    rail.addEventListener("focusin", pause);
-    rail.addEventListener("focusout", resume);
-    rail.addEventListener("touchstart", pause, { passive: true });
-    rail.addEventListener("touchend", resume);
-
+    restore();
+    const resize = new ResizeObserver(restore);
+    resize.observe(rail);
+    rail.addEventListener("scrollend", settle);
     return () => {
-      window.clearInterval(timer);
-      rail.removeEventListener("pointerenter", pause);
-      rail.removeEventListener("pointerleave", resume);
-      rail.removeEventListener("focusin", pause);
-      rail.removeEventListener("focusout", resume);
-      rail.removeEventListener("touchstart", pause);
-      rail.removeEventListener("touchend", resume);
+      resize.disconnect();
+      rail.removeEventListener("scrollend", settle);
+      controls.current?.stop();
     };
   }, []);
 
+  function goTo(index: number) {
+    const rail = railRef.current;
+    if (!rail) return;
+    controls.current?.stop();
+    const next = Math.max(1, Math.min(items.length - 2, index));
+    target.current = next;
+    rail.dataset.sliding = "true";
+    const end = snapPosition(rail, next);
+
+    function finish() {
+      if (!rail) return;
+      const equivalent = count + next % count;
+      rail.scrollLeft = snapPosition(rail, equivalent);
+      delete rail.dataset.sliding;
+      target.current = null;
+      setActive(equivalent);
+    }
+
+    if (reduced) {
+      finish();
+      return;
+    }
+    controls.current = animate(rail.scrollLeft, end, {
+      type: "spring",
+      stiffness: 230,
+      damping: 29,
+      restDelta: 0.7,
+      onUpdate: (position) => { rail.scrollLeft = position; },
+      onComplete: finish,
+    });
+  }
+
+  function moveBy(offset: number) {
+    const rail = railRef.current;
+    if (!rail) return;
+    goTo((target.current ?? nearestIndex(rail)) + offset);
+  }
+
+  function beginDrag(event: PointerEvent<HTMLDivElement>) {
+    const rail = event.currentTarget;
+    controls.current?.stop();
+    target.current = null;
+    delete rail.dataset.sliding;
+    if (event.pointerType !== "mouse" || event.button !== 0) return;
+    drag.current = { id: event.pointerId, x: event.clientX, start: rail.scrollLeft, index: nearestIndex(rail), moved: false };
+    rail.setPointerCapture(event.pointerId);
+  }
+
+  function moveDrag(event: PointerEvent<HTMLDivElement>) {
+    const state = drag.current;
+    if (!state || event.pointerId !== state.id) return;
+    const distance = event.clientX - state.x;
+    if (!state.moved && Math.abs(distance) < 6) return;
+    state.moved = true;
+    event.currentTarget.dataset.sliding = "true";
+    event.currentTarget.scrollLeft = state.start - distance;
+  }
+
+  function endDrag(event: PointerEvent<HTMLDivElement>) {
+    const state = drag.current;
+    if (!state || event.pointerId !== state.id) return;
+    drag.current = null;
+    const rail = event.currentTarget;
+    if (rail.hasPointerCapture(event.pointerId)) rail.releasePointerCapture(event.pointerId);
+    if (!state.moved) return;
+    const offset = state.x - event.clientX;
+    const closest = nearestIndex(rail);
+    goTo(closest === state.index && Math.abs(offset) > 28 ? state.index + Math.sign(offset) : closest);
+  }
+
   return (
-    <div
-      ref={railRef}
-      role="region"
-      aria-label="Example profiles"
-      tabIndex={0}
-      className="-mx-5 mt-10 flex snap-x snap-mandatory items-stretch gap-4 scroll-pl-5 overflow-x-auto scroll-smooth px-5 pb-2 [scrollbar-width:none] sm:-mx-8 sm:scroll-pl-8 sm:px-8 md:gap-5 lg:-mx-12 lg:scroll-pl-12 lg:px-12 [&::-webkit-scrollbar]:hidden"
-    >
-      {[...exampleProfiles, ...exampleProfiles].map((profile, index) => (
-        <div
-          key={`${profile.handle}-${index}`}
-          aria-hidden={index >= exampleProfiles.length ? true : undefined}
-          className="w-[82vw] max-w-[20rem] shrink-0 snap-start sm:max-w-[22rem]"
-        >
-          <ProfileCard profile={profile} index={index} className="h-full" />
-        </div>
-      ))}
+    <div className="showcase-carousel" role="region" aria-roledescription="carousel" aria-label="Example profiles">
+      <div
+        ref={railRef}
+        id="showcase-profiles"
+        className="showcase-carousel__rail"
+        data-active={active}
+        tabIndex={0}
+        aria-label="Profiles. Use the left and right arrow keys to browse."
+        onScroll={(event) => setActive(nearestIndex(event.currentTarget))}
+        onPointerDown={beginDrag}
+        onPointerMove={moveDrag}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+        onDragStart={(event) => event.preventDefault()}
+        onKeyDown={(event) => {
+          if (event.target !== event.currentTarget) return;
+          if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+            event.preventDefault();
+            moveBy(event.key === "ArrowLeft" ? -1 : 1);
+          }
+        }}
+      >
+        {items.map((profile, index) => {
+          const copy = index < count || index >= count * 2;
+          return (
+            <div
+              className="showcase-carousel__item"
+              key={`${profile.handle}-${index}`}
+              data-theme={profile.handle}
+              data-current={index === active}
+              aria-hidden={copy || undefined}
+              inert={copy || undefined}
+            >
+              <ProfileCard
+                profile={profile}
+                index={exampleProfiles.indexOf(profile)}
+                className="showcase-carousel__card"
+              />
+            </div>
+          );
+        })}
+      </div>
+      <div className="showcase-carousel__controls">
+        <button type="button" aria-label="Previous profile" aria-controls="showcase-profiles" onClick={() => moveBy(-1)}>
+          <CaretLeft size={18} aria-hidden="true" />
+        </button>
+        <button type="button" aria-label="Next profile" aria-controls="showcase-profiles" onClick={() => moveBy(1)}>
+          <CaretRight size={18} aria-hidden="true" />
+        </button>
+        <span className="sr-only" aria-live="polite">{profiles[active % count].name}, {active % count + 1} of {count}</span>
+      </div>
     </div>
   );
 }

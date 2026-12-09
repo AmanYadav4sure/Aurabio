@@ -18,9 +18,11 @@ export type MusicWidgetConfig = {
 export function MusicPlayer({
   config,
   accent,
+  demo,
 }: {
   config: MusicWidgetConfig;
   accent?: string;
+  demo?: "preview" | "showcase";
 }) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -54,7 +56,6 @@ export function MusicPlayer({
     audio.addEventListener("durationchange", onDurationChange);
     audio.addEventListener("ended", onEnded);
     audio.addEventListener("error", onError);
-    audio.volume = volume;
 
     return () => {
       audio.removeEventListener("timeupdate", onTimeUpdate);
@@ -63,7 +64,7 @@ export function MusicPlayer({
       audio.removeEventListener("error", onError);
       audio.pause();
     };
-  }, [volume, config.url]);
+  }, [config.url]);
 
   useEffect(() => {
     if (audioRef.current) {
@@ -104,9 +105,21 @@ export function MusicPlayer({
   };
 
   return (
-    <div className="flex w-full flex-col gap-2">
+    <div className="flex w-full flex-col gap-2" data-features-player={demo} data-playing={demo ? isPlaying : undefined}>
       {config.url && !unavailable ? (
-        <audio ref={audioRef} src={config.url} preload="metadata" />
+        <audio
+          ref={audioRef}
+          src={config.url}
+          preload="metadata"
+          onPlay={(event) => {
+            if (!demo) return;
+            const active = event.currentTarget;
+            for (const audio of document.querySelectorAll<HTMLAudioElement>("[data-features-player] audio")) {
+              if (audio !== active) audio.pause();
+            }
+          }}
+          onPause={() => setIsPlaying(false)}
+        />
       ) : null}
 
       <div className="flex items-center gap-3">
@@ -132,6 +145,7 @@ export function MusicPlayer({
           <p className="truncate text-sm font-medium">{config.title}</p>
           <p className="truncate text-[11px] text-white/40">
             {unavailable ? "Track unavailable" : config.artist || "Now playing"}
+            {demo === "showcase" && !unavailable && " · Demo audio"}
           </p>
         </div>
 
@@ -155,10 +169,17 @@ export function MusicPlayer({
 
       {unavailable ? (
         <p className="text-[10px] leading-relaxed text-white/35" role="status">
-          This track could not be loaded. Check the file or URL in the editor.
+          {demo ? "The demo audio could not be loaded." : "This track could not be loaded. Check the file or URL in the editor."}
         </p>
       ) : (
         <>
+          {demo === "showcase" && (
+            <div className="features-waveform" aria-hidden="true">
+              {Array.from({ length: 34 }, (_, index) => (
+                <span key={index} style={{ height: `${28 + (index * 37) % 68}%`, animationDelay: `${-(index % 7) * 110}ms` }} />
+              ))}
+            </div>
+          )}
           {/* Progress bar */}
           <div className="flex items-center gap-2">
             <span className="w-8 text-right font-mono text-[9px] text-white/30">

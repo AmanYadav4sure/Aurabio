@@ -1,260 +1,143 @@
 import type { Metadata } from "next";
-import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
-import { MagnifyingGlass as Search } from "@phosphor-icons/react/ssr";
+import { Suspense } from "react";
 
-import { Container } from "@/components/layout/container";
-import { PageIntro } from "@/components/landing/page-intro";
+import { ExploreSearch } from "@/components/explore/explore-search";
 import { ProfileResultCard } from "@/components/explore/profile-result-card";
+import { Container } from "@/components/layout/container";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import { PROFILE_CATEGORIES, categoryLabel } from "@/lib/profile-document";
 import { listPublicProfiles } from "@/lib/services/profile-service";
-import { cn } from "@/lib/utils";
 
-/** Search params and the directory query are request-time work. */
+import "./explore.css";
+
 export const instant = false;
 
 export const metadata: Metadata = publicPageMetadata({
   title: "Explore profiles",
-  description:
-    "Browse published AuraBio profiles: search by name or handle, filter by category, and open a real page.",
+  description: "Browse published AuraBio profiles: search by name or handle, filter by category, and open a real page.",
   alternates: { canonical: "/explore" },
 });
 
-type SearchParams = Promise<{
-  q?: string;
-  category?: string;
-  sort?: string;
-  page?: string;
-}>;
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+type Filters = { q: string; category: string; sort: "popular" | "recent" };
 
-function buildHref(params: Record<string, string | undefined>): string {
-  const search = new URLSearchParams();
-  for (const [key, value] of Object.entries(params)) {
-    if (value) search.set(key, value);
-  }
-  const query = search.toString();
-  return query ? `/explore?${query}` : "/explore";
+function first(value: string | string[] | undefined) {
+  return Array.isArray(value) ? value[0] : value;
 }
 
-export default async function ExplorePage({
-  searchParams,
-}: {
-  searchParams: SearchParams;
-}) {
-  const params = await searchParams;
-  const query = (params.q ?? "").trim().slice(0, 60);
-  const category = (PROFILE_CATEGORIES as readonly string[]).includes(
-    params.category ?? "",
-  )
-    ? (params.category ?? "")
-    : "";
-  const sort = params.sort === "popular" ? "popular" : "recent";
-  const page = Math.max(1, Number.parseInt(params.page ?? "1", 10) || 1);
+function exploreHref(filters: Filters, page = 1) {
+  const params = new URLSearchParams();
+  if (filters.q) params.set("q", filters.q);
+  if (filters.category) params.set("category", filters.category);
+  if (filters.sort === "popular") params.set("sort", filters.sort);
+  if (page > 1) params.set("page", String(page));
+  return params.size ? `/explore?${params}` : "/explore";
+}
 
-  const result = await listPublicProfiles({ query, category, sort, page });
-  const hasFilters = Boolean(query || category || sort === "popular");
+export default async function ExplorePage({ searchParams }: { searchParams: SearchParams }) {
+  const params = await searchParams;
+  const requestedCategory = first(params.category);
+  const filters: Filters = {
+    q: (first(params.q) ?? "").trim().slice(0, 60),
+    category: PROFILE_CATEGORIES.find((category) => category === requestedCategory) ?? "",
+    sort: first(params.sort) === "popular" ? "popular" : "recent",
+  };
+  const page = Math.max(1, Number.parseInt(first(params.page) ?? "1", 10) || 1);
+  const resultsKey = exploreHref(filters, page);
 
   return (
-    <>
-      <PageIntro
-        eyebrow="Explore"
-        title={
-          <>
-            Find a page
-            <br />
-            that looks like you.
-          </>
-        }
-        description="Real, published profiles. Search by name or handle, filter by category, then open the page itself."
-      />
+    <section className="explore-page" aria-labelledby="explore-heading">
+      <Container>
+        <header className="explore-intro">
+          <h1 id="explore-heading">Find a page<br />that looks like <em>you.</em></h1>
+          <p>Real, published profiles. Search by name or handle, filter by category, then open the page itself.</p>
+        </header>
 
-      <section className="border-b border-border py-10 md:py-14">
-        <Container>
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <form
-              action="/explore"
-              method="get"
-              role="search"
-              className="relative flex w-full items-center lg:max-w-sm"
-            >
-              <label htmlFor="explore-q" className="sr-only">
-                Search profiles
-              </label>
-              <Search
-                aria-hidden="true"
-                className="pointer-events-none absolute left-3.5 size-4 text-muted-foreground"
-              />
-              <input
-                id="explore-q"
-                type="search"
-                name="q"
-                defaultValue={query}
-                placeholder="Search name or handle"
-                className="h-11 w-full rounded-lg border border-border bg-surface pr-3 pl-10 text-sm text-foreground transition-colors placeholder:text-muted-foreground focus-visible:border-foreground/40 focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
-              />
-              {category ? <input type="hidden" name="category" value={category} /> : null}
-              {sort === "popular" ? <input type="hidden" name="sort" value="popular" /> : null}
-            </form>
-
-            <div className="flex flex-wrap items-center gap-2">
-              {[
-                { value: "recent", label: "Recently published" },
-                { value: "popular", label: "Most viewed" },
-              ].map((option) => (
-                <Link
-                  key={option.value}
-                  href={buildHref({
-                    q: query || undefined,
-                    category: category || undefined,
-                    sort: option.value === "popular" ? "popular" : undefined,
-                  })}
-                  aria-current={sort === option.value ? "true" : undefined}
-                  className={cn(
-                    "inline-flex min-h-9 items-center rounded-lg border px-3 text-xs font-medium transition-colors",
-                    sort === option.value
-                      ? "border-foreground bg-foreground text-background"
-                      : "border-border bg-background text-muted-foreground hover:border-foreground/30 hover:text-foreground",
-                  )}
-                >
-                  {option.label}
-                </Link>
-              ))}
-            </div>
-          </div>
-
-          <div
-            role="group"
-            aria-label="Filter by category"
-            className="mt-4 flex flex-wrap gap-2"
-          >
-            <Link
-              href={buildHref({
-                q: query || undefined,
-                sort: sort === "popular" ? "popular" : undefined,
-              })}
-              aria-current={!category ? "true" : undefined}
-              className={cn(
-                "inline-flex min-h-9 items-center rounded-lg border px-3 text-xs font-medium transition-colors",
-                !category
-                  ? "border-foreground bg-foreground text-background"
-                  : "border-border bg-background text-muted-foreground hover:border-foreground/30 hover:text-foreground",
-              )}
-            >
-              All
-            </Link>
-            {PROFILE_CATEGORIES.map((option) => (
-              <Link
-                key={option}
-                href={buildHref({
-                  q: query || undefined,
-                  category: option,
-                  sort: sort === "popular" ? "popular" : undefined,
-                })}
-                aria-current={category === option ? "true" : undefined}
-                className={cn(
-                  "inline-flex min-h-9 items-center rounded-lg border px-3 text-xs font-medium transition-colors",
-                  category === option
-                    ? "border-foreground bg-foreground text-background"
-                    : "border-border bg-background text-muted-foreground hover:border-foreground/30 hover:text-foreground",
-                )}
-              >
-                {categoryLabel(option)}
+        <div className="explore-toolbar">
+          <ExploreSearch
+            key={resultsKey}
+            query={filters.q}
+            category={filters.category}
+            sort={filters.sort}
+            clearHref={exploreHref({ ...filters, q: "" })}
+          />
+          <nav className="explore-sort" aria-label="Sort profiles" data-sort={filters.sort}>
+            <Link href={exploreHref({ ...filters, sort: "recent" })} aria-current={filters.sort === "recent" ? "true" : undefined}>Recently published</Link>
+            <Link href={exploreHref({ ...filters, sort: "popular" })} aria-current={filters.sort === "popular" ? "true" : undefined}>Most viewed</Link>
+          </nav>
+          <nav className="explore-categories" aria-label="Filter by category">
+            <Link href={exploreHref({ ...filters, category: "" })} aria-current={!filters.category ? "true" : undefined}>All</Link>
+            {PROFILE_CATEGORIES.map((category) => (
+              <Link key={category} href={exploreHref({ ...filters, category })} aria-current={filters.category === category ? "true" : undefined}>
+                {categoryLabel(category)}
               </Link>
             ))}
-          </div>
+          </nav>
+        </div>
 
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 font-mono text-[10px] tracking-[0.16em] text-muted-foreground uppercase">
-            <p>
-              {result.total} {result.total === 1 ? "profile" : "profiles"}
-            </p>
-            <p className="hidden sm:block">
-              Page {result.page} of {result.pages}
-            </p>
-          </div>
+        <Suspense key={resultsKey} fallback={<ResultsSkeleton />}>
+          <ExploreResults filters={filters} page={page} />
+        </Suspense>
+      </Container>
+    </section>
+  );
+}
 
-          {result.items.length > 0 ? (
-            <ul className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {result.items.map((profile) => (
-                <li key={profile.username}>
-                  <ProfileResultCard profile={profile} />
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <div className="mt-5 flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-surface/60 px-6 py-16 text-center">
-              <p className="font-display text-2xl leading-tight tracking-[-0.015em]">
-                {hasFilters ? "No profile matches that." : "No public profiles yet."}
-              </p>
-              <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
-                {hasFilters
-                  ? "Try a shorter search or clear the filters to see every published page."
-                  : "Profiles appear here after they are published and discovery is enabled. Publish yours to be first."}
-              </p>
-              <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
-                {hasFilters ? (
-                  <Link
-                    href="/explore"
-                    className="inline-flex min-h-10 items-center rounded-lg border border-border bg-background px-4 text-sm font-medium text-foreground transition-colors hover:bg-surface-raised"
-                  >
-                    Clear filters
-                  </Link>
-                ) : null}
-                <Link
-                  href="/create"
-                  className="inline-flex min-h-10 items-center rounded-lg bg-foreground px-4 text-sm font-medium text-background transition-opacity hover:opacity-90"
-                >
-                  Create your page
-                </Link>
-              </div>
+function ResultsSkeleton() {
+  return (
+    <div className="explore-results" role="status" aria-busy="true">
+      <p className="explore-results__meta">Loading profiles…</p>
+      <ul className="explore-grid" aria-hidden="true">
+        {[0, 1, 2].map((index) => (
+          <li className="explore-card explore-card--skeleton" key={index}>
+            <div className="explore-skeleton">
+              <span /><div><span /><span /></div>
             </div>
-          )}
+            <span className="explore-skeleton__bio" />
+            <span className="explore-skeleton__footer" />
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
-          {result.pages > 1 ? (
-            <nav
-              aria-label="Pagination"
-              className="mt-8 flex flex-wrap items-center justify-between gap-3"
-            >
-              {result.page > 1 ? (
-                <Link
-                  href={buildHref({
-                    q: query || undefined,
-                    category: category || undefined,
-                    sort: sort === "popular" ? "popular" : undefined,
-                    page: String(result.page - 1),
-                  })}
-                  className="inline-flex min-h-10 items-center rounded-lg border border-border px-4 text-sm text-foreground hover:bg-surface-raised"
-                  rel="prev"
-                >
-                  Previous
-                </Link>
-              ) : (
-                <span />
-              )}
+async function ExploreResults({ filters, page }: { filters: Filters; page: number }) {
+  const result = await listPublicProfiles({ query: filters.q, category: filters.category, sort: filters.sort, page });
+  const filtered = Boolean(filters.q || filters.category);
 
-              <span className="font-mono text-[10px] tracking-[0.14em] text-muted-foreground uppercase">
-                {result.page} / {result.pages}
-              </span>
+  return (
+    <section className="explore-results" aria-label="Profile results">
+      <div className="explore-results__meta">
+        <p>{result.total.toLocaleString("en-US")} {result.total === 1 ? "profile" : "profiles"}</p>
+        <p>Page {result.page} of {result.pages}</p>
+      </div>
 
-              {result.page < result.pages ? (
-                <Link
-                  href={buildHref({
-                    q: query || undefined,
-                    category: category || undefined,
-                    sort: sort === "popular" ? "popular" : undefined,
-                    page: String(result.page + 1),
-                  })}
-                  className="inline-flex min-h-10 items-center rounded-lg border border-border px-4 text-sm text-foreground hover:bg-surface-raised"
-                  rel="next"
-                >
-                  Next
-                </Link>
-              ) : (
-                <span />
-              )}
-            </nav>
-          ) : null}
-        </Container>
-      </section>
-    </>
+      {result.items.length ? (
+        <ul className="explore-grid">
+          {result.items.map((profile) => (
+            <li key={profile.username}><ProfileResultCard profile={profile} /></li>
+          ))}
+        </ul>
+      ) : (
+        <div className="explore-empty">
+          <h2>{filtered ? "No profiles found." : "No public profiles yet."}</h2>
+          <p>{filtered ? "Try a different search or category." : "Published profiles appear here when their owners enable discovery."}</p>
+          <div className="explore-empty__actions">
+            {filtered && <Link className="explore-action" href="/explore">Clear filters</Link>}
+            <Link className="explore-action" href="/create">Create your page</Link>
+          </div>
+        </div>
+      )}
+
+      {result.pages > 1 && (
+        <nav className="explore-pagination" aria-label="Pagination">
+          {result.page > 1 ? <Link className="explore-action" href={exploreHref(filters, result.page - 1)} rel="prev">Previous</Link> : <span />}
+          <span>{result.page} / {result.pages}</span>
+          {result.page < result.pages ? <Link className="explore-action" href={exploreHref(filters, result.page + 1)} rel="next">Next</Link> : <span />}
+        </nav>
+      )}
+    </section>
   );
 }

@@ -10,7 +10,7 @@ const links = [
     label: "Features",
     title: "Everything the page can do.",
     detail:
-      "Domains, finishes, sound, numbers, keyboard-first controls, plus the API behind it all.",
+      "Domains, finishes, sound, numbers and keyboard-first controls.",
   },
   {
     href: "/templates",

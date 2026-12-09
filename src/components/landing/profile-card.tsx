@@ -28,12 +28,14 @@ export function ProfileCard({
   avatarUrl,
   verified = true,
   className,
+  hero = false,
 }: {
   profile: ProfileCardProfile;
   index?: number;
   avatarUrl?: string | null;
   verified?: boolean;
   className?: string;
+  hero?: boolean;
 }) {
   const tags = profile.tags ?? [];
   const links = profile.links ?? [];
@@ -51,14 +53,18 @@ export function ProfileCard({
       />
 
       <header className="relative flex flex-col items-center text-center">
-        <img
+        {hero && !avatarUrl ? (
+          <span aria-hidden="true" className="grid size-14 place-items-center rounded-full border border-white/20 bg-[#464052] text-sm font-semibold text-white">
+            {profile.name.split(" ").map((part) => part[0]).slice(0, 2).join("")}
+          </span>
+        ) : <img
           src={avatarUrl || avatars[index % avatars.length]}
           alt={profile.name}
           width={56}
           height={56}
-          loading="lazy"
+          loading={hero ? "eager" : "lazy"}
           className="size-14 rounded-full border border-white/20 object-cover"
-        />
+        />}
 
         <div className="mt-3 flex max-w-full items-center justify-center gap-1.5">
           <p className="truncate font-sans text-lg font-semibold tracking-tight">
@@ -116,7 +122,7 @@ export function ProfileCard({
       </header>
 
       {links.length > 0 ? (
-        <div className="mt-4 space-y-1.5">
+        <div className={cn("mt-4 space-y-1.5", hero && "hero-art__links")}>
           {links.map((link) => (
             <div
               key={link.label}
@@ -134,7 +140,7 @@ export function ProfileCard({
         </div>
       ) : null}
 
-      <div className="mt-auto pt-3.5">
+      <div className={cn("mt-auto pt-3.5", hero && "hero-art__track")}>
         {profile.track ? (
           <div className="flex items-center gap-2.5 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-2">
             <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-white text-black">

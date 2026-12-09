@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useRef, useState, type KeyboardEvent } from "react";
 
 import { Container } from "@/components/layout/container";
-import { SectionHeading } from "@/components/landing/section-heading";
+
+import "./faq.css";
 
 const faqs = [
   {
@@ -35,104 +35,84 @@ const faqs = [
   {
     question: "Is there an API?",
     answer:
-      "A REST API, webhooks and embeds are planned. The code sample on this page shows the intended shape of the endpoints, not a working service.",
+      "A public REST API, webhooks and embeds are planned.",
   },
 ] as const;
 
 export function FAQ() {
   const [open, setOpen] = useState<number | null>(0);
-  const reduced = useReducedMotion();
+  const triggers = useRef<(HTMLButtonElement | null)[]>([]);
+
+  function navigate(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    let next: number;
+    switch (event.key) {
+      case "ArrowDown":
+        next = (index + 1) % faqs.length;
+        break;
+      case "ArrowUp":
+        next = (index - 1 + faqs.length) % faqs.length;
+        break;
+      case "Home":
+        next = 0;
+        break;
+      case "End":
+        next = faqs.length - 1;
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+    triggers.current[next]?.focus();
+  }
 
   return (
-    <section
-      id="faq"
-      aria-labelledby="faq-heading"
-      className="scroll-mt-20 border-b border-border py-(--spacing-section)"
-    >
-      <Container className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
-        <div className="lg:col-span-4">
-          <div id="faq-heading" className="lg:sticky lg:top-24">
-            <SectionHeading
-              index="09"
-              label="FAQ"
-              title={
-                <>
-                  Asked
-                  <br />
-                  and answered.
-                </>
-              }
-              description="Short answers about what exists today and what comes next."
-            />
-          </div>
-        </div>
+    <section id="faq" aria-labelledby="faq-heading" className="landing-faq">
+      <Container className="landing-faq__layout">
+        <header className="landing-faq__heading">
+          <h2 id="faq-heading">
+            <span>Frequently</span>
+            <span>asked <em>questions.</em></span>
+          </h2>
+          <p>Everything you need to know about AuraBio, all in one place.</p>
+        </header>
 
-        <div className="lg:col-span-8">
-          <div className="space-y-3">
-            {faqs.map((faq, index) => {
-              const isOpen = open === index;
-              const panelId = `faq-panel-${index}`;
-              const triggerId = `faq-trigger-${index}`;
+        <div className="landing-faq__list">
+          {faqs.map((faq, index) => {
+            const isOpen = open === index;
+            const panelId = `faq-panel-${index}`;
+            const triggerId = `faq-trigger-${index}`;
 
-              return (
-                <div key={faq.question} className="rounded-2xl bg-surface-raised px-6">
-                  <h3>
-                    <button
-                      id={triggerId}
-                      type="button"
-                      aria-expanded={isOpen}
-                      aria-controls={panelId}
-                      onClick={() => setOpen(isOpen ? null : index)}
-                      className="flex w-full items-center justify-between gap-5 py-5 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                    >
-                      <span className="min-w-0 font-medium text-foreground">
-                        <span className="font-display text-[clamp(1.15rem,2vw,1.45rem)] leading-snug tracking-[-0.015em]">
-                          {faq.question}
-                        </span>
-                      </span>
-
-                      <span
-                        aria-hidden="true"
-                        className="relative mt-2 size-4 shrink-0"
-                      >
-                        <span className="absolute top-1/2 left-0 h-px w-4 -translate-y-1/2 bg-foreground" />
-                        <motion.span
-                          animate={{ rotate: isOpen ? 90 : 0 }}
-                          transition={{ duration: reduced ? 0 : 0.2 }}
-                          className="absolute top-0 left-1/2 h-4 w-px -translate-x-1/2 bg-foreground"
-                        />
-                      </span>
-                    </button>
-                  </h3>
-
-                  <AnimatePresence initial={false}>
-                    {isOpen ? (
-                      <motion.div
-                        key="panel"
-                        id={panelId}
-                        role="region"
-                        aria-labelledby={triggerId}
-                        initial={reduced ? false : { height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={
-                          reduced ? { opacity: 0 } : { height: 0, opacity: 0 }
-                        }
-                        transition={{
-                          duration: reduced ? 0 : 0.24,
-                          ease: "easeOut",
-                        }}
-                        className="overflow-hidden"
-                      >
-                        <p className="max-w-2xl pb-6 pl-9 text-body-sm leading-6 text-muted-foreground">
-                          {faq.answer}
-                        </p>
-                      </motion.div>
-                    ) : null}
-                  </AnimatePresence>
+            return (
+              <div key={faq.question} className="landing-faq__item" data-open={isOpen}>
+                <h3>
+                  <button
+                    ref={(element) => { triggers.current[index] = element; }}
+                    id={triggerId}
+                    type="button"
+                    aria-expanded={isOpen}
+                    aria-controls={panelId}
+                    onClick={() => setOpen((current) => current === index ? null : index)}
+                    onKeyDown={(event) => navigate(event, index)}
+                  >
+                    <span>{faq.question}</span>
+                    <span aria-hidden="true" className="landing-faq__icon" />
+                  </button>
+                </h3>
+                <div
+                  id={panelId}
+                  role="region"
+                  aria-labelledby={triggerId}
+                  aria-hidden={!isOpen}
+                  inert={!isOpen}
+                  className="landing-faq__panel"
+                >
+                  <div className="landing-faq__panel-inner">
+                    <p>{faq.answer}</p>
+                  </div>
                 </div>
-              );
-            })}
-          </div>
+              </div>
+            );
+          })}
         </div>
       </Container>
     </section>

@@ -1,5 +1,5 @@
 import { FAQ } from "@/components/landing/faq";
-import { FinalCta } from "@/components/landing/final-cta";
+import { HomeFinalCta } from "@/components/landing/home-final-cta";
 import { Hero } from "@/components/landing/hero";
 import { HowItWorks } from "@/components/landing/how-it-works";
 import { ProfileShowcase } from "@/components/landing/profile-showcase";
@@ -28,7 +28,7 @@ export default function HomePage() {
       <SectionLinks />
       <HowItWorks />
       <FAQ />
-      <FinalCta />
+      <HomeFinalCta />
     </>
   );
 }
