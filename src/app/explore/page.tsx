@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
-import { Search } from "lucide-react";
+import { MagnifyingGlass as Search } from "@phosphor-icons/react/ssr";
 
 import { Container } from "@/components/layout/container";
 import { PageIntro } from "@/components/landing/page-intro";
@@ -12,12 +13,12 @@ import { cn } from "@/lib/utils";
 /** Search params and the directory query are request-time work. */
 export const instant = false;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMetadata({
   title: "Explore profiles",
   description:
     "Browse published AuraBio profiles: search by name or handle, filter by category, and open a real page.",
   alternates: { canonical: "/explore" },
-};
+});
 
 type SearchParams = Promise<{
   q?: string;

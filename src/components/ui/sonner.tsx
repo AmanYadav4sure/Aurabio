@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  CircleCheck,
-  Info,
-  LoaderCircle,
-  OctagonX,
-  TriangleExclamationPoint,
-} from "lucide-react";
+import { CheckCircle as CircleCheck, Info, CircleNotch as LoaderCircle, XCircle as OctagonX, Warning as TriangleExclamationPoint } from "@phosphor-icons/react/ssr";
 import { Toaster as Sonner, type ToasterProps } from "sonner";
 
 const Toaster = ({ ...props }: ToasterProps) => {

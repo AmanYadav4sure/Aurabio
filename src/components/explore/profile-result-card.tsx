@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, BadgeCheck, Eye } from "lucide-react";
+import { ArrowUpRight, SealCheck as BadgeCheck, Eye } from "@phosphor-icons/react/ssr";
 
 import { categoryLabel, type ProfileCategory } from "@/lib/profile-document";
 import type { PublicProfileListItem } from "@/lib/services/profile-service";

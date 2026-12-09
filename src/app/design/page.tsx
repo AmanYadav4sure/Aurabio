@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
 
 import { ComponentShowcase } from "@/components/design/component-showcase";
@@ -14,13 +15,13 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMetadata({
   title: "Design system",
   description:
     "AuraBio's monochrome type, spacing, material and component foundations for a black-and-white identity platform.",
   alternates: { canonical: "/design" },
   robots: { index: false, follow: false },
-};
+});
 
 const contents = [
   { label: "Foundations", href: "#foundations" },

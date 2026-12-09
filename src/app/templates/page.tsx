@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "@phosphor-icons/react/ssr";
 
 import { Customization } from "@/components/landing/customization";
 import { FinalCta } from "@/components/landing/final-cta";
@@ -11,12 +12,12 @@ import { TemplateShowcase } from "@/components/landing/template-showcase";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMetadata({
   title: "Templates",
   description:
     "Explore twelve customizable AuraBio profile templates, including immersive mobile themes with sharp vector artwork.",
   alternates: { canonical: "/templates" },
-};
+});
 
 export default function TemplatesPage() {
   return (

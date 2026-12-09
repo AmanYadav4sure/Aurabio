@@ -2,7 +2,7 @@ import * as React from "react"
 import { mergeProps } from "@base-ui/react/merge-props"
 import { useRender } from "@base-ui/react/use-render"
 import { cn } from "cn"
-import { ChevronRight, Ellipsis } from "lucide-react"
+import { CaretRight as ChevronRight, DotsThree as Ellipsis } from "@phosphor-icons/react/ssr"
 
 function Breadcrumb({ className, ...props }: React.ComponentProps<"nav">) {
   return (

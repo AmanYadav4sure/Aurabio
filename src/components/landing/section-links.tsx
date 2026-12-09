@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "@phosphor-icons/react/ssr";
 
 import GlareHover from "@/components/bits/glare-hover";
 import { Container } from "@/components/layout/container";

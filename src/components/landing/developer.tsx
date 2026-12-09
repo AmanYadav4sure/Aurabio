@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy } from "lucide-react";
+import { Check, Copy } from "@phosphor-icons/react/ssr";
 import { toast } from "sonner";
 
 import { Container } from "@/components/layout/container";

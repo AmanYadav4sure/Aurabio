@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, RotateCcw } from "lucide-react";
+import { ArrowLeft, ArrowCounterClockwise as RotateCcw } from "@phosphor-icons/react/ssr";
 
 import { ErrorState } from "@/components/shared/error-state";
 import { Button, buttonVariants } from "@/components/ui/button";

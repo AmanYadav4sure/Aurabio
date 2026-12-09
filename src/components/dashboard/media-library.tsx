@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Check, Copy, FileAudio2, ImageIcon, Video } from "lucide-react";
+import { Check, Copy, FileAudio as FileAudio2, Image as ImageIcon, Video } from "@phosphor-icons/react/ssr";
 
 import { AssetUpload } from "@/components/dashboard/asset-upload";
 import { MEDIA_UPLOAD_META, MEDIA_UPLOAD_KINDS, type MediaUploadKind } from "@/lib/media-validation";

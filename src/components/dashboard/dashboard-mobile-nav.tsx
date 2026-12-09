@@ -1,4 +1,4 @@
-import { Menu } from "lucide-react";
+import { List as Menu } from "@phosphor-icons/react/ssr";
 
 import { DashboardNav } from "./dashboard-nav";
 

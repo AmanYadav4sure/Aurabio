@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
-import { ArrowUpRight, Check, X } from "lucide-react";
+import { ArrowUpRight, Check, X } from "@phosphor-icons/react/ssr";
 
 import { SpotlightCard } from "@/components/bits/spotlight-card";
 import { Container } from "@/components/layout/container";
@@ -68,11 +69,11 @@ const FAQ = [
   },
 ];
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMetadata({
   title: "Pricing",
   description: `Free to start, $19/month for Pro. One page for your links, work and music on ${siteConfig.name}.`,
   alternates: { canonical: "/pricing" },
-};
+});
 
 function FeatureList({
   features,

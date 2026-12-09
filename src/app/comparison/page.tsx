@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "@phosphor-icons/react/ssr";
 
 import { Container } from "@/components/layout/container";
-import { SectionHeading } from "@/components/landing/section-heading";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -58,12 +58,12 @@ const COMPARISON_DATA = [
   },
 ] as const;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMetadata({
   title: "Comparison",
   description:
     "Compare profile platforms and link in bio tools. See how AuraBio stacks up against Linktree, Later and other services.",
   alternates: { canonical: "/comparison" },
-};
+});
 
 export default function ComparisonPage() {
   return (
@@ -84,12 +84,12 @@ export default function ComparisonPage() {
       <Container className="relative py-24 md:py-32">
         <div className="max-w-6xl mx-auto">
           <div className="mx-auto max-w-3xl text-center mb-16">
-            <h2
+            <h1
               id="comparison-heading"
               className="text-balance font-sans text-[clamp(2rem,4vw,3.5rem)] leading-[1.08] font-semibold tracking-[-0.02em] mb-4"
             >
               Platform comparison
-            </h2>
+            </h1>
             <p
               className="text-lg text-body-lg leading-relaxed text-muted-foreground mb-8 max-w-2xl mx-auto"
             >

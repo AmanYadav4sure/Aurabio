@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "@phosphor-icons/react/ssr";
 
 import { Container } from "@/components/layout/container";
 import { buttonVariants } from "@/components/ui/button";

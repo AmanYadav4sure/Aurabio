@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Menu } from "lucide-react";
+import { ArrowUpRight, List as Menu } from "@phosphor-icons/react/ssr";
 import { SignInButton, SignUpButton, UserButton, useAuth } from "@clerk/nextjs";
 
 import { Button, buttonVariants } from "@/components/ui/button";

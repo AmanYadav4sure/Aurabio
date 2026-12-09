@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, useEffect, useCallback } from "react";
-import { Play, Pause, Volume2, VolumeX, AlertCircle } from "lucide-react";
+import { Play, Pause, SpeakerHigh as Volume2, SpeakerX as VolumeX, WarningCircle as AlertCircle } from "@phosphor-icons/react/ssr";
 
 export type MusicWidgetConfig = {
   title: string;

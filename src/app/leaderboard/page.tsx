@@ -1,18 +1,18 @@
 import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
-import { Users } from "lucide-react";
+import { Users } from "@phosphor-icons/react/ssr";
 
 import { Container } from "@/components/layout/container";
-import { cn } from "@/lib/utils";
 import { getSql } from "@/lib/db";
 import { profilePath } from "@/lib/urls";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMetadata({
   title: "Leaderboard",
   description:
     "See the most viewed and fastest-growing public profiles on AuraBio.",
   alternates: { canonical: "/leaderboard" },
-};
+});
 
 
 type LeaderboardEntry = {
@@ -91,12 +91,12 @@ export default async function LeaderboardPage() {
       <Container className="relative py-24 md:py-32">
         <div className="max-w-6xl mx-auto">
           <div className="mx-auto max-w-3xl text-center mb-16">
-            <h2
+            <h1
               id="leaderboard-heading"
               className="text-balance font-sans text-[clamp(2rem,4vw,3.5rem)] leading-[1.08] font-semibold tracking-[-0.02em] mb-4"
             >
               Leaderboard
-            </h2>
+            </h1>
             <p className="text-lg text-body-lg leading-relaxed text-muted-foreground mb-8 max-w-2xl mx-auto">
               The top public profiles this month, ranked by views and community growth.
             </p>

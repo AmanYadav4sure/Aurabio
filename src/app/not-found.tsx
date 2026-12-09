@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "@phosphor-icons/react/ssr";
 
 import { ErrorState } from "@/components/shared/error-state";
 import { buttonVariants } from "@/components/ui/button";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ImagePlus, Loader2, Music4, Video, X } from "lucide-react";
+import { ImageSquare as ImagePlus, CircleNotch as Loader2, MusicNotes as Music4, Video, X } from "@phosphor-icons/react/ssr";
 
 import { DarkButton } from "@/components/dashboard/form-controls";
 import {

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "@phosphor-icons/react/ssr";
 import { Show, SignInButton, SignUpButton, UserButton } from "@clerk/nextjs";
 
 import { MobileNav } from "@/components/layout/mobile-nav";

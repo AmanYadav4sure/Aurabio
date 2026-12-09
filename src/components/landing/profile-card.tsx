@@ -1,12 +1,4 @@
-import {
-  ArrowUpRight,
-  BadgeCheck,
-  Globe,
-  MapPin,
-  Music2,
-  Play,
-  Sparkles,
-} from "lucide-react";
+import { ArrowUpRight, SealCheck as BadgeCheck, Globe, MapPin, MusicNotes as Music2, Play, Sparkle as Sparkles } from "@phosphor-icons/react/ssr";
 
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";

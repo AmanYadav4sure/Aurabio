@@ -8,6 +8,11 @@ const securityHeaders = [
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
 ];
 
+// Preview deployments should remain accessible to reviewers without appearing in search.
+if (process.env.VERCEL_ENV === "preview") {
+  securityHeaders.push({ key: "X-Robots-Tag", value: "noindex, nofollow" });
+}
+
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,

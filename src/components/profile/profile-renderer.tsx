@@ -2,16 +2,8 @@
 
 import { memo, type ReactNode } from "react";
 import Link from "next/link";
-import {
-  ArrowUpRight,
-  Calendar,
-  Clock,
-  Eye,
-  Folder,
-  Image as ImageIcon,
-  List,
-  type LucideIcon,
-} from "lucide-react";
+import { ArrowUpRight, Calendar, Clock, Eye, Folder, Image as ImageIcon, List } from "@phosphor-icons/react/ssr";
+import type { Icon as LucideIcon } from "@phosphor-icons/react";
 
 import { siteConfig } from "@/config/site";
 import {
@@ -410,9 +402,9 @@ export const ProfileRenderer = memo(function ProfileRenderer({
             <Avatar doc={doc} palette={palette} />
           </div>
 
-          <h1 className="mt-4 max-w-full truncate text-[1.65rem] leading-tight font-semibold tracking-[-0.02em]">
+          {fullPage ? <h1 className="mt-4 max-w-full truncate text-[1.65rem] leading-tight font-semibold tracking-[-0.02em]">
             {doc.displayName}
-          </h1>
+          </h1> : <p className="mt-4 max-w-full truncate text-[1.65rem] leading-tight font-semibold tracking-[-0.02em]">{doc.displayName}</p>}
 
           {doc.username ? (
             <p className={cn("font-mono text-[11px]", palette.subtle)}>@{doc.username}</p>

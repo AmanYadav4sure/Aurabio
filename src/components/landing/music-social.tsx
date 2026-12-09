@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Pause, Play } from "lucide-react";
+import { Pause, Play } from "@phosphor-icons/react/ssr";
 
 import { Container } from "@/components/layout/container";
 import { SectionHeading } from "@/components/landing/section-heading";

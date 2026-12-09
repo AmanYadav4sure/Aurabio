@@ -1,16 +1,7 @@
 "use client";
 
 import { useState, type CSSProperties } from "react";
-import {
-  ArrowUpRight,
-  BadgeCheck,
-  Check,
-  Copy,
-  Globe,
-  Music2,
-  Play,
-  Sparkles,
-} from "lucide-react";
+import { ArrowUpRight, SealCheck as BadgeCheck, Check, Copy, Globe, MusicNotes as Music2, Play, Sparkle as Sparkles } from "@phosphor-icons/react/ssr";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { toast } from "sonner";
 

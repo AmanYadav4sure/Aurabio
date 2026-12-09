@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 
 import { LegalPage, LegalSection } from "@/components/shared/legal-page";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMetadata({
   title: "Terms and conditions",
   description:
     "The rules for using AuraBio: your account, your content, acceptable use, handles and availability.",
   alternates: { canonical: "/terms" },
-};
+});
 
 export default function TermsPage() {
   return (

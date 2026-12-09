@@ -1,4 +1,4 @@
-import { Globe, Mail } from "lucide-react";
+import { Globe, Envelope as Mail } from "@phosphor-icons/react/ssr";
 import {
   FaDiscord,
   FaFacebook,

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
-import { X } from "lucide-react";
+import { X } from "@phosphor-icons/react/ssr";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";

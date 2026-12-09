@@ -2,21 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  BarChart3,
-  Globe2,
-  LayoutDashboard,
-  Link2,
-  Music2,
-  Palette,
-  Plug,
-  Settings,
-  Sparkles,
-  PanelsTopLeft,
-  Award,
-  Images,
-  UserCircle2,
-} from "lucide-react";
+import { ChartBar as BarChart3, Globe as Globe2, SquaresFour as LayoutDashboard, Link as Link2, MusicNotes as Music2, Palette, Plug, GearSix as Settings, Sparkle as Sparkles, Layout as PanelsTopLeft, Medal as Award, Images, UserCircle as UserCircle2 } from "@phosphor-icons/react/ssr";
 
 import { cn } from "@/lib/utils";
 
@@ -41,25 +27,28 @@ export function DashboardNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="flex flex-col gap-1">
+    <nav aria-label="Dashboard sections" className="flex flex-col gap-1">
       {ITEMS.map((item) => {
         const Icon = item.icon;
         const active =
           item.href === "/dashboard"
             ? pathname === "/dashboard"
-            : pathname.startsWith(item.href.split("?")[0]);
+            : item.href.includes("?")
+              ? false
+              : pathname.startsWith(item.href);
         return (
           <Link
             key={item.href}
             href={item.href}
             className={cn(
-              "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors",
+              "group flex min-h-10 items-center gap-3 rounded-xl px-3 py-2 text-[13px] font-medium transition-all duration-200",
               active
-                ? "bg-white/10 text-white"
-                : "text-white/60 hover:bg-white/[0.04] hover:text-white",
+                ? "bg-violet-400/15 text-violet-100 ring-1 ring-violet-300/15"
+                : "text-white/55 hover:bg-white/[0.07] hover:text-white",
             )}
+            aria-current={active ? "page" : undefined}
           >
-            <Icon className="size-4 shrink-0" aria-hidden="true" />
+            <Icon className={cn("size-[18px] shrink-0 transition-transform duration-200 group-hover:scale-110", active && "text-violet-300")} weight={active ? "fill" : "regular"} aria-hidden="true" />
             <span>{item.label}</span>
           </Link>
         );

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Award, Check, LockKeyhole } from "lucide-react";
+import { Medal as Award, Check, LockKey as LockKeyhole } from "@phosphor-icons/react/ssr";
 
 import { getSessionProfile } from "@/lib/identity";
 import { profileBadges } from "@/lib/badges";

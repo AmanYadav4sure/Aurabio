@@ -1,15 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import {
-  ArrowDown,
-  ArrowUp,
-  Check,
-  ExternalLink,
-  Plus,
-  RotateCcw,
-  Trash2,
-} from "lucide-react";
+import { ArrowDown, ArrowUp, Check, ArrowSquareOut as ExternalLink, Plus, ArrowCounterClockwise as RotateCcw, Trash as Trash2 } from "@phosphor-icons/react/ssr";
 
 import {
   DarkButton,

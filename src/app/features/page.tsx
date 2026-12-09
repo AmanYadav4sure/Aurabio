@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "@phosphor-icons/react/ssr";
 
 import { Developer } from "@/components/landing/developer";
 import { Features } from "@/components/landing/features";
@@ -12,12 +13,12 @@ import { buttonVariants } from "@/components/ui/button";
 import { profileAddress } from "@/lib/urls";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMetadata({
   title: "Features",
   description:
     "Domains, finishes, sound, analytics, accessibility and an API. Everything an AuraBio page does, on one page.",
   alternates: { canonical: "/features" },
-};
+});
 
 export default function FeaturesPage() {
   return (

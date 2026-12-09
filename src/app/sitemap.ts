@@ -7,7 +7,7 @@ import { profileUrl } from "@/lib/urls";
 
 type ProfileEntry = {
   username: string;
-  published_at: string | null;
+  updated_at: string | null;
 };
 
 /**
@@ -23,14 +23,14 @@ async function publishedProfiles(): Promise<ProfileEntry[]> {
 
   try {
     return (await sql`
-      select username, published_at
+      select username, updated_at
       from profiles
       where is_published
         and is_visible
         and username is not null
         and coalesce(is_discoverable, true) = true
         and coalesce(moderation_status, 'active') = 'active'
-      order by published_at desc nulls last
+      order by updated_at desc nulls last
       limit 5000
     `) as unknown as ProfileEntry[];
   } catch (error) {
@@ -44,10 +44,10 @@ async function publishedProfiles(): Promise<ProfileEntry[]> {
       // exist; published published profiles are still indexable.
       try {
         return (await sql`
-          select username, published_at
+          select username, updated_at
           from profiles
           where is_published and is_visible and username is not null
-          order by published_at desc nulls last
+          order by updated_at desc nulls last
           limit 5000
         `) as unknown as ProfileEntry[];
       } catch {
@@ -62,38 +62,26 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [
     {
       url: siteConfig.url,
-      changeFrequency: "weekly",
-      priority: 1,
     },
     {
       url: `${siteConfig.url}/explore`,
-      changeFrequency: "daily",
-      priority: 0.7,
     },
     {
       url: `${siteConfig.url}/features`,
-      changeFrequency: "monthly",
-      priority: 0.8,
     },
     {
       url: `${siteConfig.url}/templates`,
-      changeFrequency: "monthly",
-      priority: 0.8,
     },
+    { url: `${siteConfig.url}/pricing` },
+    { url: `${siteConfig.url}/comparison` },
     {
       url: `${siteConfig.url}/leaderboard`,
-      changeFrequency: "daily",
-      priority: 0.5,
     },
     {
       url: `${siteConfig.url}/privacy`,
-      changeFrequency: "yearly",
-      priority: 0.3,
     },
     {
       url: `${siteConfig.url}/terms`,
-      changeFrequency: "yearly",
-      priority: 0.3,
     },
   ];
 
@@ -103,9 +91,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...staticRoutes,
     ...profiles.map((profile) => ({
       url: profileUrl(profile.username),
-      lastModified: profile.published_at ? new Date(profile.published_at) : undefined,
-      changeFrequency: "weekly" as const,
-      priority: 0.6,
+      lastModified: profile.updated_at ? new Date(profile.updated_at) : undefined,
     })),
   ];
 }

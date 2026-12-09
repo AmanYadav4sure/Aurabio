@@ -1,18 +1,5 @@
 import Link from "next/link";
-import {
-  ArrowUpRight,
-  Bell,
-  ChevronDown,
-  Copy,
-  Inbox,
-  Layers,
-  Pencil,
-  Search,
-  Share2,
-  Sparkles,
-  User,
-  X,
-} from "lucide-react";
+import { ArrowUpRight, Bell, CaretDown as ChevronDown, Copy, Tray as Inbox, Stack as Layers, Pencil, MagnifyingGlass as Search, ShareNetwork as Share2, Sparkle as Sparkles, User, X } from "@phosphor-icons/react/ssr";
 
 import { DesignBlock, DesignSection } from "@/components/design/design-section";
 import { ToastDemo } from "@/components/design/toast-demo";

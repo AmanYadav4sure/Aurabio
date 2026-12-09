@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Flag } from "lucide-react";
+import { Flag } from "@phosphor-icons/react/ssr";
 
 const REASONS = [
   { value: "spam", label: "Spam or scams" },

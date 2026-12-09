@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "@phosphor-icons/react/ssr";
 
 import { Container } from "@/components/layout/container";
 import { SectionHeading } from "@/components/landing/section-heading";

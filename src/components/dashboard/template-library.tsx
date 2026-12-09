@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Eye, Search, Sparkles, Star, Trash2, Share2, Download, Upload } from "lucide-react";
+import { Eye, MagnifyingGlass as Search, Sparkle as Sparkles, Star, Trash as Trash2, ShareNetwork as Share2, Download, Upload } from "@phosphor-icons/react/ssr";
 import { toast } from "sonner";
 
 import {

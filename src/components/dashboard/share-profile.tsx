@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy, Download, Share2 } from "lucide-react";
+import { Check, Copy, Download, ShareNetwork as Share2 } from "@phosphor-icons/react/ssr";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";

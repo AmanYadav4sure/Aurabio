@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { ArrowSquareOut, ChartLineUp, Globe, Link as LinkIcon, Sparkle, SquaresFour } from "@phosphor-icons/react/ssr";
 
 import { ProfileRenderer } from "@/components/profile/profile-renderer";
 import { profileBadges } from "@/lib/badges";
@@ -50,35 +51,34 @@ export default async function DashboardOverviewPage() {
       : null;
 
   return (
-    <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-3">
+    <div className="space-y-6 pb-10">
+      <header className="flex flex-wrap items-end justify-between gap-4 rounded-[1.7rem] border border-white/10 bg-gradient-to-br from-[#222039]/95 via-[#161924] to-[#101724] p-6 shadow-[0_24px_80px_rgba(0,0,0,.22)] sm:p-8">
         <div>
-          <p className="font-mono text-[10px] tracking-[0.18em] text-white/40 uppercase">
-            Overview
+          <p className="inline-flex items-center gap-2 rounded-full border border-violet-300/20 bg-violet-300/10 px-3 py-1 font-mono text-[10px] tracking-[0.16em] text-violet-200 uppercase">
+            <Sparkle className="size-3.5" weight="fill" aria-hidden="true" /> Your creative workspace
           </p>
-          <h1 className="mt-2 text-2xl font-semibold tracking-tight text-white md:text-3xl">
-            {profile.display_name}
+          <h1 className="mt-5 text-3xl font-semibold tracking-tight text-white md:text-4xl">
+            Welcome back, {profile.display_name.split(" ")[0]}
           </h1>
-          <p className="mt-1 text-sm text-white/55">
-            Signed in as{" "}
-            <span className="font-mono text-white/80">@{username || "your-handle"}</span>
+          <p className="mt-2 max-w-xl text-sm leading-6 text-white/55">
+            Your page, audience, and creative tools are all here. Keep making it yours.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/dashboard/editor"
-            className="inline-flex h-9 items-center rounded-lg bg-white px-4 text-xs font-medium text-black hover:bg-white/90"
+            className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-white px-4 text-xs font-semibold text-[#11121b] shadow-lg shadow-black/15 transition-transform hover:-translate-y-0.5 hover:bg-white/90"
           >
-            Open editor
+            <Sparkle className="size-4" weight="fill" aria-hidden="true" /> Customize page
           </Link>
           {username ? (
             <Link
               href={`/${username}`}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex h-9 items-center rounded-lg border border-white/12 bg-white/[0.05] px-4 text-xs font-medium text-white/85 hover:bg-white/[0.08]"
+              className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-4 text-xs font-medium text-white/85 transition-colors hover:bg-white/[0.12]"
             >
-              View public page
+              View page <ArrowSquareOut className="size-4" aria-hidden="true" />
             </Link>
           ) : (
             <span className="inline-flex h-9 cursor-not-allowed items-center rounded-lg border border-white/8 px-4 text-xs font-medium text-white/30">
@@ -88,29 +88,33 @@ export default async function DashboardOverviewPage() {
         </div>
       </header>
 
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <section aria-label="Profile snapshot" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {[
-          { label: "Total views", value: views },
-          { label: "Social links", value: counts.socials },
-          { label: "Widgets", value: counts.widgets },
-          { label: "Domains", value: counts.domains },
-        ].map((item) => (
+          { label: "Total views", value: views, icon: ChartLineUp, note: "Page visits" },
+          { label: "Social links", value: counts.socials, icon: LinkIcon, note: "Ways to connect" },
+          { label: "Widgets", value: counts.widgets, icon: SquaresFour, note: "On your page" },
+          { label: "Domains", value: counts.domains, icon: Globe, note: "Connected domains" },
+        ].map((item) => {
+          const Icon = item.icon;
+          return (
           <div
             key={item.label}
-            className="rounded-2xl border border-white/8 bg-white/[0.025] p-4"
+            className="group rounded-[1.35rem] border border-white/10 bg-[#151721]/85 p-5 transition-all duration-200 hover:-translate-y-1 hover:border-violet-300/25 hover:bg-[#1b1d2a]"
           >
-            <p className="font-mono text-[10px] tracking-[0.16em] text-white/40 uppercase">
-              {item.label}
-            </p>
-            <p className="mt-2 text-2xl font-semibold text-white">{item.value}</p>
+            <div className="flex items-start justify-between gap-3">
+              <p className="text-xs font-medium text-white/55">{item.label}</p>
+              <span className="flex size-9 items-center justify-center rounded-xl bg-violet-300/10 text-violet-200 transition-colors group-hover:bg-violet-300/20"><Icon className="size-[19px]" weight="duotone" aria-hidden="true" /></span>
+            </div>
+            <p className="mt-3 text-[2rem] leading-none font-semibold tracking-tight text-white">{item.value.toLocaleString()}</p>
+            <p className="mt-2 text-[11px] text-white/35">{item.note}</p>
           </div>
-        ))}
+        );})}
       </section>
 
-      <section className="rounded-2xl border border-white/8 bg-white/[0.025] p-5">
+      <section className="rounded-[1.35rem] border border-white/10 bg-[#151721]/85 p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-sm font-medium text-white">Make your page yours</h2>
+            <h2 className="flex items-center gap-2 text-sm font-semibold text-white"><Sparkle className="size-4 text-violet-300" weight="fill" aria-hidden="true" /> Make your page yours</h2>
             <p className="mt-1 text-xs text-white/45">{completed} of {setup.length} setup steps complete</p>
           </div>
           <Link href="/dashboard/badges" className="text-xs text-white/65 underline-offset-4 hover:text-white hover:underline">
@@ -125,7 +129,7 @@ export default async function DashboardOverviewPage() {
           aria-valuemax={setup.length}
           className="mt-4 h-1.5 overflow-hidden rounded-full bg-white/10"
         >
-          <div className="h-full rounded-full bg-white/80" style={{ width: `${Math.round((completed / setup.length) * 100)}%` }} />
+          <div className="h-full rounded-full bg-gradient-to-r from-violet-500 to-cyan-300 transition-all" style={{ width: `${Math.round((completed / setup.length) * 100)}%` }} />
         </div>
         {completed < setup.length ? (
           <div className="mt-4 flex flex-wrap gap-2">
@@ -160,7 +164,7 @@ export default async function DashboardOverviewPage() {
               </span>
             </div>
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-black/20 px-3 py-2.5">
-              <span className="font-mono text-sm text-white/85">
+              <span className="min-w-0 break-all font-mono text-sm text-white/85">
                 {siteConfig.profileDomain}/{username || "your-handle"}
               </span>
               <CopyProfileUrl url={canonicalUrl} />
@@ -231,7 +235,7 @@ export default async function DashboardOverviewPage() {
 
         <div className="flex flex-col gap-3">
           <p className="font-mono text-[10px] tracking-[0.18em] text-white/40 uppercase">
-            Preview
+            Live preview
           </p>
           <div className="overflow-hidden rounded-2xl border border-white/8 bg-black/20">
             <ProfileRenderer document={doc} interactive={false} />
