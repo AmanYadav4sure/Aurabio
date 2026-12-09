@@ -1,6 +1,7 @@
 "use client";
 
 import { memo, type ReactNode } from "react";
+import Link from "next/link";
 import {
   ArrowUpRight,
   Calendar,
@@ -28,6 +29,7 @@ import { cn } from "@/lib/utils";
 import { profileBadges } from "@/lib/badges";
 import { MusicPlayer } from "@/components/profile/music-player";
 import { SocialPlatformIcon } from "@/components/profile/social-platform-icon";
+import AnimatedContent from "@/components/AnimatedContent";
 import {
   CursorGlow,
   GithubRepos,
@@ -382,7 +384,7 @@ export const ProfileRenderer = memo(function ProfileRenderer({
         <CursorGlow accent={theme.accent} />
       ) : null}
 
-      <div className={cn("relative mx-auto w-full max-w-[26rem] px-5 pb-10", fullPage && "max-w-[32rem] py-8 sm:py-12")}>
+      <div className={cn("relative mx-auto w-full max-w-[26rem] px-5 pb-20", fullPage && "max-w-[32rem] pt-8 sm:pt-12")}>
         {doc.bannerUrl ? (
           <div className={cn("relative -mx-5 h-28 overflow-hidden sm:h-32", fullPage && "rounded-2xl sm:h-44")}>
             <img
@@ -520,7 +522,12 @@ export const ProfileRenderer = memo(function ProfileRenderer({
         </header>
 
         {sections.length > 0 ? (
-          <div
+          <AnimatedContent
+            distance={reduced ? 0 : 22}
+            duration={reduced ? 0 : 0.65}
+            initialOpacity={reduced ? 1 : 0}
+            stagger={reduced ? 0 : 0.07}
+            trigger="mount"
             className={cn(
               "mt-6 gap-2.5",
               theme.layout === "grid"
@@ -534,7 +541,7 @@ export const ProfileRenderer = memo(function ProfileRenderer({
               <section
                 key={section.id}
                 className={cn(
-                  "rounded-xl border px-4 py-3.5",
+                  "profile-interactive-card rounded-xl border px-4 py-3.5",
                   theme.layout === "masonry" ? "mb-2.5 break-inside-avoid" : "block",
                   palette.card,
                   tiltClass,
@@ -549,13 +556,13 @@ export const ProfileRenderer = memo(function ProfileRenderer({
                 ) : null}
               </section>
             ))}
-          </div>
+          </AnimatedContent>
         ) : null}
 
         {music ? (
           <div
             className={cn(
-              "mt-3 flex items-center gap-3 rounded-xl border px-3.5 py-3",
+              "profile-interactive-card mt-3 flex items-center gap-3 rounded-xl border px-3.5 py-3",
               palette.card,
             )}
             style={cardStyle}
@@ -573,9 +580,9 @@ export const ProfileRenderer = memo(function ProfileRenderer({
         ) : null}
 
         {widgets.length > 0 ? (
-          <div className="mt-3 flex flex-col gap-2">
+          <AnimatedContent distance={reduced ? 0 : 18} duration={reduced ? 0 : 0.65} initialOpacity={reduced ? 1 : 0} stagger={reduced ? 0 : 0.06} trigger="mount" className="mt-3 flex flex-col gap-2">
             {widgets.map((widget) => {
-              const cardClass = cn("rounded-xl border px-3.5 py-3", palette.card, tiltClass);
+              const cardClass = cn("profile-interactive-card rounded-xl border px-3.5 py-3", palette.card, tiltClass);
 
               switch (widget.kind) {
                 case "clock":
@@ -769,20 +776,25 @@ export const ProfileRenderer = memo(function ProfileRenderer({
                   );
               }
             })}
-          </div>
+          </AnimatedContent>
         ) : null}
 
-        <p
-          className={cn(
-            "mt-7 truncate text-center font-mono text-[9px] tracking-[0.16em] uppercase",
-            palette.subtle,
-          )}
-        >
-          {siteConfig.profileDomain}
-          {doc.username ? `/${doc.username}` : ""}
+        <p className={cn("mt-7 truncate text-center font-mono text-[9px] tracking-[0.16em] uppercase", palette.subtle)}>
+          {siteConfig.profileDomain}{doc.username ? `/${doc.username}` : ""}
         </p>
         {footer ? <div className="mt-6 flex justify-center">{footer}</div> : null}
       </div>
+      <Link
+        href={siteConfig.url}
+        aria-label="Made with AuraBio — visit the homepage"
+        className={cn(
+          "profile-watermark absolute right-3 bottom-3 z-20 inline-flex items-center gap-2 rounded-full border px-3 py-1.5 font-mono text-[10px] font-semibold tracking-[0.08em] shadow-lg backdrop-blur-md transition-[transform,background-color,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-2 sm:right-5 sm:bottom-5",
+          palette.chip,
+        )}
+      >
+        <span aria-hidden="true" className="size-2 rounded-full bg-current ring-2 ring-current/20" />
+        Made with AuraBio <ArrowUpRight aria-hidden="true" className="size-3" />
+      </Link>
     </div>
   );
 });
