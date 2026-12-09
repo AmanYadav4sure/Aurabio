@@ -54,12 +54,14 @@ export default async function AdminOverviewPage({
   const query = (params.q ?? "").trim().slice(0, 60);
   const page = Math.max(1, Number.parseInt(params.page ?? "1", 10) || 1);
 
-  const [overview, profiles, savedTemplateRows] = await Promise.all([
+  const [overview, profiles, savedTemplateRows, recentTemplateRows] = await Promise.all([
     getAdminOverview(),
     searchProfiles(query, page),
     getSql()`select count(*)::int as total from saved_profile_templates where deleted_at is null`,
+    getSql()`select s.name, p.username, s.created_at from saved_profile_templates s join profiles p on p.id = s.profile_id where s.deleted_at is null order by s.created_at desc limit 20`,
   ]);
   const savedTemplates = Number((savedTemplateRows as unknown as Array<{ total: number }>)[0]?.total ?? 0);
+  const recentTemplates = recentTemplateRows as unknown as Array<{ name: string; username: string | null; created_at: string }>;
 
   return (
     <div className="space-y-8">
@@ -101,6 +103,21 @@ export default async function AdminOverviewPage({
             <p className="mt-2 text-xl font-semibold">{item.value}</p>
           </div>
         ))}
+      </section>
+
+      <section className="rounded-xl border border-white/8 bg-white/[0.025] p-4">
+        <h2 className="text-sm font-medium">Recent user templates</h2>
+        <p className="mt-1 text-xs text-white/45">Saved designs across all accounts.</p>
+        {recentTemplates.length ? (
+          <ul className="mt-4 divide-y divide-white/8">
+            {recentTemplates.map((template, index) => (
+              <li key={`${template.username}-${template.name}-${index}`} className="flex items-center justify-between gap-3 py-2 text-sm">
+                <span className="truncate text-white/85">{template.name}</span>
+                <span className="shrink-0 font-mono text-xs text-white/45">@{template.username ?? "unclaimed"}</span>
+              </li>
+            ))}
+          </ul>
+        ) : <p className="mt-4 text-xs text-white/45">No saved designs yet.</p>}
       </section>
 
       <section className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
