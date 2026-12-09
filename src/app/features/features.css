@@ -221,10 +221,39 @@ body:has(.features-page) nav[aria-label="Mobile"] a[href="/features"] {
 .features-media__player [data-features-player] > div:first-of-type p:first-child { font-size: 1.12rem; }
 .features-page [data-features-player] input { accent-color: #bb9aef; min-height: 1rem; }
 .features-page [data-features-player] p + p, .features-page [data-features-player] div > span { color: #d5cce2; }
-.features-waveform { display: flex; align-items: end; gap: 3px; height: 2.6rem; margin: .3rem 0; }
-.features-waveform span { flex: 1; border-radius: 3px; background: #b58ce7; opacity: .6; transform-origin: bottom; }
-[data-features-player][data-playing="true"] .features-waveform span { animation: features-wave 950ms ease-in-out infinite alternate; }
-@keyframes features-wave { from { transform: scaleY(.55); } to { transform: scaleY(1); opacity: .95; } }
+.features-waveform {
+  position: relative;
+  display: grid;
+  align-items: center;
+  height: 4.35rem;
+  margin-top: .65rem;
+  border: 1px solid #514463;
+  border-radius: .65rem;
+  background: #181524;
+  padding-inline: .65rem;
+}
+.features-waveform__bars { position: relative; height: 3rem; }
+.features-waveform svg { display: block; width: 100%; height: 100%; fill: #8874a2; }
+.features-waveform__played { position: absolute; inset: 0; }
+.features-waveform__played svg { fill: #d8baff; }
+.features-waveform__playhead {
+  position: absolute;
+  inset-block: -.16rem;
+  width: 2px;
+  border-radius: 2px;
+  background: #f0e0ff;
+}
+.features-waveform[data-ready="false"] .features-waveform__playhead { visibility: hidden; }
+.features-waveform input {
+  position: absolute;
+  inset: 0 .65rem;
+  width: calc(100% - 1.3rem);
+  height: 100%;
+  opacity: 0;
+  cursor: ew-resize;
+}
+.features-waveform:focus-within { outline: 2px solid #d8baff; outline-offset: 3px; }
+.features-waveform__times { display: flex; justify-content: space-between; }
 .features-page .home-cta { background: transparent; padding-top: clamp(1.75rem, 4vw, 3.5rem); }
 
 @media (max-width: 719px) {
@@ -236,6 +265,5 @@ body:has(.features-page) nav[aria-label="Mobile"] a[href="/features"] {
 
 @media (prefers-reduced-motion: reduce) {
   .features-page *, .features-page *::before { transition: none; }
-  .features-page [data-features-player] .features-waveform span { animation: none; }
   .features-card:hover, .features-card__action:hover svg { transform: none; }
 }

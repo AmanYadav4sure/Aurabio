@@ -1,7 +1,12 @@
 "use client";
 
 import { useRef, useState, useEffect, useCallback } from "react";
+import dynamic from "next/dynamic";
 import { Play, Pause, SpeakerHigh as Volume2, SpeakerX as VolumeX, WarningCircle as AlertCircle } from "@phosphor-icons/react/ssr";
+
+const AudioWaveform = dynamic(() => import("@/components/landing/audio-waveform").then((module) => module.AudioWaveform), {
+  loading: () => <div className="features-waveform" aria-hidden="true" />,
+});
 
 export type MusicWidgetConfig = {
   title: string;
@@ -56,6 +61,7 @@ export function MusicPlayer({
     audio.addEventListener("durationchange", onDurationChange);
     audio.addEventListener("ended", onEnded);
     audio.addEventListener("error", onError);
+    onDurationChange();
 
     return () => {
       audio.removeEventListener("timeupdate", onTimeUpdate);
@@ -174,18 +180,14 @@ export function MusicPlayer({
       ) : (
         <>
           {demo === "showcase" && (
-            <div className="features-waveform" aria-hidden="true">
-              {Array.from({ length: 34 }, (_, index) => (
-                <span key={index} style={{ height: `${28 + (index * 37) % 68}%`, animationDelay: `${-(index % 7) * 110}ms` }} />
-              ))}
-            </div>
+            <AudioWaveform progress={progress} duration={duration} playing={isPlaying} onSeek={handleSeek} />
           )}
           {/* Progress bar */}
-          <div className="flex items-center gap-2">
+          <div className={demo === "showcase" ? "features-waveform__times" : "flex items-center gap-2"}>
             <span className="w-8 text-right font-mono text-[9px] text-white/30">
               {formatTime(progress)}
             </span>
-            <input
+            {demo !== "showcase" && <input
               type="range"
               min={0}
               max={duration || 1}
@@ -194,7 +196,7 @@ export function MusicPlayer({
               onChange={handleSeek}
               className="h-1 flex-1 cursor-pointer appearance-none rounded-full bg-white/10 accent-white"
               aria-label="Seek"
-            />
+            />}
             <span className="w-8 font-mono text-[9px] text-white/30">
               {formatTime(duration)}
             </span>
