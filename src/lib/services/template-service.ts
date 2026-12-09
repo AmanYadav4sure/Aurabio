@@ -40,7 +40,7 @@ export async function listTemplateActivity(profileId: string): Promise<TemplateA
   `) as unknown as TemplateActivity[];
 }
 
-export async function createSavedProfileTemplate(clerkUserId: string, rawName: string): Promise<void> {
+export async function createSavedProfileTemplate(clerkUserId: string, rawName: string, importedTheme?: unknown): Promise<void> {
   const name = rawName.trim().replace(/\s+/g, " ").slice(0, 50);
   if (name.length < 2) throw new AppError(400, "Name your template.", "invalid_template_name");
 
@@ -60,7 +60,7 @@ export async function createSavedProfileTemplate(clerkUserId: string, rawName: s
   try {
     await sql`
       insert into saved_profile_templates (profile_id, name, theme)
-      values (${profile.id}, ${name}, ${JSON.stringify(document.theme)}::jsonb)
+      values (${profile.id}, ${name}, ${JSON.stringify(importedTheme ? normalizeProfileDocument({ ...document, theme: importedTheme }).theme : document.theme)}::jsonb)
     `;
   } catch (error) {
     if (typeof error === "object" && error !== null && "code" in error && error.code === "23505") {

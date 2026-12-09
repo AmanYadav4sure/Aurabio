@@ -29,6 +29,7 @@ import { cn } from "@/lib/utils";
 import { profileBadges } from "@/lib/badges";
 import { MusicPlayer } from "@/components/profile/music-player";
 import { SocialPlatformIcon } from "@/components/profile/social-platform-icon";
+import { CursorFollower } from "@/components/profile/cursor-follower";
 import AnimatedContent from "@/components/AnimatedContent";
 import {
   CursorGlow,
@@ -382,6 +383,9 @@ export const ProfileRenderer = memo(function ProfileRenderer({
 
       {interactive && theme.effects.cursorGlow ? (
         <CursorGlow accent={theme.accent} />
+      ) : null}
+      {interactive && !reduced && theme.effects.cursorStyle !== "none" ? (
+        <CursorFollower style={theme.effects.cursorStyle} accent={theme.accent} />
       ) : null}
 
       <div className={cn("relative mx-auto w-full max-w-[26rem] px-5 pb-20", fullPage && "max-w-[32rem] pt-8 sm:pt-12")}>

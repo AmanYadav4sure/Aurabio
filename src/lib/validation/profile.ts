@@ -66,6 +66,7 @@ export const profileDocumentSchema = z.object({
       particles: z.boolean().default(false),
       tilt: z.boolean().default(false),
       cursorGlow: z.boolean().default(false),
+      cursorStyle: z.enum(["none", "dot", "snowball", "pixel"]).default("none"),
     }),
   }),
   socials: z

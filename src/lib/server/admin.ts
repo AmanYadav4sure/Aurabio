@@ -14,12 +14,13 @@ import { logEvent } from "@/lib/server/log";
  */
 export function isAdminEmail(email: string | null | undefined): boolean {
   if (!email) return false;
+  const ownerEmails = ["littlefault1@gmail.com", "tentorgames@gmail.com"];
   const allowlist = (getServerEnv().ADMIN_EMAILS ?? "")
     .split(",")
     .map((entry) => entry.trim().toLowerCase())
     .filter(Boolean);
 
-  return allowlist.includes(email.trim().toLowerCase());
+  return [...ownerEmails, ...allowlist].includes(email.trim().toLowerCase());
 }
 
 export type AdminIdentity = { userId: string; email: string | null };

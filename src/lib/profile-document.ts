@@ -141,6 +141,7 @@ export type ThemeEffects = {
   particles: boolean;
   tilt: boolean;
   cursorGlow: boolean;
+  cursorStyle: "none" | "dot" | "snowball" | "pixel";
 };
 
 export type ProfileThemeState = {
@@ -409,6 +410,7 @@ export const DEFAULT_THEME: ProfileThemeState = {
     particles: false,
     tilt: false,
     cursorGlow: false,
+    cursorStyle: "none",
   },
   cardOpacity: 0.8,
   textColor: "#ffffff",
@@ -714,6 +716,9 @@ export function normalizeProfileDocument(input: unknown): ProfileDocument {
         particles: asBoolean(effectsRecord.particles, false),
         tilt: asBoolean(effectsRecord.tilt, false),
         cursorGlow: asBoolean(effectsRecord.cursorGlow, false),
+        cursorStyle: ["dot", "snowball", "pixel"].includes(String(effectsRecord.cursorStyle))
+          ? effectsRecord.cursorStyle as ThemeEffects["cursorStyle"]
+          : "none",
       },
     },
     socials: byPosition(socials).map((social, index) => ({

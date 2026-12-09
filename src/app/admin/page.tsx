@@ -1,6 +1,8 @@
 import Link from "next/link";
 
 import { requireAdmin } from "@/lib/server/admin";
+import { getSql } from "@/lib/db";
+import { PROFILE_TEMPLATES } from "@/lib/profile-document";
 import {
   getAdminOverview,
   searchProfiles,
@@ -52,10 +54,12 @@ export default async function AdminOverviewPage({
   const query = (params.q ?? "").trim().slice(0, 60);
   const page = Math.max(1, Number.parseInt(params.page ?? "1", 10) || 1);
 
-  const [overview, profiles] = await Promise.all([
+  const [overview, profiles, savedTemplateRows] = await Promise.all([
     getAdminOverview(),
     searchProfiles(query, page),
+    getSql()`select count(*)::int as total from saved_profile_templates where deleted_at is null`,
   ]);
+  const savedTemplates = Number((savedTemplateRows as unknown as Array<{ total: number }>)[0]?.total ?? 0);
 
   return (
     <div className="space-y-8">
@@ -80,6 +84,8 @@ export default async function AdminOverviewPage({
       <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {[
           { label: "Registered users", value: overview.users },
+          { label: "Built-in templates", value: PROFILE_TEMPLATES.length },
+          { label: "User designs", value: savedTemplates },
           { label: "Published", value: overview.published },
           { label: "Unpublished", value: overview.unpublished },
           { label: "Suspended", value: overview.suspended },

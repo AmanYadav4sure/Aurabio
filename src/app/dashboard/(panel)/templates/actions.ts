@@ -41,6 +41,14 @@ export async function saveCurrentDesignAction(name: string): Promise<void> {
   revalidatePath("/dashboard/templates");
 }
 
+export async function importDesignAction(name: string, theme: unknown): Promise<void> {
+  if (!theme || typeof theme !== "object" || Array.isArray(theme)) {
+    throw new AppError(400, "Choose a valid template JSON file.", "invalid_template");
+  }
+  await createSavedProfileTemplate(await requireUserId(), name, theme);
+  revalidatePath("/dashboard/templates");
+}
+
 export async function applySavedDesignAction(templateId: string): Promise<void> {
   await applySavedProfileTemplate(await requireUserId(), templateId);
   revalidatePath("/dashboard/templates");

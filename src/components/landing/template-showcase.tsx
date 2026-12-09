@@ -89,6 +89,9 @@ export function TemplateShowcase() {
               <p className="text-xs leading-relaxed text-muted-foreground">
                 {template.description}
               </p>
+              <Link href={`/dashboard/templates?use=${template.id}`} className="mt-auto inline-flex min-h-10 items-center justify-center rounded-lg bg-foreground px-3 text-xs font-semibold text-background transition-transform hover:-translate-y-0.5 hover:shadow-lg">
+                Use this look
+              </Link>
             </div>
           </li>
         ))}

@@ -837,6 +837,19 @@ export function EditorInspector(props: InspectorProps) {
               props.onTheme({ effects: { ...doc.theme.effects, cursorGlow } })
             }
           />
+          <FieldShell label="Follower cursor">
+            <select
+              aria-label="Follower cursor style"
+              value={doc.theme.effects.cursorStyle}
+              onChange={(event) => props.onTheme({ effects: { ...doc.theme.effects, cursorStyle: event.target.value as ProfileThemeState["effects"]["cursorStyle"] } })}
+              className="h-10 w-full rounded-md border border-white/12 bg-[#111113] px-3 text-xs text-white"
+            >
+              <option value="none">Off</option>
+              <option value="dot">Accent dot</option>
+              <option value="snowball">Snowball</option>
+              <option value="pixel">Pixel face</option>
+            </select>
+          </FieldShell>
           <p className="rounded-lg border border-white/8 bg-white/[0.025] px-3 py-2.5 text-[11px] leading-relaxed text-white/40">
             Effects are safe, CSS-only layers plus one pointer listener. Custom CSS,
             HTML and scripts are never accepted, and reduced motion turns them off.

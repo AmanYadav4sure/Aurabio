@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Eye, Search, Sparkles, Star, Trash2 } from "lucide-react";
+import { Eye, Search, Sparkles, Star, Trash2, Share2, Download, Upload } from "lucide-react";
 import { toast } from "sonner";
 
 import {
@@ -10,6 +10,7 @@ import {
   applySavedDesignAction,
   removeSavedDesignAction,
   saveCurrentDesignAction,
+  importDesignAction,
   setTemplateFavoriteAction,
 } from "@/app/dashboard/(panel)/templates/actions";
 import {
@@ -59,17 +60,19 @@ export function TemplateLibrary({
   document,
   saved,
   activity,
+  initialSelected,
 }: {
   document: ProfileDocument;
   saved: SavedProfileTemplate[];
   activity: TemplateActivity[];
+  initialSelected?: TemplatePreset;
 }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [group, setGroup] = useState<Group>("All");
   const [view, setView] = useState<LibraryView>("library");
   const [designName, setDesignName] = useState("");
-  const [selected, setSelected] = useState<TemplatePreset | null>(null);
+  const [selected, setSelected] = useState<TemplatePreset | null>(initialSelected ?? null);
   const [selectedCustom, setSelectedCustom] = useState<string | null>(null);
   const [applying, setApplying] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -153,6 +156,34 @@ export function TemplateLibrary({
     }
   }
 
+  async function importDesign(file: File) {
+    if (file.size > 16_000) { toast.error("Template file is too large."); return; }
+    try {
+      const data = JSON.parse(await file.text()) as { name?: string; theme?: unknown };
+      await importDesignAction(data.name ?? file.name.replace(/\.json$/i, ""), data.theme);
+      router.refresh();
+      toast.success("Template uploaded to My designs");
+    } catch {
+      toast.error("Could not import this template JSON.");
+    }
+  }
+
+  async function shareDesign(template: SavedProfileTemplate) {
+    const data = encodeURIComponent(JSON.stringify({ name: template.name, theme: template.theme }));
+    await navigator.clipboard.writeText(`${window.location.origin}/templates/shared?data=${data}`);
+    toast.success("Share link copied");
+  }
+
+  function downloadDesign(template: SavedProfileTemplate) {
+    const file = new Blob([JSON.stringify({ name: template.name, theme: template.theme }, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(file);
+    const link = globalThis.document.createElement("a");
+    link.href = url;
+    link.download = `${template.name.toLowerCase().replace(/[^a-z0-9]+/g, "-") || "aurabio"}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
   async function removeCustom(id: string) {
     if (!window.confirm("Remove this saved design? Your current profile will stay as it is.")) return;
     try {
@@ -212,6 +243,10 @@ export function TemplateLibrary({
         </button>
         <p className="text-[11px] text-white/35 sm:max-w-28">{saved.length}/12 saved. Private to your account.</p>
       </form>
+      <label className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-white/20 px-4 text-xs text-white/70 hover:border-white/40 hover:text-white">
+        <Upload className="size-4" aria-hidden="true" /> Upload a template JSON
+        <input type="file" accept=".json,application/json" className="sr-only" onChange={(event) => { const file = event.target.files?.[0]; if (file) void importDesign(file); event.target.value = ""; }} />
+      </label>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative w-full sm:max-w-xs">
@@ -376,6 +411,9 @@ export function TemplateLibrary({
                     </button>
                   </div>
                   {view === "mine" ? (
+                    <div className="flex flex-wrap gap-3">
+                    <button type="button" onClick={() => void shareDesign(template)} className="inline-flex items-center gap-1 text-[11px] text-white/60 hover:text-white"><Share2 className="size-3" /> Share link</button>
+                    <button type="button" onClick={() => downloadDesign(template)} className="inline-flex items-center gap-1 text-[11px] text-white/60 hover:text-white"><Download className="size-3" /> Download</button>
                     <button
                       type="button"
                       onClick={() => void removeCustom(template.id)}
@@ -383,6 +421,7 @@ export function TemplateLibrary({
                     >
                       <Trash2 className="size-3" aria-hidden="true" /> Remove saved design
                     </button>
+                    </div>
                   ) : null}
                 </div>
               </article>
