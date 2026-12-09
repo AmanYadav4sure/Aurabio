@@ -33,6 +33,10 @@ const GROUPS = ["All", "Minimal", "Creative", "Tech", "Gaming"] as const;
 type Group = (typeof GROUPS)[number];
 
 const TEMPLATE_GROUPS: Record<TemplatePreset, Group> = {
+  "void-bloom": "Creative",
+  "solar-flare": "Gaming",
+  "chrome-orbit": "Tech",
+  "electric-storm": "Gaming",
   "minimal-dark": "Minimal",
   "neon-cyber": "Tech",
   developer: "Tech",

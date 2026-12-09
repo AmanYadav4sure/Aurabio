@@ -35,6 +35,10 @@ export const TEMPLATE_PRESETS = [
   "gaming",
   "glass-profile",
   "elegant-minimal",
+  "void-bloom",
+  "solar-flare",
+  "chrome-orbit",
+  "electric-storm",
 ] as const;
 export type TemplatePreset = (typeof TEMPLATE_PRESETS)[number];
 
@@ -210,6 +214,54 @@ export type TemplateDefinition = {
 };
 
 export const PROFILE_TEMPLATES: TemplateDefinition[] = [
+  {
+    id: "void-bloom",
+    name: "Void Bloom",
+    description: "Midnight petals and violet light. An immersive creator page.",
+    theme: {
+      preset: "noir", background: "noir", backgroundKind: "image",
+      backgroundImageUrl: "/templates/void-bloom.svg", overlayOpacity: 0.24,
+      accent: "#e7b6ff", textColor: "#fff6ff", font: "serif",
+      layout: "vertical", socialLayout: "horizontal", cardOpacity: 0.4,
+      effects: { glow: true, grain: true, particles: true, blur: 8 },
+    },
+  },
+  {
+    id: "solar-flare",
+    name: "Solar Flare",
+    description: "Molten orange rings on deep black. Built to stand out.",
+    theme: {
+      preset: "noir", background: "noir", backgroundKind: "image",
+      backgroundImageUrl: "/templates/solar-flare.svg", overlayOpacity: 0.22,
+      accent: "#ffb35a", textColor: "#fff4e8", font: "sans",
+      layout: "vertical", socialLayout: "horizontal", cardOpacity: 0.42,
+      effects: { glow: true, grain: true, particles: true, blur: 6 },
+    },
+  },
+  {
+    id: "chrome-orbit",
+    name: "Chrome Orbit",
+    description: "Sculptural silver geometry in a dark blue atmosphere.",
+    theme: {
+      preset: "slate", background: "slate", backgroundKind: "image",
+      backgroundImageUrl: "/templates/chrome-orbit.svg", overlayOpacity: 0.25,
+      accent: "#c7e7ff", textColor: "#f4fbff", font: "sans",
+      layout: "grid", socialLayout: "horizontal", cardOpacity: 0.37,
+      effects: { glow: true, grain: false, particles: true, blur: 10 },
+    },
+  },
+  {
+    id: "electric-storm",
+    name: "Electric Storm",
+    description: "Acid green lightning and sharp futuristic energy.",
+    theme: {
+      preset: "noir", background: "noir", backgroundKind: "image",
+      backgroundImageUrl: "/templates/electric-storm.svg", overlayOpacity: 0.27,
+      accent: "#baff40", textColor: "#f7ffe7", font: "mono",
+      layout: "vertical", socialLayout: "grid", cardOpacity: 0.34,
+      effects: { glow: true, grain: true, particles: true, blur: 6 },
+    },
+  },
   {
     id: "minimal-dark",
     name: "Minimal Dark",
@@ -690,8 +742,8 @@ export function applyTemplate(
     theme: {
       ...doc.theme,
       ...template.theme,
-      backgroundKind: "preset",
-      backgroundImageUrl: "",
+      backgroundKind: template.theme.backgroundKind ?? "preset",
+      backgroundImageUrl: template.theme.backgroundImageUrl ?? "",
       backgroundVideoUrl: "",
       effects: {
         ...DEFAULT_THEME.effects,

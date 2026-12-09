@@ -15,7 +15,7 @@ const FREE_FEATURES = [
   { label: "Social links", included: true },
   { label: "Music player", included: true },
   { label: "Basic effects", included: true },
-  { label: "All 8 templates", included: false },
+  { label: "All 12 templates", included: false },
   { label: "Custom domain", included: false },
   { label: "GitHub repositories", included: false },
   { label: "Analytics", included: false },
@@ -23,7 +23,7 @@ const FREE_FEATURES = [
 
 const PRO_FEATURES = [
   { label: "Unlimited pages", included: true },
-  { label: "All 8 templates", included: true },
+  { label: "All 12 templates", included: true },
   { label: "Social links & widgets", included: true },
   { label: "Music player", included: true },
   { label: "Advanced effects & backgrounds", included: true },
@@ -35,7 +35,7 @@ const PRO_FEATURES = [
 
 const COMPARISON = [
   { feature: "Profile pages", free: "1", pro: "Unlimited" },
-  { feature: "Templates", free: "3", pro: "All 8" },
+  { feature: "Templates", free: "3", pro: "All 12" },
   { feature: "Social links", free: "✓", pro: "✓" },
   { feature: "Music player", free: "✓", pro: "✓" },
   { feature: "Effects & backgrounds", free: "Basic", pro: "Advanced" },

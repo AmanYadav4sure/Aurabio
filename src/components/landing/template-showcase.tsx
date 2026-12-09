@@ -54,7 +54,7 @@ function previewDocument(template: TemplateDefinition) {
   };
 }
 
-/** All eight templates, rendered by the same component the live profile uses. */
+/** Every template is rendered by the same component the live profile uses. */
 export function TemplateShowcase() {
   return (
     <section
@@ -66,18 +66,18 @@ export function TemplateShowcase() {
           Every template
         </p>
         <h2 className="text-2xl font-semibold tracking-[-0.02em] text-foreground md:text-3xl">
-          Eight templates. Free on every plan.
+          {PROFILE_TEMPLATES.length} templates. Find your look.
         </h2>
       </div>
 
-      <ul className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+      <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {PROFILE_TEMPLATES.map((template) => (
           <li
             key={template.id}
             className="flex flex-col overflow-hidden rounded-xl border border-border bg-background"
           >
-            <div className="pointer-events-none h-52 overflow-hidden border-b border-border sm:h-72">
-              <div className="h-full origin-top scale-[0.7] sm:scale-[0.86]">
+            <div className="pointer-events-none h-96 overflow-hidden border-b border-border sm:h-80">
+              <div className="h-full">
                 <ProfileRenderer
                   document={previewDocument(template)}
                   interactive={false}

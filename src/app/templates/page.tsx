@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 export const metadata: Metadata = {
   title: "Templates",
   description:
-    "Five specimen profiles and four monochrome finishes. Start from a page that already looks finished and retune it.",
+    "Explore twelve customizable AuraBio profile templates, including immersive mobile themes with sharp vector artwork.",
   alternates: { canonical: "/templates" },
 };
 
@@ -30,7 +30,7 @@ export default function TemplatesPage() {
             that already works.
           </>
         }
-        description="Specimen profiles, four finishes and one token system. Pick the one closest to you, then change the parts you care about."
+        description="Explore immersive mobile themes and expressive profile layouts. Pick one, then make every detail yours."
         actions={
           <>
             <Link
