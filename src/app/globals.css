@@ -547,3 +547,46 @@ body:has([data-public-profile]) #main-content {
     transform: none !important;
   }
 }
+/* Authenticated workspace chrome; public pages retain the marketing layout. */
+body:has([data-dashboard-shell]) #site-footer { display: none; }
+body:has([data-dashboard-shell]) .site-chrome:first-of-type {
+  padding: 0;
+  background: #fff;
+  border-bottom: 1px solid #e4e4e7;
+}
+body:has([data-dashboard-shell]) .site-chrome:first-of-type > div {
+  height: 60px;
+  max-width: 1920px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: #fff;
+  backdrop-filter: none;
+  padding-inline: clamp(1rem, 3vw, 2.5rem);
+}
+[data-dashboard-shell]:has([data-dashboard-overview]) {
+  --workspace-ink: #18181b;
+  --workspace-muted: #66616b;
+  --workspace-border: #e4e4e7;
+  --workspace-nav: #504b55;
+  --workspace-hover: #f2eff6;
+  background: #f8f8f7;
+  color: var(--workspace-ink);
+}
+[data-dashboard-shell]:has([data-dashboard-overview]) aside {
+  border-color: var(--workspace-border);
+  background: #fff;
+}
+[data-dashboard-shell]:has([data-dashboard-overview]) footer { color: #66616b; opacity: 1; }
+[data-dashboard-shell] details {
+  --workspace-ink: #18181b;
+  --workspace-muted: #66616b;
+  --workspace-nav: #504b55;
+  --workspace-hover: #f2eff6;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-dashboard-shell] *, [data-dashboard-shell] *::before, [data-dashboard-shell] *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}

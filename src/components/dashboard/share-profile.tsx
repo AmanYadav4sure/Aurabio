@@ -1,7 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy, Download, ShareNetwork as Share2 } from "@phosphor-icons/react/ssr";
+import { toast } from "sonner";
+import {
+  Check,
+  Copy,
+  Download,
+  ShareNetwork as Share2,
+} from "@phosphor-icons/react/ssr";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
@@ -26,12 +32,14 @@ export function ShareProfile({
   if (!username) return null;
 
   return (
-    <div className="rounded-2xl border border-white/8 bg-white/[0.025] p-5">
-      <h2 className="text-sm font-medium text-white">Share</h2>
-      <p className="mt-1 text-xs text-white/45">
+    <section className="rounded-xl border border-[var(--workspace-border)] bg-white p-4 sm:p-5">
+      <h2 className="text-base font-semibold text-[var(--workspace-ink)]">
+        Share your page
+      </h2>
+      <p className="mt-1 text-xs text-[var(--workspace-muted)]">
         {published
           ? "Your page is public, so links and the code point at the live address."
-          : "Sharing is disabled until the page is published."}
+          : "Publish and show your page before sharing it."}
       </p>
 
       <div className="mt-3 flex flex-wrap gap-2">
@@ -45,7 +53,9 @@ export function ShareProfile({
               setCopied(true);
               window.setTimeout(() => setCopied(false), 2000);
             } catch {
-              // Clipboard can be blocked; the URL is shown above.
+              toast.error(
+                "Could not copy the link. Select the address above to copy it.",
+              );
             }
           }}
         >
@@ -88,24 +98,41 @@ export function ShareProfile({
           disabled={!published}
         />
 
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={!published}
-          onClick={async () => {
-            if (typeof navigator.share !== "function") return;
-            try {
-              await navigator.share({ title: text, url });
-            } catch {
-              // The user dismissed the sheet; nothing to report.
-            }
-          }}
-        >
-          <Share2 aria-hidden="true" className="size-3.5" />
-          Share
-        </Button>
+        <NativeShare title={text} url={url} published={published} />
       </div>
-    </div>
+    </section>
+  );
+}
+
+function NativeShare({
+  title,
+  url,
+  published,
+}: {
+  title: string;
+  url: string;
+  published: boolean;
+}) {
+  return (
+    <Button
+      variant="outline"
+      size="sm"
+      disabled={!published}
+      onClick={async () => {
+        if (typeof navigator.share !== "function") {
+          toast.info("Use Copy link to share your page.");
+          return;
+        }
+        try {
+          await navigator.share({ title, url });
+        } catch (error) {
+          if (!(error instanceof DOMException && error.name === "AbortError"))
+            toast.error("Could not open the share menu.");
+        }
+      }}
+    >
+      <Share2 aria-hidden="true" className="size-3.5" /> Share
+    </Button>
   );
 }
 

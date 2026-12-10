@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Check, Copy } from "@phosphor-icons/react/ssr";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 
@@ -18,7 +19,9 @@ export function CopyProfileUrl({ url }: { url: string }) {
           setCopied(true);
           window.setTimeout(() => setCopied(false), 2000);
         } catch {
-          // Clipboard access can be blocked; the URL stays visible next to it.
+          toast.error(
+            "Could not copy the link. Select the address to copy it.",
+          );
         }
       }}
     >

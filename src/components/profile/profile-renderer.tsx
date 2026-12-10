@@ -302,7 +302,7 @@ export const ProfileRenderer = memo(function ProfileRenderer({
     backgroundColor: theme.templateStyleVersion === 2
       ? `color-mix(in srgb, currentColor ${theme.cardOpacity * 12}%, transparent)`
       : `rgba(255, 255, 255, ${theme.cardOpacity * 0.14})`,
-    backdropFilter: theme.effects.blur > 0 ? `blur(${theme.effects.blur}px)` : undefined,
+    backdropFilter: !compact && theme.effects.blur > 0 ? `blur(${theme.effects.blur}px)` : undefined,
   };
   const tiltClass = theme.effects.tilt && !reduced ? "profile-tilt" : undefined;
 
@@ -358,7 +358,7 @@ export const ProfileRenderer = memo(function ProfileRenderer({
               muted
               loop
               playsInline
-              autoPlay={!reduced}
+              autoPlay={!reduced && interactive}
               preload="metadata"
               tabIndex={-1}
               className="absolute inset-0 size-full object-cover"
