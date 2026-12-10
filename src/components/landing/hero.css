@@ -138,7 +138,6 @@
 .hero-art__card:not(.hero-art__card--center) .hero-art__track > div { display: none; }
 
 @media (min-width: 1280px) {
-  body:has(.home-hero) .site-chrome > div { max-width: 84vw; }
   .hero-art__card--center .hero-art__profile { min-height: clamp(25rem, 27vw, 30rem); }
 }
 @media (max-width: 899px) {

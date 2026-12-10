@@ -13,10 +13,10 @@ const [, create] = siteConfig.account;
 
 export function SiteHeader() {
   return (
-    <header className="site-chrome sticky top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4">
+    <header className="site-chrome sticky top-0 z-50 px-2.5 pt-3 sm:px-4 sm:pt-4 lg:px-[4vw]">
       <div
         data-hero-intro="nav"
-        className="mx-auto flex h-14 w-full max-w-(--container-page) items-center justify-between gap-4 rounded-2xl border border-border bg-background/80 px-3 shadow-sm backdrop-blur-2xl sm:px-4"
+        className="mx-auto flex h-14 w-full items-center justify-between gap-4 rounded-2xl border border-border bg-background/80 px-3 shadow-sm backdrop-blur-2xl sm:px-4"
       >
         <Link
           href="/"

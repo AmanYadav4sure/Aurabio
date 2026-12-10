@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import { publicPageMetadata } from "@/lib/page-metadata";
 import Link from "next/link";
-import { ArrowUpRight } from "@phosphor-icons/react/ssr";
+import { ArrowRight } from "@phosphor-icons/react/ssr";
 
 import { Container } from "@/components/layout/container";
+import { SocialPlatformIcon } from "@/components/profile/social-platform-icon";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+
+import "./comparison.css";
 
 const COMPARISON_DATA = [
   {
@@ -61,112 +64,58 @@ const COMPARISON_DATA = [
 export const metadata: Metadata = publicPageMetadata({
   title: "Comparison",
   description:
-    "Compare profile platforms and link in bio tools. See how AuraBio stacks up against Linktree, Later and other services.",
+    "Compare eight platforms by audience size, best use and score, and get started with AuraBio.",
   alternates: { canonical: "/comparison" },
 });
 
 export default function ComparisonPage() {
   return (
-    <section
-      id="comparison"
-      aria-labelledby="comparison-heading"
-      className="relative isolate overflow-hidden"
-    >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_18%_-10%,oklch(1_0_0_/_0.55),transparent_58%)]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-grain opacity-[0.06] mix-blend-multiply"
-      />
+    <section id="comparison" aria-labelledby="comparison-heading" className="comparison-page">
+      <header className="comparison-hero">
+        <Container>
+          <h1 id="comparison-heading">Platforms,<br /><em>side by side.</em></h1>
+          <p>Compare eight platforms by audience size, what they’re best for, and score.</p>
+        </Container>
+      </header>
 
-      <Container className="relative py-24 md:py-32">
-        <div className="max-w-6xl mx-auto">
-          <div className="mx-auto max-w-3xl text-center mb-16">
-            <h1
-              id="comparison-heading"
-              className="text-balance font-sans text-[clamp(2rem,4vw,3.5rem)] leading-[1.08] font-semibold tracking-[-0.02em] mb-4"
-            >
-              Platform comparison
-            </h1>
-            <p
-              className="text-lg text-body-lg leading-relaxed text-muted-foreground mb-8 max-w-2xl mx-auto"
-            >
-              See how AuraBio compares to other profile and link in bio platforms.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {COMPARISON_DATA.map((item) => {
-              const scoreClass =
-                item.score >= 9
-                  ? "text-primary"
-                  : item.score >= 8
-                    ? "text-muted-foreground"
-                    : "text-destructive";
-
-              return (
-                <div
-                  key={item.platform}
-                  className={cn(
-                    "rounded-2xl border border-border bg-background p-5 sm:p-6 lg:p-8 hover:bg-surface-raised transition-colors",
-                    "flex flex-col h-full",
-                  )}
-                >
-                  <div className="flex items-center gap-3 mb-4">
-                    <div
-                      className={cn(
-                        "size-10 rounded-full bg-primary/10 text-primary/70 flex items-center justify-center",
-                        "flex-shrink-0",
-                      )}
-                    >
-                      <ArrowUpRight className="size-4" aria-hidden="true" />
+      <Container>
+        <ul className="comparison-grid" aria-label="Platform comparison">
+          {COMPARISON_DATA.map((item) => {
+            const platform = item.platform.toLowerCase() as Lowercase<typeof item.platform>;
+            return (
+              <li key={platform}>
+                <article className="comparison-card" aria-labelledby={`comparison-${platform}`}>
+                  <header className="comparison-card__heading">
+                    <span className="comparison-card__icon"><SocialPlatformIcon platform={platform} /></span>
+                    <h2 id={`comparison-${platform}`}>{item.platform}</h2>
+                  </header>
+                  <dl className="comparison-card__details">
+                    <div className="comparison-card__use">
+                      <dt>Best for</dt>
+                      <dd>{item.bestFor}</dd>
                     </div>
-                    <span
-                      className="text-sm font-medium text-primary"
-                    >
-                      {item.platform}
-                    </span>
-                  </div>
-
-                  <p className="text-sm text-body-sm leading-relaxed text-muted-foreground mb-4 line-clamp-2">
-                    {item.bestFor}
-                  </p>
-
-                  <div className="mb-4">
-                    <p className="text-xs font-medium uppercase tracking-[0.1em] text-muted-foreground mb-1">
-                      Monthly active users
-                    </p>
-                    <p className="text-2xl font-semibold">
-                      {item.monthlyActiveUsers.toLocaleString()}
-                    </p>
-                  </div>
-
-                  <div className="mb-4">
-                    <p className="text-xs font-medium uppercase tracking-[0.1em] text-muted-foreground mb-1">
-                      Score
-                    </p>
-                    <p className={cn("text-3xl font-bold", scoreClass)}>
-                      {item.score}
-                    </p>
-                  </div>
-
+                    <div className="comparison-card__audience">
+                      <dt>Monthly active users</dt>
+                      <dd>{item.monthlyActiveUsers.toLocaleString("en-US")}</dd>
+                    </div>
+                    <div className="comparison-card__score">
+                      <dt>Score</dt>
+                      <dd>{item.score}</dd>
+                    </div>
+                  </dl>
                   <Link
-                    href={`/create?from=comparison-${item.platform.toLowerCase()}`}
-                    className={cn(
-                      buttonVariants({ variant: "outline", size: "sm" }),
-                      "mt-auto w-full",
-                    )}
+                    href={`/create?from=comparison-${platform}`}
+                    prefetch={false}
+                    aria-label={`Start with AuraBio from ${item.platform}`}
+                    className={cn(buttonVariants({ variant: "outline", size: "lg" }), "comparison-card__action")}
                   >
-                    Start with AuraBio
-                    <ArrowUpRight aria-hidden="true" className="size-3.5 ml-2" />
+                    Start with AuraBio <ArrowRight size={16} aria-hidden="true" />
                   </Link>
-                </div>
-              );
-            })}
-          </div>
-        </div>
+                </article>
+              </li>
+            );
+          })}
+        </ul>
       </Container>
     </section>
   );
