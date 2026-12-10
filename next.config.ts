@@ -16,6 +16,9 @@ if (process.env.VERCEL_ENV === "preview") {
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
+  async redirects() {
+    return [{ source: "/favicon.ico", destination: "/icon.svg", permanent: true }];
+  },
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },
