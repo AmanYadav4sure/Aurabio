@@ -38,16 +38,24 @@ export function HeroScene({ children, variant = "hero" }: { children: ReactNode;
       setEnabled(query.matches && (device.hardwareConcurrency ?? 4) >= 4 && (device.deviceMemory ?? 4) >= 4 && !device.connection?.saveData);
       setReady(0);
     };
+    let intersects = false;
+    const syncVisibility = () => {
+      const active = intersects && !document.hidden;
+      setVisible(active);
+      if (!active) setReady(0);
+    };
     const observer = new IntersectionObserver(([entry]) => {
-      setVisible(entry.isIntersecting);
-      if (!entry.isIntersecting) setReady(0);
+      intersects = entry.isIntersecting;
+      syncVisibility();
     });
     observer.observe(element);
     sync();
     query.addEventListener("change", sync);
+    document.addEventListener("visibilitychange", syncVisibility);
     return () => {
       observer.disconnect();
       query.removeEventListener("change", sync);
+      document.removeEventListener("visibilitychange", syncVisibility);
     };
   }, []);
 

@@ -4,8 +4,8 @@ import { exampleProfiles } from "@/config/profiles";
 
 const cards = [
   { profile: exampleProfiles[3], avatar: null, position: "left" },
-  { profile: exampleProfiles[0], avatar: "/avatars/pfp-3.jpg", position: "center" },
-  { profile: exampleProfiles[4], avatar: "/avatars/pfp-2.png", position: "right" },
+  { profile: exampleProfiles[0], avatar: "/avatars/pfp-3-preview.webp", position: "center" },
+  { profile: exampleProfiles[4], avatar: "/avatars/pfp-2-preview.webp", position: "right" },
 ] as const;
 
 export function HeroVisual() {

@@ -13,58 +13,42 @@ import "./comparison.css";
 const COMPARISON_DATA = [
   {
     platform: "Instagram",
-    monthlyActiveUsers: 2000000000,
     bestFor: "Visual content, brand building",
-    score: 9.5,
   },
   {
     platform: "TikTok",
-    monthlyActiveUsers: 1600000000,
     bestFor: "Viral content, discoverability",
-    score: 9.2,
   },
   {
     platform: "YouTube",
-    monthlyActiveUsers: 2500000000,
     bestFor: "Long-form, monetization",
-    score: 8.8,
   },
   {
     platform: "X",
-    monthlyActiveUsers: 600000000,
     bestFor: "Real-time, conversation",
-    score: 8.5,
   },
   {
     platform: "GitHub",
-    monthlyActiveUsers: 100000000,
     bestFor: "Developer, portfolios",
-    score: 9.0,
   },
   {
     platform: "LinkedIn",
-    monthlyActiveUsers: 310000000,
     bestFor: "Professional, B2B",
-    score: 8.2,
   },
   {
     platform: "Twitch",
-    monthlyActiveUsers: 140000000,
     bestFor: "Live streaming, gaming",
-    score: 7.8,
   },
   {
     platform: "Spotify",
-    monthlyActiveUsers: 600000000,
     bestFor: "Music, audio",
-    score: 8.0,
   },
 ] as const;
 
 export const metadata: Metadata = publicPageMetadata({
   title: "Comparison",
   description:
-    "Compare eight platforms by audience size, best use and score, and get started with AuraBio.",
+    "Compare where to share your work, from music and video to open-source projects.",
   alternates: { canonical: "/comparison" },
 });
 
@@ -74,7 +58,7 @@ export default function ComparisonPage() {
       <header className="comparison-hero">
         <Container>
           <h1 id="comparison-heading">Platforms,<br /><em>side by side.</em></h1>
-          <p>Compare eight platforms by audience size, what they’re best for, and score.</p>
+          <p>Compare where to share your work, from music and video to open-source projects.</p>
         </Container>
       </header>
 
@@ -90,17 +74,9 @@ export default function ComparisonPage() {
                     <h2 id={`comparison-${platform}`}>{item.platform}</h2>
                   </header>
                   <dl className="comparison-card__details">
-                    <div className="comparison-card__use">
+                    <div>
                       <dt>Best for</dt>
                       <dd>{item.bestFor}</dd>
-                    </div>
-                    <div className="comparison-card__audience">
-                      <dt>Monthly active users</dt>
-                      <dd>{item.monthlyActiveUsers.toLocaleString("en-US")}</dd>
-                    </div>
-                    <div className="comparison-card__score">
-                      <dt>Score</dt>
-                      <dd>{item.score}</dd>
                     </div>
                   </dl>
                   <Link

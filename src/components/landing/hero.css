@@ -151,6 +151,9 @@
 }
 @media (max-width: 520px) {
   .home-hero h1 { font-size: clamp(2.15rem, 8.1vw, 2.75rem); }
+  .hero-art__float { animation: none; }
+  .hero-art__stage::before { filter: none; }
+  .hero-art__card:not(.hero-art__card--center) .hero-art__profile { filter: none; }
   .hero-art { width: 114%; margin-left: -7%; height: 29rem; }
   .hero-art__card--center { width: 58%; left: 21%; }
   .hero-art__card--left { left: 7%; }

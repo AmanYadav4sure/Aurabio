@@ -15,15 +15,11 @@ export default function SignUpPage() {
   return (
     <div className="flex w-full justify-center px-4 py-12 md:py-20">
       <div className="w-full max-w-md">
-        <p className="font-mono text-[10px] tracking-[0.18em] text-muted-foreground uppercase">
-          New account
-        </p>
-        <h1 className="mt-3 font-display text-4xl leading-[0.98] tracking-[-0.02em]">
-          Claim your handle.
+        <h1 className="font-display text-4xl leading-tight tracking-[-0.02em]">
+          Create your AuraBio page
         </h1>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-          Three short steps after this: your username, what you make, and a
-          portrait. Already have an account?{" "}
+          Set up your account, then choose your handle. Already have an account?{" "}
           <Suspense fallback={<Link href="/sign-in" className="text-foreground underline underline-offset-4">Sign in</Link>}>
             <TemplateAuthLink href="/sign-in">Sign in</TemplateAuthLink>
           </Suspense>

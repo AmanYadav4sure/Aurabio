@@ -1,14 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { CaretRight, Check, LinkSimple, SealCheck } from "@phosphor-icons/react/ssr";
+import Link from "next/link";
+import { useState, type CSSProperties } from "react";
+import { ArrowRight } from "@phosphor-icons/react/ssr";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 import { Container } from "@/components/layout/container";
 import { MusicPlayer } from "@/components/profile/music-player";
 import { SocialPlatformIcon } from "@/components/profile/social-platform-icon";
-import { Button } from "@/components/ui/button";
-import { profileAddress } from "@/lib/urls";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { featureDemoProfile as profile, featureDemoSocials, featureDemoTrack } from "./features-demo-data";
 
 const finishes = [
@@ -21,34 +22,16 @@ const finishes = [
 export function InteractivePreview() {
   const [index, setIndex] = useState(0);
   const [showMusic, setShowMusic] = useState(true);
-  const [verified, setVerified] = useState(true);
-  const [copyState, setCopyState] = useState<"idle" | "copied" | "error">("idle");
-  const timeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [showBio, setShowBio] = useState(true);
   const reduced = useReducedMotion();
   const finish = finishes[index];
-  const address = profileAddress(profile.handle);
-
-  useEffect(() => () => {
-    if (timeout.current) clearTimeout(timeout.current);
-  }, []);
-
-  async function copyLink() {
-    if (timeout.current) clearTimeout(timeout.current);
-    try {
-      await navigator.clipboard.writeText(address);
-      setCopyState("copied");
-      timeout.current = setTimeout(() => setCopyState("idle"), 2000);
-    } catch {
-      setCopyState("error");
-    }
-  }
 
   return (
     <section id="preview" aria-labelledby="preview-heading" className="features-section">
       <Container>
         <header className="features-section__heading">
-          <h2 id="preview-heading">Tune the signal.</h2>
-          <p>Change the finish, add the player, copy the address. The preview updates in your browser; nothing is saved.</p>
+          <h2 id="preview-heading">Try the editor preview.</h2>
+          <p>Change the finish, toggle the player or hide the bio on this fictional profile.</p>
         </header>
 
         <div className="features-preview">
@@ -68,31 +51,27 @@ export function InteractivePreview() {
               <span><strong>Music player</strong><small>Show the current track.</small></span>
               <span className="features-switch__thumb" aria-hidden="true" />
             </button>
-            <button type="button" className="features-switch" role="switch" aria-checked={verified} aria-label="Verified badge" onClick={() => setVerified((value) => !value)}>
-              <span><strong>Verified badge</strong><small>Show check beside your name.</small></span>
+            <button type="button" className="features-switch" role="switch" aria-checked={showBio} aria-label="Biography" onClick={() => setShowBio((value) => !value)}>
+              <span><strong>Biography</strong><small>Show the bio below the handle.</small></span>
               <span className="features-switch__thumb" aria-hidden="true" />
             </button>
 
-            <Button type="button" onClick={copyLink} className="features-button--dark features-preview__copy">
-              {copyState === "copied" ? <Check aria-hidden="true" /> : <LinkSimple aria-hidden="true" />}
-              {copyState === "copied" ? "Link copied" : "Copy profile link"}
-            </Button>
-            <p className="features-preview__status" role="status">
-              {copyState === "error" ? <>Copy this address manually: <strong>{address}</strong></> : copyState === "copied" ? <span className="sr-only">Link copied.</span> : null}
-            </p>
+            <Link href="/create" className={cn(buttonVariants(), "features-button--dark features-preview__copy")}>
+              Create your page <ArrowRight aria-hidden="true" />
+            </Link>
           </div>
 
           <div className="features-preview__stage" data-finish={finish.name} style={{ "--demo-accent": finish.accent, "--demo-surface": finish.surface } as CSSProperties}>
             <article className="features-preview__profile" aria-label="Luna Reyes demo profile">
               <span className="features-preview__avatar" aria-hidden="true">{profile.initials}</span>
-              <h3>{profile.name}{verified && <SealCheck aria-label="Verified in demo" weight="fill" />}</h3>
+              <h3>{profile.name}</h3>
               <p className="features-preview__handle">@{profile.handle}</p>
-              <p className="features-preview__bio">{profile.bio}</p>
+              {showBio && <p className="features-preview__bio">{profile.bio}</p>}
               <div className="features-preview__socials" aria-hidden="true">
                 {featureDemoSocials.map(({ platform }) => <span key={platform}><SocialPlatformIcon platform={platform} className="size-3.5" /></span>)}
               </div>
               <ul className="features-preview__links">
-                {profile.links.map((link) => <li key={link.label}>{link.label}<CaretRight size={13} aria-hidden="true" /></li>)}
+                {profile.links.map((link) => <li key={link.label}>{link.label}</li>)}
               </ul>
               <AnimatePresence initial={false}>
                 {showMusic && (

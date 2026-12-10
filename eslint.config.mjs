@@ -12,6 +12,7 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    ".local/**",
     // Generated deployment output:
     ".open-next/**",
     ".open-next*/**",

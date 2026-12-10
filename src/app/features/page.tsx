@@ -3,7 +3,6 @@ import Link from "next/link";
 import { ArrowRight, LinkSimple } from "@phosphor-icons/react/ssr";
 
 import { Features } from "@/components/landing/features";
-import { HeroScene } from "@/components/landing/hero-scene";
 import { HomeFinalCta } from "@/components/landing/home-final-cta";
 import { InteractivePreview } from "@/components/landing/interactive-preview";
 import { MusicSocial } from "@/components/landing/music-social";
@@ -27,7 +26,7 @@ export default function FeaturesPage() {
         <Container className="features-intro">
           <div className="features-intro__copy">
             <h1 id="features-intro-heading">Everything a page<br />can <em>hold.</em></h1>
-            <p>Six capabilities, one address. Try the live preview and hear the player.</p>
+            <p>Put your links, music and projects on one page. Try the editor preview and hear how the player sounds.</p>
             <div className="features-intro__actions">
               <Link href="/create" className={cn(buttonVariants({ size: "xl" }), "features-button--dark")}>
                 Create your AuraBio page <ArrowRight aria-hidden="true" />
@@ -38,10 +37,11 @@ export default function FeaturesPage() {
             </div>
           </div>
           <div className="features-intro__art" aria-hidden="true">
-            <HeroScene variant="cta">
+            <div className="home-cta__stage">
+              <div className="home-cta__ribbon" />
               <div className="home-cta__tile-float features-tile features-tile--back"><div className="home-cta__tile" /></div>
               <div className="home-cta__tile-float features-tile features-tile--front"><div className="home-cta__tile"><LinkSimple weight="bold" /></div></div>
-            </HeroScene>
+            </div>
           </div>
         </Container>
       </section>

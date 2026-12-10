@@ -27,6 +27,7 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
   display: "swap",
+  preload: false,
 });
 
 const spaceGrotesk = Space_Grotesk({
@@ -40,6 +41,7 @@ const instrumentSerif = Instrument_Serif({
   subsets: ["latin"],
   weight: "400",
   display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -99,12 +101,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       className={`${geistSans.variable} ${geistMono.variable} ${spaceGrotesk.variable} ${instrumentSerif.variable}`}
     >
       <body className="flex min-h-dvh flex-col bg-background text-foreground antialiased">
-        <ClerkProvider appearance={{ theme: shadcn }} afterSignOutUrl="/">
+        <ClerkProvider appearance={{ theme: shadcn }} afterSignOutUrl="/" prefetchUI={false}>
           <TooltipProvider delay={200}>
-            <div
-              aria-hidden="true"
-              className="site-aurora pointer-events-none fixed inset-0 z-0 bg-aurora opacity-70"
-            />
             <a
               href="#main-content"
               className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground focus:outline-none"

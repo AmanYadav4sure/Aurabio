@@ -1,4 +1,4 @@
-import { ArrowUpRight, SealCheck as BadgeCheck, Globe, MapPin, MusicNotes as Music2, Play, Sparkle as Sparkles } from "@phosphor-icons/react/ssr";
+import { MapPin, MusicNotes } from "@phosphor-icons/react/ssr";
 
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
@@ -14,26 +14,22 @@ export type ProfileCardProfile = {
 };
 
 const avatars = [
-  "/avatars/pfp-3.jpg",
-  "/avatars/pfp-2.png",
-  "/avatars/pfp-1.png",
-  "/avatars/pfp-4.png",
+  "/avatars/pfp-3-preview.webp",
+  "/avatars/pfp-2-preview.webp",
+  "/avatars/pfp-1-preview.webp",
+  "/avatars/pfp-4-preview.webp",
 ];
-
-const bars = [8, 14, 6, 11];
 
 export function ProfileCard({
   profile,
   index = 0,
   avatarUrl,
-  verified = true,
   className,
   hero = false,
 }: {
   profile: ProfileCardProfile;
   index?: number;
   avatarUrl?: string | null;
-  verified?: boolean;
   className?: string;
   hero?: boolean;
 }) {
@@ -70,12 +66,6 @@ export function ProfileCard({
           <p className="truncate font-sans text-lg font-semibold tracking-tight">
             {profile.name}
           </p>
-          {verified ? (
-            <BadgeCheck
-              aria-label="Verified"
-              className="size-4 shrink-0 text-white/80"
-            />
-          ) : null}
         </div>
 
         <p className="font-mono text-[11px] text-white/50">
@@ -83,7 +73,7 @@ export function ProfileCard({
         </p>
 
         {profile.location ? (
-          <p className="mt-1 flex items-center justify-center gap-1 text-[11px] text-white/45">
+          <p className="mt-1 flex items-center justify-center gap-1 text-[11px] text-white/65">
             <MapPin aria-hidden="true" className="size-3" />
             {profile.location}
           </p>
@@ -108,17 +98,6 @@ export function ProfileCard({
           </ul>
         ) : null}
 
-        <div className="mt-3 flex items-center justify-center gap-1.5 text-white/70">
-          <span className="flex size-7 items-center justify-center rounded-md bg-white/10">
-            <Globe aria-hidden="true" className="size-3.5" />
-          </span>
-          <span className="flex size-7 items-center justify-center rounded-md bg-white/10">
-            <Music2 aria-hidden="true" className="size-3.5" />
-          </span>
-          <span className="flex size-7 items-center justify-center rounded-md bg-white/10">
-            <Sparkles aria-hidden="true" className="size-3.5" />
-          </span>
-        </div>
       </header>
 
       {links.length > 0 ? (
@@ -131,9 +110,8 @@ export function ProfileCard({
               <span className="truncate text-xs font-medium text-white">
                 {link.label}
               </span>
-              <span className="flex shrink-0 items-center gap-1 font-mono text-[9px] tracking-[0.12em] text-white/40 uppercase">
+              <span className="flex shrink-0 items-center gap-1 font-mono text-[9px] tracking-[0.12em] text-white/65 uppercase">
                 {link.meta}
-                <ArrowUpRight aria-hidden="true" className="size-3" />
               </span>
             </div>
           ))}
@@ -144,32 +122,20 @@ export function ProfileCard({
         {profile.track ? (
           <div className="flex items-center gap-2.5 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-2">
             <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-white text-black">
-              <Play aria-hidden="true" className="size-3 fill-current" />
+              <MusicNotes aria-hidden="true" className="size-3.5" />
             </span>
             <div className="min-w-0 flex-1 text-left">
               <p className="truncate text-[11px] font-medium text-white">
                 {profile.track.title}
               </p>
-              <p className="truncate text-[10px] text-white/45">
+              <p className="truncate text-[10px] text-white/65">
                 {profile.track.artist}
               </p>
             </div>
-            <span
-              aria-hidden="true"
-              className="flex shrink-0 items-end gap-[2px]"
-            >
-              {bars.map((height, barIndex) => (
-                <span
-                  key={barIndex}
-                  className="w-[2px] rounded-full bg-white/40"
-                  style={{ height }}
-                />
-              ))}
-            </span>
           </div>
         ) : null}
 
-        <p className="mt-3 truncate text-center font-mono text-[9px] tracking-[0.16em] text-white/35 uppercase">
+        <p className="mt-3 truncate text-center font-mono text-[9px] tracking-[0.16em] text-white/65 uppercase">
           {siteConfig.profileDomain}/{profile.handle}
         </p>
       </div>

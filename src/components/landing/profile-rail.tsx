@@ -1,7 +1,7 @@
 "use client";
 
 import { CaretLeft, CaretRight } from "@phosphor-icons/react/ssr";
-import { animate, useReducedMotion } from "motion/react";
+import type { animate } from "motion";
 import { useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 
 import { ProfileCard } from "@/components/landing/profile-card";
@@ -29,10 +29,10 @@ function nearestIndex(rail: HTMLDivElement) {
 export function ProfileRail() {
   const railRef = useRef<HTMLDivElement>(null);
   const controls = useRef<ReturnType<typeof animate> | null>(null);
+  const animationRequest = useRef(0);
   const target = useRef<number | null>(null);
   const drag = useRef<{ id: number; x: number; start: number; index: number; moved: boolean } | null>(null);
   const [active, setActive] = useState(first);
-  const reduced = useReducedMotion();
 
   useLayoutEffect(() => {
     const rail = railRef.current;
@@ -59,14 +59,16 @@ export function ProfileRail() {
     return () => {
       resize.disconnect();
       rail.removeEventListener("scrollend", settle);
+      animationRequest.current += 1;
       controls.current?.stop();
     };
   }, []);
 
-  function goTo(index: number) {
+  async function goTo(index: number) {
     const rail = railRef.current;
     if (!rail) return;
     controls.current?.stop();
+    const request = ++animationRequest.current;
     const next = Math.max(1, Math.min(items.length - 2, index));
     target.current = next;
     rail.dataset.sliding = "true";
@@ -81,11 +83,17 @@ export function ProfileRail() {
       setActive(equivalent);
     }
 
-    if (reduced) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       finish();
       return;
     }
-    controls.current = animate(rail.scrollLeft, end, {
+    const library = await import("motion").catch(() => null);
+    if (request !== animationRequest.current) return;
+    if (!library) {
+      finish();
+      return;
+    }
+    controls.current = library.animate(rail.scrollLeft, end, {
       type: "spring",
       stiffness: 230,
       damping: 29,
@@ -103,6 +111,7 @@ export function ProfileRail() {
 
   function beginDrag(event: PointerEvent<HTMLDivElement>) {
     const rail = event.currentTarget;
+    animationRequest.current += 1;
     controls.current?.stop();
     target.current = null;
     delete rail.dataset.sliding;

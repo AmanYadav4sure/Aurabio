@@ -160,7 +160,7 @@ export default function PricingPage() {
         </section>
       </Container>
 
-      <HomeFinalCta heading="Your presence. Your rules." description="Start with a template or build something entirely your own." staticArtwork />
+      <HomeFinalCta />
     </div>
   );
 }

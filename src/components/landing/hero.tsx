@@ -14,8 +14,8 @@ export function Hero() {
           <h1><span>Everything you make,</span><br />on <em>one page.</em></h1>
           <p>Links, portfolio, shop and latest track behind one address you can put in any bio.</p>
           <div className="home-hero__actions">
-            <Link href="/create">{profileAddress("yourname")} <ArrowRight size={17} aria-hidden="true" /></Link>
-            <Link href="/templates">See templates</Link>
+            <Link href="/create" prefetch={false}>{profileAddress("yourname")} <ArrowRight size={17} aria-hidden="true" /></Link>
+            <Link href="/templates" prefetch={false}>See templates</Link>
           </div>
         </div>
         <HeroVisual />

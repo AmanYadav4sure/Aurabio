@@ -252,7 +252,7 @@ export function ComponentShowcase() {
                 bundled in the <span className="font-mono">glass</span> utility.
               </CardContent>
               <CardFooter>
-                <span className="font-mono text-[11px] text-muted-foreground">
+                <span className="font-mono text-xs text-foreground">
                   glass
                 </span>
               </CardFooter>

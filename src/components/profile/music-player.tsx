@@ -2,7 +2,7 @@
 
 import { useRef, useState, useEffect, useCallback } from "react";
 import dynamic from "next/dynamic";
-import { Play, Pause, SpeakerHigh as Volume2, SpeakerX as VolumeX, WarningCircle as AlertCircle } from "@phosphor-icons/react/ssr";
+import { Play, MusicNotes, Pause, SpeakerHigh as Volume2, SpeakerX as VolumeX, WarningCircle as AlertCircle } from "@phosphor-icons/react/ssr";
 
 const AudioWaveform = dynamic(() => import("@/components/landing/audio-waveform").then((module) => module.AudioWaveform), {
   loading: () => <div className="features-waveform" aria-hidden="true" />,
@@ -144,13 +144,13 @@ export function MusicPlayer({
             className="flex size-10 shrink-0 items-center justify-center rounded-lg"
             style={{ backgroundColor: accent || "#ffffff", color: "#0a0a0a" }}
           >
-            <Play className="size-4 fill-current" aria-hidden="true" />
+            <MusicNotes className="size-4" aria-hidden="true" />
           </div>
         ) : null}
 
         <div className="min-w-0 flex-1">
           <p className={compact ? "truncate text-xs font-medium" : "truncate text-sm font-medium"}>{config.title}</p>
-          <p className={compact ? "truncate text-[10px] text-white/70" : "truncate text-[11px] text-white/40"}>
+          <p className={compact ? "truncate text-[10px] opacity-80" : "truncate text-[11px] opacity-80"}>
             {unavailable ? "Track unavailable" : config.artist || "Now playing"}
             {demo === "showcase" && !unavailable && " · Demo audio"}
           </p>
@@ -175,7 +175,7 @@ export function MusicPlayer({
       </div>
 
       {unavailable ? (
-        <p className="text-[10px] leading-relaxed text-white/35" role="status">
+        <p className="text-[10px] leading-relaxed opacity-80" role="status">
           {demo ? "The demo audio could not be loaded." : "This track could not be loaded. Check the file or URL in the editor."}
         </p>
       ) : compact ? null : (
@@ -185,7 +185,7 @@ export function MusicPlayer({
           )}
           {/* Progress bar */}
           <div className={demo === "showcase" ? "features-waveform__times" : "flex items-center gap-2"}>
-            <span className="w-8 text-right font-mono text-[9px] text-white/30">
+            <span className="w-8 text-right font-mono text-[9px] opacity-80">
               {formatTime(progress)}
             </span>
             {demo !== "showcase" && <input
@@ -195,10 +195,10 @@ export function MusicPlayer({
               step={0.1}
               value={progress}
               onChange={handleSeek}
-              className="h-1 flex-1 cursor-pointer appearance-none rounded-full bg-white/10 accent-white"
+              className="h-1 flex-1 cursor-pointer appearance-none rounded-full bg-current/25 accent-current"
               aria-label="Seek"
             />}
-            <span className="w-8 font-mono text-[9px] text-white/30">
+            <span className="w-8 font-mono text-[9px] opacity-80">
               {formatTime(duration)}
             </span>
           </div>
@@ -208,7 +208,7 @@ export function MusicPlayer({
             <button
               type="button"
               onClick={() => setMuted((current) => !current)}
-              className="text-white/40 transition-colors hover:text-white"
+              className="opacity-80 transition-colors hover:opacity-100"
               aria-label={muted ? "Unmute" : "Mute"}
             >
               {muted ? (
@@ -228,7 +228,7 @@ export function MusicPlayer({
                 setVolume(value);
                 setMuted(value === 0);
               }}
-              className="h-1 w-20 cursor-pointer appearance-none rounded-full bg-white/10 accent-white"
+              className="h-1 w-20 cursor-pointer appearance-none rounded-full bg-current/25 accent-current"
               aria-label="Volume"
             />
           </div>

@@ -15,12 +15,12 @@ export default function NotFound() {
   return (
     <ErrorState
       code="404"
-      title="This page drifted off."
-      description="The link may be broken, or the page may have moved. Let's get you back to solid ground."
+      title="Page not found."
+      description="Check the address or return to the homepage."
     >
       <Link
         href="/"
-        className={cn(buttonVariants({ variant: "gradient", size: "lg" }), "h-11 px-5")}
+        className={cn(buttonVariants({ size: "lg" }), "h-11 px-5")}
       >
         <ArrowLeft aria-hidden="true" />
         Back home

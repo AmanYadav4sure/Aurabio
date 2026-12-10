@@ -5,7 +5,7 @@ import { useId, type ComponentProps, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 const inputBase =
-  "w-full rounded-lg border border-white/12 bg-white/[0.04] px-3 py-2 text-sm text-white placeholder:text-white/32 transition-colors outline-none focus:border-white/32 focus:ring-2 focus:ring-white/10 disabled:opacity-50";
+  "w-full rounded-lg border border-white/25 bg-white/[0.04] px-3 py-2 text-sm text-white placeholder:text-white/55 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-300 disabled:opacity-50";
 
 export function DarkInput({ className, ...props }: ComponentProps<"input">) {
   return <input className={cn(inputBase, "h-10", className)} {...props} />;
@@ -52,17 +52,17 @@ export function FieldShell({
     <div className="space-y-1.5">
       <label
         htmlFor={htmlFor}
-        className="block text-[11px] font-medium tracking-[0.08em] text-white/55 uppercase"
+        className="block text-sm font-medium text-white/80"
       >
         {label}
       </label>
       {children}
       {error ? (
-        <p className="text-[11px] text-red-300" role="alert">
+        <p id={htmlFor ? `${htmlFor}-help` : undefined} className="text-xs text-red-300" role="alert">
           {error}
         </p>
       ) : hint ? (
-        <p className="text-[11px] leading-relaxed text-white/38">{hint}</p>
+        <p id={htmlFor ? `${htmlFor}-help` : undefined} className="text-xs leading-relaxed text-white/65">{hint}</p>
       ) : null}
     </div>
   );
@@ -91,6 +91,7 @@ export function TextField({
         value={value}
         onChange={(event) => onChange(event.target.value)}
         aria-invalid={Boolean(error)}
+        aria-describedby={hint || error ? `${id}-help` : undefined}
         {...props}
       />
     </FieldShell>
@@ -120,6 +121,7 @@ export function TextAreaField({
         value={value}
         onChange={(event) => onChange(event.target.value)}
         aria-invalid={Boolean(error)}
+        aria-describedby={hint || error ? `${id}-help` : undefined}
         {...props}
       />
     </FieldShell>
@@ -145,6 +147,7 @@ export function SelectField({
     <FieldShell label={label} hint={hint} htmlFor={id}>
       <DarkSelect
         id={id}
+        aria-describedby={hint ? `${id}-help` : undefined}
         value={value}
         onChange={(event) => onChange(event.target.value)}
       >

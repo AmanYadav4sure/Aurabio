@@ -318,23 +318,28 @@ export const ProfileRenderer = memo(function ProfileRenderer({
         "relative isolate flex min-h-full w-full flex-col overflow-hidden",
         fullPage && "min-h-dvh justify-center",
         fontClass[theme.font],
-        theme.backgroundKind === "preset" ? palette.shell : "bg-[#070708] text-white",
+        palette.shell,
         reduced &&
           "[&_*]:!transition-none [&_*]:!duration-0 motion-reduce:[&_*]:!transition-none",
         className,
       )}
-      style={{ color: theme.textColor, "--profile-accent": theme.accent } as React.CSSProperties}
+      style={{
+        color: theme.textColor,
+        backgroundColor: theme.backgroundKind === "solid" ? gradient ?? undefined : undefined,
+        backgroundImage: gradient && theme.backgroundKind !== "solid" && theme.backgroundKind !== "animated" ? gradient : undefined,
+        "--profile-accent": theme.accent,
+      } as React.CSSProperties}
     >
       {/* Background layers: colour, gradient, image or video plus overlay. */}
       {theme.backgroundKind !== "preset" ? (
         <div aria-hidden="true" className="absolute inset-0 -z-20 overflow-hidden">
-          {gradient ? (
+          {gradient && theme.backgroundKind === "animated" ? (
             <div
               className={cn(
                 "absolute inset-0",
                 theme.backgroundKind === "animated" && !reduced && "profile-bg-animated",
               )}
-              style={theme.backgroundKind === "solid" ? { backgroundColor: gradient } : { backgroundImage: gradient }}
+              style={{ backgroundImage: gradient }}
             />
           ) : null}
 

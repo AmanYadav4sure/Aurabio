@@ -8,22 +8,22 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export default function RouteError({
-  reset,
+  retry,
 }: {
   error: Error & { digest?: string };
-  reset: () => void;
+  retry: () => void;
 }) {
   return (
     <ErrorState
-      code="Something broke"
-      title="That was not supposed to happen."
-      description="An unexpected error interrupted this page. Try again. If it keeps happening, the issue is on our side."
+      code="Page error"
+      title="This page couldn’t load."
+      description="Try loading it again, or return to the homepage."
     >
       <Button
-        variant="gradient"
+        variant="default"
         size="lg"
         className="h-11 px-5"
-        onClick={() => reset()}
+        onClick={retry}
       >
         <RotateCcw aria-hidden="true" />
         Try again

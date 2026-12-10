@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import "tailwindcss" source("..");
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@clerk/ui/themes/shadcn.css";
@@ -195,7 +195,7 @@
   --muted-foreground: #6e6e73;
   --accent: #f5f5f7;
   --accent-foreground: var(--foreground);
-  --destructive: oklch(0.55 0.2 25);
+  --destructive: #962e29;
 
   /* Lines + focus */
   --border: oklch(0 0 0 / 0.1);
@@ -283,28 +283,6 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-}
-
-/* Lenis smooth scrolling */
-html.lenis,
-html.lenis body {
-  height: auto;
-}
-
-.lenis.lenis-smooth {
-  scroll-behavior: auto !important;
-}
-
-.lenis.lenis-smooth [data-lenis-prevent] {
-  overscroll-behavior: contain;
-}
-
-.lenis.lenis-stopped {
-  overflow: hidden;
-}
-
-.lenis.lenis-smooth iframe {
-  pointer-events: none;
 }
 
 /* ---------------------------------------------------------------------------
@@ -543,8 +521,7 @@ html.lenis body {
 }
 
 /* A published profile owns the entire viewport, including its theme background. */
-body:has([data-public-profile]) .site-chrome,
-body:has([data-public-profile]) .site-aurora {
+body:has([data-public-profile]) .site-chrome {
   display: none;
 }
 

@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, LinkSimple } from "@phosphor-icons/react/ssr";
 
-import { HeroScene } from "@/components/landing/hero-scene";
 import { Container } from "@/components/layout/container";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -11,11 +10,9 @@ import "./home-final-cta.css";
 export function HomeFinalCta({
   heading = "Put your presence online.",
   description = "One link for everything you create, share and build.",
-  staticArtwork = false,
 }: {
   heading?: string;
   description?: string;
-  staticArtwork?: boolean;
 }) {
   const tile = (
     <div className="home-cta__tile-float">
@@ -42,12 +39,10 @@ export function HomeFinalCta({
             </div>
           </div>
           <div className="home-cta__art" aria-hidden="true">
-            {staticArtwork ? (
-              <div className="home-cta__stage">
-                <div className="home-cta__ribbon" />
-                {tile}
-              </div>
-            ) : <HeroScene variant="cta">{tile}</HeroScene>}
+            <div className="home-cta__stage">
+              <div className="home-cta__ribbon" />
+              {tile}
+            </div>
           </div>
         </div>
       </Container>
