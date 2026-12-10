@@ -17,6 +17,7 @@ import {
   identityStepSchema,
 } from "@/lib/onboarding";
 import { validateUsername } from "@/lib/username";
+import { templateEditorHref, templateFromRequest, templateOnboardingHref } from "@/lib/template-intent";
 
 import type { OnboardingState } from "./state";
 
@@ -33,7 +34,8 @@ export async function saveOnboardingStep(
   formData: FormData,
 ): Promise<OnboardingState> {
   const { userId } = await auth();
-  if (!userId) redirect("/sign-in?redirect_url=/onboarding");
+  const template = templateFromRequest(formData.get("template"));
+  if (!userId) redirect(`/sign-in?redirect_url=${encodeURIComponent(templateOnboardingHref(template))}`);
 
   const step = String(formData.get("step") ?? "");
 
@@ -70,7 +72,7 @@ export async function saveOnboardingStep(
     revalidatePath("/onboarding");
     revalidatePath("/dashboard");
 
-    redirect("/onboarding?step=category");
+    redirect(templateOnboardingHref(template, "category"));
   }
 
   if (step === "category") {
@@ -94,7 +96,7 @@ export async function saveOnboardingStep(
     revalidatePath("/onboarding");
     revalidatePath("/dashboard");
 
-    redirect("/onboarding?step=finish");
+    redirect(templateOnboardingHref(template, "finish"));
   }
 
   if (step === "finish") {
@@ -120,7 +122,7 @@ export async function saveOnboardingStep(
     revalidatePath("/onboarding");
     revalidatePath("/dashboard");
 
-    redirect("/dashboard");
+    redirect(templateEditorHref(template));
   }
 
   return { status: "error", message: "Unknown step. Reload the page." };

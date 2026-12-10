@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { SignUp } from "@clerk/nextjs";
 
 import { AuthSkeleton } from "@/components/auth/auth-skeleton";
+import { TemplateAuthLink } from "@/components/auth/template-auth-link";
 
 export const metadata: Metadata = {
   title: "Create your page",
@@ -23,12 +24,9 @@ export default function SignUpPage() {
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
           Three short steps after this: your username, what you make, and a
           portrait. Already have an account?{" "}
-          <Link
-            href="/sign-in"
-            className="text-foreground underline underline-offset-4"
-          >
-            Sign in
-          </Link>
+          <Suspense fallback={<Link href="/sign-in" className="text-foreground underline underline-offset-4">Sign in</Link>}>
+            <TemplateAuthLink href="/sign-in">Sign in</TemplateAuthLink>
+          </Suspense>
           .
         </p>
 

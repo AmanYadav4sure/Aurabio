@@ -357,7 +357,7 @@ export function TemplateLibrary({
                     <button
                       type="button"
                       disabled={applying !== null}
-                      onClick={() => void apply(template.id)}
+                      onClick={() => setSelected(template.id)}
                       className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-white text-xs font-medium text-black hover:bg-white/90 disabled:opacity-50"
                     >
                       <Sparkles className="size-3.5" aria-hidden="true" />
@@ -437,7 +437,7 @@ export function TemplateLibrary({
               <DialogHeader>
                 <DialogTitle>{chosen.name}</DialogTitle>
                 <DialogDescription className="text-white/55">
-                  Previewed with your current profile. Applying changes appearance only.
+                  Applying this template replaces your current appearance, including custom colors, background and layout. Your profile content stays intact.
                 </DialogDescription>
               </DialogHeader>
               <div className="mx-auto max-h-[55dvh] w-full max-w-md overflow-y-auto rounded-xl border border-white/12">
@@ -449,7 +449,7 @@ export function TemplateLibrary({
                 onClick={() => void apply(chosen.id)}
                 className="h-10 rounded-lg bg-white text-sm font-medium text-black hover:bg-white/90 disabled:opacity-50"
               >
-                {applying === chosen.id ? "Applying…" : "Use this template"}
+                {applying === chosen.id ? "Applying…" : "Apply template"}
               </button>
             </>
           ) : null}

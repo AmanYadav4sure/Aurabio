@@ -27,8 +27,9 @@ export function MusicPlayer({
 }: {
   config: MusicWidgetConfig;
   accent?: string;
-  demo?: "preview" | "showcase";
+  demo?: "preview" | "showcase" | "compact";
 }) {
+  const compact = demo === "compact";
   const audioRef = useRef<HTMLAudioElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [volume, setVolume] = useState(0.5);
@@ -116,7 +117,7 @@ export function MusicPlayer({
         <audio
           ref={audioRef}
           src={config.url}
-          preload="metadata"
+          preload={compact ? "none" : "metadata"}
           onPlay={(event) => {
             if (!demo) return;
             const active = event.currentTarget;
@@ -136,20 +137,20 @@ export function MusicPlayer({
             alt=""
             width={40}
             height={40}
-            className="size-10 shrink-0 rounded-lg object-cover"
+            className={compact ? "size-8 shrink-0 rounded object-cover" : "size-10 shrink-0 rounded-lg object-cover"}
           />
-        ) : (
+        ) : !compact ? (
           <div
             className="flex size-10 shrink-0 items-center justify-center rounded-lg"
             style={{ backgroundColor: accent || "#ffffff", color: "#0a0a0a" }}
           >
             <Play className="size-4 fill-current" aria-hidden="true" />
           </div>
-        )}
+        ) : null}
 
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-medium">{config.title}</p>
-          <p className="truncate text-[11px] text-white/40">
+          <p className={compact ? "truncate text-xs font-medium" : "truncate text-sm font-medium"}>{config.title}</p>
+          <p className={compact ? "truncate text-[10px] text-white/70" : "truncate text-[11px] text-white/40"}>
             {unavailable ? "Track unavailable" : config.artist || "Now playing"}
             {demo === "showcase" && !unavailable && " · Demo audio"}
           </p>
@@ -177,7 +178,7 @@ export function MusicPlayer({
         <p className="text-[10px] leading-relaxed text-white/35" role="status">
           {demo ? "The demo audio could not be loaded." : "This track could not be loaded. Check the file or URL in the editor."}
         </p>
-      ) : (
+      ) : compact ? null : (
         <>
           {demo === "showcase" && (
             <AudioWaveform progress={progress} duration={duration} playing={isPlaying} onSeek={handleSeek} />

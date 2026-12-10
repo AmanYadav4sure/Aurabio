@@ -1,0 +1,145 @@
+.frequencies {
+  background: radial-gradient(ellipse at 50% 74%, #efe9f570, transparent 68%);
+}
+
+.frequencies__heading {
+  max-width: 36rem;
+  margin: 0 auto clamp(1.45rem, 3vw, 2.4rem);
+  text-align: center;
+}
+
+.frequencies__heading h2 {
+  font-size: clamp(2.1rem, 4.5vw, 3.65rem);
+  font-weight: 680;
+  line-height: .99;
+  letter-spacing: -.065em;
+}
+
+.frequencies__heading p {
+  margin: .85rem auto 1rem;
+  color: var(--templates-muted);
+  font-size: clamp(.93rem, 1.2vw, 1.05rem);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.frequencies__heading .frequencies__browse {
+  min-height: 2.8rem;
+  padding-inline: 1.05rem;
+  border-color: #e6e0e9;
+  background: #fdfcfe;
+  box-shadow: 0 6px 10px -8px #30233e6e;
+}
+.frequencies__heading .frequencies__browse:hover { border-color: #cdbce6; background: #f7f2fc; }
+
+.frequencies__showcase {
+  display: grid;
+  grid-template-columns: minmax(0, .76fr) minmax(0, 1.24fr);
+  max-width: 49rem;
+  margin-inline: auto;
+  overflow: hidden;
+  border: 1px solid #e5deeb;
+  border-radius: 1rem;
+  background: #fff9;
+}
+
+.frequencies__chooser {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: .65rem;
+  min-width: 0;
+  padding: clamp(.8rem, 2.4vw, 1.4rem);
+}
+
+.frequencies__list { display: grid; gap: .3rem; }
+
+.frequencies__list button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .6rem;
+  min-height: 3.3rem;
+  min-width: 0;
+  padding: .4rem .55rem;
+  border: 1px solid transparent;
+  border-radius: .65rem;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+.frequencies__list button:hover { background: #f6f1f9; }
+.frequencies__list button[aria-selected="true"] { border-color: #e6d8f2; background: #f2ebf9; }
+.frequencies__list button:focus-visible { outline-offset: -2px; }
+.frequencies__list strong { display: block; color: #24202d; font-size: .88rem; font-weight: 650; line-height: 1.2; }
+.frequencies__list strong + span { display: block; margin-top: .17rem; color: var(--templates-muted); font-size: .73rem; line-height: 1.2; }
+
+.frequencies__initials {
+  display: grid;
+  width: 2rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 50%;
+  background: #f0edf3;
+  color: #514462;
+  font-size: .68rem;
+  font-weight: 650;
+}
+.frequencies__list button[aria-selected="true"] .frequencies__initials { background: #e8dcf4; color: #573794; }
+.frequencies__list button > svg { color: #644798; opacity: 0; }
+.frequencies__list button[aria-selected="true"] > svg { opacity: 1; }
+
+.frequencies__directory {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: .38rem;
+  min-height: 2.75rem;
+  margin-left: .55rem;
+  color: #534366;
+  font-size: .8rem;
+  font-weight: 600;
+}
+.frequencies__directory:hover { text-decoration: underline; }
+
+.frequencies__stage {
+  display: grid;
+  align-items: center;
+  min-width: 0;
+  padding: clamp(.75rem, 3vw, 1.55rem);
+  border-inline-start: 1px solid #e8e2ed;
+  background: #f2eef7;
+}
+
+.frequencies__preview {
+  display: grid;
+  min-height: 24rem;
+  width: min(100%, 23rem);
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: .86rem;
+  box-shadow: 0 21px 32px -23px #2c203f8c;
+}
+.frequencies__preview .profile-template-content { padding-top: .75rem; padding-bottom: 2.55rem; }
+.frequencies__preview .profile-template-content > header > .profile-template-bio:last-of-type {
+  display: block;
+  -webkit-line-clamp: unset;
+  font-size: .76rem;
+}
+.frequencies__preview .profile-template-content > header a,
+.frequencies__preview .profile-track button { cursor: pointer; }
+.frequencies__preview .profile-watermark { white-space: nowrap; }
+
+@media (max-width: 680px) {
+  .frequencies__showcase { grid-template-columns: minmax(0, 1fr); }
+  .frequencies__list { display: flex; flex-wrap: wrap; }
+  .frequencies__list button { flex: 1 0 calc(33.33% - .3rem); }
+  .frequencies__stage { border-inline-start: 0; border-top: 1px solid #e8e2ed; }
+}
+@media (max-width: 500px) {
+  .frequencies__list button { flex-basis: calc(50% - .3rem); gap: .4rem; }
+  .frequencies__list button > svg { display: none; }
+  .frequencies__list button { grid-template-columns: auto minmax(0, 1fr); }
+  .frequencies__initials { width: 1.65rem; }
+}

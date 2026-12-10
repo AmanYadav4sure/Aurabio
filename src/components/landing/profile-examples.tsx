@@ -1,92 +1,84 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
-import { ArrowUpRight } from "@phosphor-icons/react/ssr";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-
+import { ArrowRight } from "@phosphor-icons/react/ssr";
 import { Container } from "@/components/layout/container";
-import { ProfileCard } from "@/components/landing/profile-card";
-import { SectionHeading } from "@/components/landing/section-heading";
+import { ProfileRenderer } from "@/components/profile/profile-renderer";
 import { exampleProfiles } from "@/config/profiles";
-import { cn } from "@/lib/utils";
+import { featureDemoTrack } from "./features-demo-data";
+import { templateDemo } from "./template-demo";
+
+import "./profile-examples.css";
+
+const examples = exampleProfiles.map((_, index) => templateDemo(index, undefined, 2));
 
 export function ProfileExamples() {
-  const [active, setActive] = useState(0);
-  const reduced = useReducedMotion();
+  const [selected, setActive] = useState<number | null>(null);
+  const active = selected ?? 0;
+  const buttons = useRef<Array<HTMLButtonElement | null>>([]);
+  const reduce = useReducedMotion();
   const profile = exampleProfiles[active];
 
+  function navigate(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    const last = exampleProfiles.length - 1;
+    let next: number;
+    switch (event.key) {
+      case "ArrowDown":
+      case "ArrowRight": next = index === last ? 0 : index + 1; break;
+      case "ArrowUp":
+      case "ArrowLeft": next = index === 0 ? last : index - 1; break;
+      case "Home": next = 0; break;
+      case "End": next = last; break;
+      default: return;
+    }
+    event.preventDefault();
+    buttons.current[next]?.focus();
+  }
+
   return (
-    <section
-      id="examples"
-      aria-labelledby="examples-heading"
-      className="scroll-mt-20 py-12 md:py-16"
-    >
+    <section id="examples" aria-labelledby="examples-heading" className="templates-section frequencies">
       <Container>
-        <div id="examples-heading" className="flex flex-col items-center">
-          <SectionHeading
-            title={
-              <>
-                Browse the
-                <br />
-                frequencies.
-              </>
-            }
-            description="Five fictional profiles. Hover or focus a name to see the page behind it."
-          />
-          <Link
-            href="/explore"
-            className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-background px-5 text-sm font-medium text-foreground transition-colors hover:bg-surface-raised"
-          >
-            Open directory
-            <ArrowUpRight aria-hidden="true" className="size-4" />
+        <header className="frequencies__heading">
+          <h2 id="examples-heading">Browse the<br /> frequencies.</h2>
+          <p>Find a template that matches your style, your work and your audience.</p>
+          <Link href="#gallery" className="templates-button frequencies__browse">
+            Browse all templates <ArrowRight size={16} aria-hidden="true" />
           </Link>
-        </div>
-
-        <div className="mt-10 grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
-          <div className="rounded-2xl bg-surface-raised p-3 lg:col-span-7">
-            <div className="space-y-1.5">
-              {exampleProfiles.map((item, index) => {
-                const selected = index === active;
-                return (
-                  <button
-                    key={item.handle}
-                    type="button"
-                    aria-pressed={selected}
-                    onMouseEnter={() => setActive(index)}
-                    onFocus={() => setActive(index)}
-                    onClick={() => setActive(index)}
-                    className={cn(
-                      "flex min-h-14 w-full items-center justify-between gap-4 rounded-xl px-5 py-3.5 text-left transition-all duration-200",
-                      selected
-                        ? "bg-background text-foreground shadow-sm ring-1 ring-foreground/10"
-                        : "text-muted-foreground hover:bg-background/60 hover:text-foreground",
-                    )}
-                  >
-                    <span className="font-sans text-xl font-semibold tracking-tight sm:text-2xl">
-                      {item.name}
-                    </span>
-                    <span className="rounded-md bg-surface-raised px-3 py-1 text-xs font-medium text-muted-foreground">
-                      {item.category}
-                    </span>
-                  </button>
-                );
-              })}
+        </header>
+        <div className="frequencies__showcase">
+          <div className="frequencies__chooser">
+            <div className="frequencies__list" role="tablist" aria-label="Example profiles">
+              {exampleProfiles.map((example, index) => (
+                <button
+                  key={example.handle}
+                  type="button"
+                  id={`frequencies-tab-${example.handle}`}
+                  role="tab"
+                  aria-selected={index === active}
+                  tabIndex={index === active ? 0 : -1}
+                  aria-controls="frequencies-preview"
+                  ref={(element) => { buttons.current[index] = element; }}
+                  onKeyDown={(event) => navigate(event, index)}
+                  onPointerEnter={(event) => {
+                    if (event.pointerType === "mouse") setActive(index);
+                  }}
+                  onFocus={() => setActive(index)}
+                  onClick={() => setActive(index)}
+                >
+                  <span className="frequencies__initials" aria-hidden="true">{example.initials}</span>
+                  <span><strong>{example.name}</strong><span>{example.category}</span></span>
+                  <ArrowRight size={15} aria-hidden="true" />
+                </button>
+              ))}
             </div>
+            <Link href="/explore" className="frequencies__directory">Open directory <ArrowRight size={14} aria-hidden="true" /></Link>
           </div>
-
-          <div className="lg:col-span-5">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={profile.handle}
-                initial={reduced ? false : { opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={reduced ? undefined : { opacity: 0, y: -8 }}
-                transition={{ duration: 0.2 }}
-              >
-                <ProfileCard profile={profile} />
-              </motion.div>
-            </AnimatePresence>
+          <div id="frequencies-preview" className="frequencies__stage" role="tabpanel" aria-labelledby={`frequencies-tab-${profile.handle}`}>
+            <motion.div className="frequencies__preview" key={profile.handle} initial={reduce || selected === null ? false : { opacity: 0.75 }} animate={{ opacity: 1 }} transition={{ duration: reduce ? 0 : 0.2 }}>
+              <ProfileRenderer document={examples[active]} trackInteractions={false} previewTrackSource={active === 0 ? featureDemoTrack.url : undefined} compact />
+            </motion.div>
           </div>
         </div>
       </Container>

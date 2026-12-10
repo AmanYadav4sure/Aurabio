@@ -22,6 +22,8 @@ import {
   USERNAME_MAX_LENGTH,
 } from "@/lib/username";
 import { profileHost } from "@/lib/urls";
+import { templateOnboardingHref } from "@/lib/template-intent";
+import type { TemplatePreset } from "@/lib/profile-document";
 import { cn } from "@/lib/utils";
 
 import { checkUsernameAvailability, saveOnboardingStep } from "./actions";
@@ -38,9 +40,11 @@ type Values = {
 
 export function OnboardingForm({
   step,
+  template,
   initialValues,
 }: {
   step: OnboardingStep;
+  template?: TemplatePreset;
   initialValues: Values;
 }) {
   const [state, formAction, pending] = useActionState(
@@ -97,6 +101,7 @@ export function OnboardingForm({
 
       <form action={formAction} className="mt-7 flex flex-col gap-6">
         <input type="hidden" name="step" value={step} />
+        {template && <input type="hidden" name="template" value={template} />}
 
         {step === "identity" ? (
           <>
@@ -308,7 +313,7 @@ export function OnboardingForm({
         <div className="flex items-center justify-between gap-3">
           {previousStep ? (
             <Link
-              href={`/onboarding?step=${previousStep}`}
+              href={templateOnboardingHref(template, previousStep)}
               className={cn(buttonVariants({ variant: "ghost" }))}
             >
               Back

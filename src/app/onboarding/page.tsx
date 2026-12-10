@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 
 import { getProfileTheme, getSessionProfile } from "@/lib/identity";
 import { AVATAR_OPTIONS, type OnboardingStep } from "@/lib/onboarding";
+import { templateEditorHref, templateFromRequest, templateOnboardingHref } from "@/lib/template-intent";
 
 import { OnboardingForm } from "./onboarding-form";
 
@@ -30,22 +31,21 @@ function resolveStep(
 export default async function OnboardingPage({
   searchParams,
 }: {
-  searchParams: Promise<{ step?: string }>;
+  searchParams: Promise<{ step?: string; template?: string }>;
 }) {
   const profile = await getSessionProfile();
+  const { step, template: requested } = await searchParams;
+  const template = templateFromRequest(requested);
 
-  if (!profile) redirect("/sign-in?redirect_url=/onboarding");
-  if (profile.onboarding_completed_at) redirect("/dashboard");
-
-  const [{ step }, theme] = await Promise.all([
-    searchParams,
-    getProfileTheme(profile.id),
-  ]);
+  if (!profile) redirect(`/sign-in?redirect_url=${encodeURIComponent(templateOnboardingHref(template, step))}`);
+  if (profile.onboarding_completed_at) redirect(templateEditorHref(template));
+  const theme = await getProfileTheme(profile.id);
 
   return (
     <div className="flex w-full justify-center px-4 py-12 md:py-20">
       <OnboardingForm
         step={resolveStep(step, profile)}
+        template={template}
         initialValues={{
           username: profile.username ?? "",
           displayName: profile.display_name,

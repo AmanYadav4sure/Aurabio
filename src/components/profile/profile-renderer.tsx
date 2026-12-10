@@ -23,6 +23,8 @@ import { MusicPlayer } from "@/components/profile/music-player";
 import { SocialPlatformIcon } from "@/components/profile/social-platform-icon";
 import { CursorFollower } from "@/components/profile/cursor-follower";
 import AnimatedContent from "@/components/AnimatedContent";
+import "./profile-template.css";
+import "./profile-template-designs.css";
 import {
   CursorGlow,
   GithubRepos,
@@ -240,6 +242,21 @@ function StatCard({
   );
 }
 
+function ProfileContent({ children, className, reduced, distance, stagger }: {
+  children: ReactNode;
+  className: string;
+  reduced: boolean;
+  distance: number;
+  stagger: number;
+}) {
+  if (reduced) return <div className={className}>{children}</div>;
+  return (
+    <AnimatedContent className={className} distance={distance} duration={0.65} stagger={stagger} trigger="mount">
+      {children}
+    </AnimatedContent>
+  );
+}
+
 export const ProfileRenderer = memo(function ProfileRenderer({
   document,
   interactive = true,
@@ -248,6 +265,10 @@ export const ProfileRenderer = memo(function ProfileRenderer({
   fullPage = false,
   footer,
   className,
+  compact = false,
+  previewTrackSource,
+  trackInteractions = interactive,
+  showMilestones = true,
 }: {
   document: ProfileDocument;
   interactive?: boolean;
@@ -256,6 +277,10 @@ export const ProfileRenderer = memo(function ProfileRenderer({
   fullPage?: boolean;
   footer?: ReactNode;
   className?: string;
+  compact?: boolean;
+  previewTrackSource?: string;
+  trackInteractions?: boolean;
+  showMilestones?: boolean;
 }) {
   const doc = normalizeProfileDocument(document);
   const palette = palettes[doc.theme.background];
@@ -268,19 +293,26 @@ export const ProfileRenderer = memo(function ProfileRenderer({
     .filter((badge) => badge.current >= badge.goal)
     .slice(0, 3);
   const theme = doc.theme;
-  const reduced = theme.effects.reducedMotion;
+  const reduced = theme.effects.reducedMotion || compact;
   const gradient = backgroundBase(theme);
   const usesMediaBackground =
     (theme.backgroundKind === "image" && Boolean(theme.backgroundImageUrl)) ||
     (theme.backgroundKind === "video" && Boolean(theme.backgroundVideoUrl));
   const cardStyle = {
-    backgroundColor: `rgba(255, 255, 255, ${theme.cardOpacity * 0.14})`,
+    backgroundColor: theme.templateStyleVersion === 2
+      ? `color-mix(in srgb, currentColor ${theme.cardOpacity * 12}%, transparent)`
+      : `rgba(255, 255, 255, ${theme.cardOpacity * 0.14})`,
     backdropFilter: theme.effects.blur > 0 ? `blur(${theme.effects.blur}px)` : undefined,
   };
   const tiltClass = theme.effects.tilt && !reduced ? "profile-tilt" : undefined;
 
   return (
     <div
+      data-template-style={theme.templateStyle}
+      data-template-version={theme.templateStyleVersion}
+      data-profile-banner={Boolean(doc.bannerUrl) || undefined}
+      data-template-cover={Boolean(theme.templateStyle && !doc.bannerUrl && (theme.backgroundKind === "gradient" || theme.backgroundKind === "solid")) || undefined}
+      data-compact-profile={compact || undefined}
       data-reduced-motion={reduced ? "true" : undefined}
       className={cn(
         "relative isolate flex min-h-full w-full flex-col overflow-hidden",
@@ -291,7 +323,7 @@ export const ProfileRenderer = memo(function ProfileRenderer({
           "[&_*]:!transition-none [&_*]:!duration-0 motion-reduce:[&_*]:!transition-none",
         className,
       )}
-      style={theme.textColor ? { color: theme.textColor } : undefined}
+      style={{ color: theme.textColor, "--profile-accent": theme.accent } as React.CSSProperties}
     >
       {/* Background layers: colour, gradient, image or video plus overlay. */}
       {theme.backgroundKind !== "preset" ? (
@@ -380,7 +412,7 @@ export const ProfileRenderer = memo(function ProfileRenderer({
         <CursorFollower style={theme.effects.cursorStyle} accent={theme.accent} />
       ) : null}
 
-      <div className={cn("relative mx-auto w-full max-w-[26rem] px-5 pb-20", fullPage && "max-w-[32rem] pt-8 sm:pt-12")}>
+      <div className={cn("profile-template-content relative mx-auto w-full max-w-[26rem] px-5 pb-20", fullPage && "max-w-[32rem] pt-8 sm:pt-12")}>
         {doc.bannerUrl ? (
           <div className={cn("relative -mx-5 h-28 overflow-hidden sm:h-32", fullPage && "rounded-2xl sm:h-44")}>
             <img
@@ -394,20 +426,20 @@ export const ProfileRenderer = memo(function ProfileRenderer({
 
         <header
           className={cn(
-            "relative z-10 flex flex-col items-center text-center",
+            "profile-template-header relative z-10 flex flex-col items-center text-center",
             doc.bannerUrl ? "-mt-10" : "pt-9",
           )}
         >
-          <div className="relative z-10 rounded-full border-4 border-current/10 bg-inherit shadow-xl">
+          <div className="profile-template-avatar relative z-10 rounded-full border-4 border-current/10 bg-inherit shadow-xl">
             <Avatar doc={doc} palette={palette} />
           </div>
 
-          {fullPage ? <h1 className="mt-4 max-w-full truncate text-[1.65rem] leading-tight font-semibold tracking-[-0.02em]">
+          {fullPage ? <h1 className="profile-template-name mt-4 max-w-full truncate text-[1.65rem] leading-tight font-semibold tracking-[-0.02em]">
             {doc.displayName}
-          </h1> : <p className="mt-4 max-w-full truncate text-[1.65rem] leading-tight font-semibold tracking-[-0.02em]">{doc.displayName}</p>}
+          </h1> : <p className="profile-template-name mt-4 max-w-full truncate text-[1.65rem] leading-tight font-semibold tracking-[-0.02em]">{doc.displayName}</p>}
 
           {doc.username ? (
-            <p className={cn("font-mono text-[11px]", palette.subtle)}>@{doc.username}</p>
+            <p className={cn("profile-template-handle font-mono text-[11px]", palette.subtle)}>@{doc.username}</p>
           ) : null}
 
           {doc.headline ? (
@@ -444,7 +476,7 @@ export const ProfileRenderer = memo(function ProfileRenderer({
           {doc.bio ? (
             <p
               className={cn(
-                "mt-3 max-w-[22rem] text-[13px] leading-relaxed whitespace-pre-line",
+                "profile-template-bio mt-3 max-w-[22rem] text-[13px] leading-relaxed whitespace-pre-line",
                 palette.muted,
               )}
             >
@@ -452,7 +484,7 @@ export const ProfileRenderer = memo(function ProfileRenderer({
             </p>
           ) : null}
 
-          {badges.length > 0 ? (
+          {showMilestones && !compact && badges.length > 0 ? (
             <ul className="mt-3 flex flex-wrap justify-center gap-1.5" aria-label="Profile badges">
               {badges.map((badge) => (
                 <li key={badge.id} title={badge.description} className={cn("rounded-full border px-2.5 py-1 font-mono text-[9px]", palette.chip)}>
@@ -488,9 +520,7 @@ export const ProfileRenderer = memo(function ProfileRenderer({
                           rel="noreferrer noopener"
                           aria-label={label}
                           title={label}
-                          onClick={() =>
-                            trackLinkClick(doc.username, social.platform)
-                          }
+                          onClick={trackInteractions ? () => trackLinkClick(doc.username, social.platform) : undefined}
                           className={cn(
                             "flex size-8 items-center justify-center rounded-md border transition-colors",
                             palette.social,
@@ -518,14 +548,12 @@ export const ProfileRenderer = memo(function ProfileRenderer({
         </header>
 
         {sections.length > 0 ? (
-          <AnimatedContent
-            distance={reduced ? 0 : 22}
-            duration={reduced ? 0 : 0.65}
-            initialOpacity={reduced ? 1 : 0}
-            stagger={reduced ? 0 : 0.07}
-            trigger="mount"
+          <ProfileContent
+            reduced={reduced}
+            distance={22}
+            stagger={0.07}
             className={cn(
-              "mt-6 gap-2.5",
+              "profile-template-sections mt-6 gap-2.5",
               theme.layout === "grid"
                 ? "grid grid-cols-2"
                 : theme.layout === "masonry"
@@ -537,7 +565,7 @@ export const ProfileRenderer = memo(function ProfileRenderer({
               <section
                 key={section.id}
                 className={cn(
-                  "profile-interactive-card rounded-xl border px-4 py-3.5",
+                  "profile-template-section profile-interactive-card rounded-xl border px-4 py-3.5",
                   theme.layout === "masonry" ? "mb-2.5 break-inside-avoid" : "block",
                   palette.card,
                   tiltClass,
@@ -552,31 +580,34 @@ export const ProfileRenderer = memo(function ProfileRenderer({
                 ) : null}
               </section>
             ))}
-          </AnimatedContent>
+          </ProfileContent>
         ) : null}
 
         {music ? (
           <div
             className={cn(
-              "profile-interactive-card mt-3 flex items-center gap-3 rounded-xl border px-3.5 py-3",
+              "profile-track profile-interactive-card mt-3 flex items-center gap-3 rounded-xl border px-3.5 py-3",
               palette.card,
             )}
             style={cardStyle}
           >
-            <MusicPlayer
+            {compact && !previewTrackSource ? (
+              <span className="profile-template-track">♫ <span>{music.config.title} · {music.config.artist}</span></span>
+            ) : <MusicPlayer
               config={{
                 title: music.config.title || "Music",
                 artist: music.config.artist || "Now playing",
-                url: music.config.url || "",
+                url: previewTrackSource || music.config.url || "",
                 coverArt: music.config.coverArt,
               }}
               accent={theme.accent}
-            />
+              demo={compact ? "compact" : previewTrackSource ? "preview" : undefined}
+            />}
           </div>
         ) : null}
 
         {widgets.length > 0 ? (
-          <AnimatedContent distance={reduced ? 0 : 18} duration={reduced ? 0 : 0.65} initialOpacity={reduced ? 1 : 0} stagger={reduced ? 0 : 0.06} trigger="mount" className="mt-3 flex flex-col gap-2">
+          <ProfileContent reduced={reduced} distance={18} stagger={0.06} className="mt-3 flex flex-col gap-2">
             {widgets.map((widget) => {
               const cardClass = cn("profile-interactive-card rounded-xl border px-3.5 py-3", palette.card, tiltClass);
 
@@ -772,10 +803,10 @@ export const ProfileRenderer = memo(function ProfileRenderer({
                   );
               }
             })}
-          </AnimatedContent>
+          </ProfileContent>
         ) : null}
 
-        <p className={cn("mt-7 truncate text-center font-mono text-[9px] tracking-[0.16em] uppercase", palette.subtle)}>
+        <p className={cn("profile-template-address mt-7 truncate text-center font-mono text-[9px] tracking-[0.16em] uppercase", palette.subtle)}>
           {siteConfig.profileDomain}{doc.username ? `/${doc.username}` : ""}
         </p>
         {footer ? <div className="mt-6 flex justify-center">{footer}</div> : null}

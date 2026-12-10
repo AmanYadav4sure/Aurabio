@@ -31,6 +31,10 @@
   transform-style: preserve-3d;
 }
 
+.depth-carousel__stage--coverflow {
+  transform-style: flat;
+}
+
 .depth-carousel__card {
   position: absolute;
   top: 50%;
@@ -62,6 +66,10 @@
   pointer-events: none;
   mix-blend-mode: multiply;
 }
+
+.depth-carousel__content { height: 100%; }
+.depth-carousel__content[inert] { pointer-events: none; }
+.depth-carousel[data-ready="false"] .depth-carousel__stage--coverflow .depth-carousel__card[data-active="false"] { visibility: hidden; }
 
 .depth-carousel__arrow {
   position: absolute;

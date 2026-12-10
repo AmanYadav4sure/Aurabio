@@ -9,8 +9,11 @@ import { AppError } from "@/lib/server/errors";
 import { logEvent } from "@/lib/server/log";
 import { recordProductEvent } from "@/lib/services/feedback-service";
 import {
+  applyTemplate,
   normalizeProfileDocument,
   type ProfileDocument,
+  type ProfileThemeState,
+  type TemplatePreset,
 } from "@/lib/profile-document";
 
 /**
@@ -74,6 +77,8 @@ export async function loadDocumentForProfile(
       backgroundImageUrl: effects.backgroundImageUrl,
       backgroundVideoUrl: effects.backgroundVideoUrl,
       overlayOpacity: effects.overlayOpacity,
+      templateStyle: effects.templateStyle,
+      templateStyleVersion: effects.templateStyleVersion,
       effects,
     },
     socials: (socialRows as Array<Record<string, unknown>>).map((row) => ({
@@ -306,46 +311,7 @@ export async function saveProfileDocument(
     where id = ${profile.id} and clerk_user_id = ${clerkUserId}
   `;
 
-  const themeEffects = {
-    ...doc.theme.effects,
-    backgroundKind: doc.theme.backgroundKind,
-    backgroundColor: doc.theme.backgroundColor,
-    gradientFrom: doc.theme.gradientFrom,
-    gradientTo: doc.theme.gradientTo,
-    backgroundImageUrl: doc.theme.backgroundImageUrl,
-    backgroundVideoUrl: doc.theme.backgroundVideoUrl,
-    overlayOpacity: doc.theme.overlayOpacity,
-  };
-
-  await sql`
-    insert into profile_themes (
-      profile_id, preset, accent, font, background,
-      layout, social_layout, text_color, card_opacity, effects
-    )
-    values (
-      ${profile.id},
-      ${doc.theme.preset},
-      ${doc.theme.accent},
-      ${doc.theme.font},
-      ${doc.theme.background},
-      ${doc.theme.layout},
-      ${doc.theme.socialLayout},
-      ${doc.theme.textColor},
-      ${doc.theme.cardOpacity},
-      ${JSON.stringify(themeEffects)}::jsonb
-    )
-    on conflict (profile_id) do update
-      set preset = excluded.preset,
-          accent = excluded.accent,
-          font = excluded.font,
-          background = excluded.background,
-          layout = excluded.layout,
-          social_layout = excluded.social_layout,
-          text_color = excluded.text_color,
-          card_opacity = excluded.card_opacity,
-          effects = excluded.effects,
-          updated_at = now()
-  `;
+  await writeProfileTheme(sql, profile.id, doc.theme);
 
   await sql`delete from social_links where profile_id = ${profile.id}`;
   for (const social of doc.socials) {
@@ -394,6 +360,72 @@ export async function saveProfileDocument(
   await invalidateProfileCache(profile.username);
 
   return { savedAt: new Date().toISOString(), profile };
+}
+
+async function writeProfileTheme(
+  sql: ReturnType<typeof getSql>,
+  profileId: string,
+  theme: ProfileThemeState,
+) {
+  const themeEffects = {
+    ...theme.effects,
+    backgroundKind: theme.backgroundKind,
+    backgroundColor: theme.backgroundColor,
+    gradientFrom: theme.gradientFrom,
+    gradientTo: theme.gradientTo,
+    backgroundImageUrl: theme.backgroundImageUrl,
+    backgroundVideoUrl: theme.backgroundVideoUrl,
+    overlayOpacity: theme.overlayOpacity,
+    templateStyle: theme.templateStyle,
+    templateStyleVersion: theme.templateStyleVersion,
+  };
+
+  await sql`
+    insert into profile_themes (
+      profile_id, preset, accent, font, background,
+      layout, social_layout, text_color, card_opacity, effects
+    )
+    values (
+      ${profileId},
+      ${theme.preset},
+      ${theme.accent},
+      ${theme.font},
+      ${theme.background},
+      ${theme.layout},
+      ${theme.socialLayout},
+      ${theme.textColor},
+      ${theme.cardOpacity},
+      ${JSON.stringify(themeEffects)}::jsonb
+    )
+    on conflict (profile_id) do update
+      set preset = excluded.preset,
+          accent = excluded.accent,
+          font = excluded.font,
+          background = excluded.background,
+          layout = excluded.layout,
+          social_layout = excluded.social_layout,
+          text_color = excluded.text_color,
+          card_opacity = excluded.card_opacity,
+          effects = excluded.effects,
+          updated_at = now()
+  `;
+}
+
+/** Applying a preset must leave identity, links, sections and widgets intact. */
+export async function applyCuratedProfileTemplate(clerkUserId: string, template: TemplatePreset) {
+  const profile = await getProfileByClerkId(clerkUserId);
+  if (!profile) throw new AppError(404, "Profile not found.", "profile_not_found");
+
+  const document = await loadDocumentForProfile(profile);
+  const { theme } = applyTemplate(document, template);
+  const sql = getSql();
+  await writeProfileTheme(sql, profile.id, theme);
+  await sql`
+    update profiles set updated_at = now()
+    where id = ${profile.id} and clerk_user_id = ${clerkUserId}
+  `;
+  await invalidateProfileCache(profile.username);
+  return profile;
 }
 
 function canonicalJson(value: unknown): string {

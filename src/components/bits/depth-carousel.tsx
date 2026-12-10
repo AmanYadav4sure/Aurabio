@@ -43,6 +43,7 @@ type DepthCarouselProps = {
   duration?: number;
   ease?: string;
   autoplay?: boolean;
+  coverflow?: boolean;
   autoplayDelay?: number;
   loop?: boolean;
   showControls?: boolean;
@@ -65,6 +66,7 @@ type Config = {
   loop: boolean;
   cardWidth: number;
   autoplayDelay: number;
+  coverflow: boolean;
 };
 
 const clamp = (value: number, min: number, max: number) =>
@@ -87,6 +89,7 @@ export function DepthCarousel({
   duration = 700,
   ease = "power3.out",
   autoplay = false,
+  coverflow = false,
   autoplayDelay = 3200,
   loop = true,
   showControls = true,
@@ -105,6 +108,8 @@ export function DepthCarousel({
   const focusRef = useRef(0);
   const tweenRef = useRef<gsap.core.Tween | null>(null);
   const scaleRef = useRef(1);
+  const coverflowWidthRef = useRef(0);
+  const suppressClickRef = useRef(false);
   const cfgRef = useRef<Config>({
     count,
     depth,
@@ -119,11 +124,13 @@ export function DepthCarousel({
     loop,
     cardWidth,
     autoplayDelay,
+    coverflow,
   });
   const onChangeRef = useRef(onChange);
 
   const dragRef = useRef<{
     x: number;
+    y: number;
     startPos: number;
     lastX: number;
     lastT: number;
@@ -152,6 +159,7 @@ export function DepthCarousel({
       loop,
       cardWidth,
       autoplayDelay,
+      coverflow,
     };
   }, [
     count,
@@ -167,6 +175,7 @@ export function DepthCarousel({
     loop,
     cardWidth,
     autoplayDelay,
+    coverflow,
   ]);
 
   useEffect(() => {
@@ -179,6 +188,13 @@ export function DepthCarousel({
     if (!n) return;
     const dir = cfg.tiltDirection === "left" ? -1 : 1;
     const sc = scaleRef.current;
+    const width = coverflowWidthRef.current;
+    const compact = cfg.coverflow && width > 0 && width < 620;
+    const wide = cfg.coverflow && (width === 0 || width >= 850);
+    const spread = cfg.coverflow
+      ? compact ? width * 0.63 : wide ? cfg.spread : Math.min(cfg.spread, width * 0.235)
+      : cfg.spread;
+    const visible = cfg.coverflow && !wide ? 1 : cfg.visibleCards;
 
     for (let i = 0; i < n; i++) {
       const el = cardRefs.current[i];
@@ -190,15 +206,15 @@ export function DepthCarousel({
         if (d > n / 2) d -= n;
       }
 
-      const back = Math.max(0, d);
       const az = Math.abs(d);
-      const shown = az <= cfg.visibleCards + 0.5;
+      const back = cfg.coverflow ? az : Math.max(0, d);
+      const shown = az <= visible + 0.5;
 
-      const tz = -cfg.depth * d;
-      const tx = dir * cfg.spread * d;
-      const ry = dir * cfg.tilt * clamp(d, 0, 1);
+      const tz = -cfg.depth * (cfg.coverflow ? az : d);
+      const tx = dir * spread * d;
+      const ry = dir * (compact ? cfg.tilt * 0.4 : cfg.tilt) * clamp(d, cfg.coverflow ? -1 : 0, 1);
 
-      let opacity = d < 0 ? Math.max(0, 1 + d) : 1;
+      let opacity = cfg.coverflow ? clamp((visible + 0.5 - az) * 2, 0, 1) : d < 0 ? Math.max(0, 1 + d) : 1;
       if (!shown) opacity = 0;
 
       const brightness = Math.max(0.15, 1 - back * cfg.falloff);
@@ -206,17 +222,25 @@ export function DepthCarousel({
         cfg.blur > 0
           ? Math.min(cfg.blur, (back / Math.max(1, cfg.visibleCards)) * cfg.blur)
           : 0;
-      const zi = Math.round(2000 - d * 20);
+      const zi = Math.round(2000 - (cfg.coverflow ? az : d) * 20);
 
-      el.style.transform = `translate(-50%, -50%) scale(${sc}) translateX(${tx.toFixed(2)}px) translateZ(${tz.toFixed(2)}px) rotateY(${ry.toFixed(3)}deg)`;
+      if (cfg.coverflow) {
+        // Give each card local perspective so the carousel plane cannot
+        // intercept pointer events meant for a card behind the center.
+        const depthScale = 1 / (1 + cfg.depth * az / 1400);
+        el.style.transform = `translate(-50%, -50%) translateX(${tx}px) perspective(1400px) rotateY(${ry}deg) scale(${depthScale})`;
+      } else {
+        el.style.transform = `translate(-50%, -50%) scale(${sc}) translateX(${tx.toFixed(2)}px) translateZ(${tz.toFixed(2)}px) rotateY(${ry.toFixed(3)}deg)`;
+      }
       el.style.opacity = opacity.toFixed(3);
-      el.style.filter = `brightness(${brightness.toFixed(3)}) blur(${blurPx.toFixed(2)}px)`;
+      if (!cfg.coverflow) el.style.filter = `brightness(${brightness.toFixed(3)}) blur(${blurPx.toFixed(2)}px)`;
       el.style.zIndex = String(zi);
       el.style.pointerEvents = shown && opacity > 0.05 ? "auto" : "none";
 
       const ov = overlayRefs.current[i];
       if (ov) ov.style.opacity = clamp(back * cfg.falloff * 1.25, 0, 0.86).toFixed(3);
     }
+    if (rootRef.current) rootRef.current.dataset.ready = "true";
   }, []);
 
   const notify = useCallback(
@@ -237,7 +261,8 @@ export function DepthCarousel({
       tweenRef.current = gsap.to(proxy, {
         p: target,
         duration: dur,
-        ease: cfg.ease,
+        // A critically damped spring curve keeps the active card from bouncing.
+        ease: cfg.coverflow ? (t: number) => (1 - (1 + 7 * t) * Math.exp(-7 * t)) / (1 - 8 * Math.exp(-7)) : cfg.ease,
         onUpdate: () => {
           posRef.current = proxy.p;
           layout(proxy.p);
@@ -265,6 +290,11 @@ export function DepthCarousel({
       }
       tweenTo(posRef.current + delta, animate);
       if (idx !== focusRef.current) {
+        if (cfg.coverflow) {
+          const previous = cardRefs.current[focusRef.current];
+          previous?.querySelector("audio")?.pause();
+          if (previous?.contains(document.activeElement)) rootRef.current?.focus({ preventScroll: true });
+        }
         focusRef.current = idx;
         notify(idx);
       }
@@ -285,7 +315,8 @@ export function DepthCarousel({
       if (!entry) return;
       const w = entry.contentRect.width;
       const cfg = cfgRef.current;
-      const needed = cfg.cardWidth + Math.abs(cfg.spread) * 2 + 120;
+      coverflowWidthRef.current = w;
+      const needed = cfg.coverflow ? cfg.cardWidth + 125 : cfg.cardWidth + Math.abs(cfg.spread) * 2 + 120;
       scaleRef.current = clamp(w / needed, 0.4, 1);
       layout(posRef.current);
     });
@@ -299,6 +330,7 @@ export function DepthCarousel({
     const onWheel = (e: WheelEvent) => {
       const cfg = cfgRef.current;
       if (cfg.count < 2) return;
+      if (cfg.coverflow && Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
       e.preventDefault();
       tweenRef.current?.kill();
       const raw = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
@@ -321,10 +353,13 @@ export function DepthCarousel({
 
   const onPointerDown = useCallback((e: ReactPointerEvent<HTMLDivElement>) => {
     const cfg = cfgRef.current;
-    if (cfg.count < 2) return;
+    if (cfg.count < 2 || !e.isPrimary || e.button !== 0) return;
+    suppressClickRef.current = false;
+    if (cfg.coverflow && !(e.target as HTMLElement).closest(".depth-carousel__stage")) return;
     tweenRef.current?.kill();
     dragRef.current = {
       x: e.clientX,
+      y: e.clientY,
       startPos: posRef.current,
       lastX: e.clientX,
       lastT: performance.now(),
@@ -337,11 +372,11 @@ export function DepthCarousel({
   const onPointerMove = useCallback(
     (e: ReactPointerEvent<HTMLDivElement>) => {
       const drag = dragRef.current;
-      if (!drag) return;
+      if (!drag || drag.id !== e.pointerId) return;
       const cfg = cfgRef.current;
-      const stepPx = Math.max(cfg.cardWidth * 0.55 * scaleRef.current, 40);
+      const stepPx = Math.max(cfg.cardWidth * 0.55 * (cfg.coverflow ? 1 : scaleRef.current), 40);
       const dx = e.clientX - drag.x;
-      if (!drag.moved && Math.abs(dx) > 4) {
+      if (!drag.moved && Math.abs(dx) > 7 && Math.abs(dx) > Math.abs(e.clientY - drag.y)) {
         drag.moved = true;
         rootRef.current?.setPointerCapture(drag.id);
       }
@@ -357,19 +392,26 @@ export function DepthCarousel({
     [layout],
   );
 
-  const onPointerEnd = useCallback(() => {
+  const onPointerEnd = useCallback((event: ReactPointerEvent<HTMLDivElement>) => {
     const drag = dragRef.current;
-    if (!drag) return;
+    if (!drag || drag.id !== event.pointerId) return;
     dragRef.current = null;
     if (!drag.moved) return;
     const cfg = cfgRef.current;
-    const stepPx = Math.max(cfg.cardWidth * 0.55 * scaleRef.current, 40);
-    const projected = posRef.current - (drag.v * 180) / stepPx;
+    suppressClickRef.current = true;
+    const stepPx = Math.max(cfg.cardWidth * 0.55 * (cfg.coverflow ? 1 : scaleRef.current), 40);
+    const velocity = performance.now() - drag.lastT < 90 ? drag.v : 0;
+    const projected = posRef.current - clamp((velocity * 125) / stepPx, -0.6, 0.6);
+    if (event.type === "pointercancel") {
+      setFocus(focusRef.current, true);
+      return;
+    }
     setFocus(Math.round(projected), true);
   }, [setFocus]);
 
   const onKeyDown = useCallback(
     (e: ReactKeyboardEvent<HTMLDivElement>) => {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       if (e.key === "ArrowLeft") {
         e.preventDefault();
         navigateBy(-1);
@@ -383,7 +425,7 @@ export function DepthCarousel({
 
   const onCardClick = useCallback(
     (index: number) => {
-      if (dragRef.current?.moved) return;
+      if (dragRef.current?.moved || (cfgRef.current.coverflow && index === focusRef.current)) return;
       setFocus(index, true);
     },
     [setFocus],
@@ -465,33 +507,49 @@ export function DepthCarousel({
   return (
     <div
       ref={rootRef}
+      data-ready="false"
       className={`depth-carousel ${className}`.trim()}
       style={{ "--dc-perspective": `${perspective}px` } as CSSProperties}
       role="group"
       aria-roledescription="carousel"
-      aria-label="Template gallery"
+      aria-label="Featured profile templates"
       tabIndex={0}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerEnd}
       onPointerCancel={onPointerEnd}
+      onDragStart={coverflow ? (event) => event.preventDefault() : undefined}
+      onClickCapture={(event) => {
+        if (!suppressClickRef.current || event.detail === 0) return;
+        suppressClickRef.current = false;
+        event.preventDefault();
+        event.stopPropagation();
+      }}
       onKeyDown={onKeyDown}
     >
-      <div className="depth-carousel__stage">
+      <div className={coverflow ? "depth-carousel__stage depth-carousel__stage--coverflow" : "depth-carousel__stage"}>
         {data.map((item, i) => (
           <div
             key={i}
             className="depth-carousel__card"
+            data-active={active === i}
             ref={(el) => {
               cardRefs.current[i] = el;
             }}
-            style={{ width: cardWidth, height: cardHeight, borderRadius: radius }}
+            style={{
+              width: coverflow ? `var(--dc-card-width, ${cardWidth}px)` : cardWidth,
+              height: coverflow ? `var(--dc-card-height, ${cardHeight}px)` : cardHeight,
+              borderRadius: radius,
+            }}
+            role="group"
             aria-roledescription="slide"
-            aria-label={`${i + 1} of ${count}`}
+            aria-label={item.alt ? `${item.alt}, ${i + 1} of ${count}` : `${i + 1} of ${count}`}
             aria-hidden={active !== i}
             onClick={() => onCardClick(i)}
           >
-            {item.content ??
+            {coverflow && item.content ? (
+              <div className="depth-carousel__content" inert={active !== i}>{item.content}</div>
+            ) : item.content ??
               (item.image ? (
                 <img
                   className="depth-carousel__img"
@@ -551,20 +609,20 @@ export function DepthCarousel({
       ) : null}
 
       {showIndicators && count > 1 ? (
-        <div className="depth-carousel__dots" role="tablist" aria-label="Templates">
-          {data.map((_, i) => (
+        <div className="depth-carousel__dots" role="group" aria-label="Choose a featured profile">
+          {data.map((item, i) => (
             <button
               key={i}
               type="button"
-              role="tab"
-              aria-selected={active === i}
-              aria-label={`Go to template ${i + 1}`}
+              aria-current={active === i}
+              aria-label={item.alt ?? `Go to template ${i + 1}`}
               className={`depth-carousel__dot${active === i ? " is-active" : ""}`}
               onClick={() => setFocus(i, true)}
             />
           ))}
         </div>
       ) : null}
+      <span className="sr-only" role="status">{data[active]?.alt}, {active + 1} of {count}</span>
     </div>
   );
 }

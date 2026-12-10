@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { SignIn } from "@clerk/nextjs";
 
 import { AuthSkeleton } from "@/components/auth/auth-skeleton";
+import { TemplateAuthLink } from "@/components/auth/template-auth-link";
 
 export const metadata: Metadata = {
   title: "Sign in",
@@ -22,12 +23,9 @@ export default function SignInPage() {
         </h1>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
           Sign in to manage your page. New here?{" "}
-          <Link
-            href="/sign-up"
-            className="text-foreground underline underline-offset-4"
-          >
-            Create one
-          </Link>
+          <Suspense fallback={<Link href="/sign-up" className="text-foreground underline underline-offset-4">Create one</Link>}>
+            <TemplateAuthLink href="/sign-up">Create one</TemplateAuthLink>
+          </Suspense>
           .
         </p>
 

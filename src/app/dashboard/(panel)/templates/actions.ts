@@ -5,12 +5,9 @@ import { revalidatePath } from "next/cache";
 import { getProfileByClerkId } from "@/lib/identity";
 import { requireUserId } from "@/lib/server/auth";
 import { AppError } from "@/lib/server/errors";
-import {
-  PROFILE_TEMPLATES,
-  applyTemplate,
-  type TemplatePreset,
-} from "@/lib/profile-document";
-import { loadProfileDocument, saveProfileDocument } from "@/lib/services/profile-service";
+import { PROFILE_TEMPLATES } from "@/lib/profile-document";
+import { applyCuratedProfileTemplate } from "@/lib/services/profile-service";
+import { templateFromRequest } from "@/lib/template-intent";
 import {
   applySavedProfileTemplate,
   createSavedProfileTemplate,
@@ -22,17 +19,13 @@ import {
 
 export async function applyProfileTemplateAction(templateId: string): Promise<void> {
   const userId = await requireUserId();
-  if (!PROFILE_TEMPLATES.some((template) => template.id === templateId)) {
+  const template = templateFromRequest(templateId);
+  if (!template) {
     throw new AppError(400, "Choose a valid template.", "invalid_template");
   }
 
-  const document = await loadProfileDocument(userId);
-  if (!document) {
-    throw new AppError(404, "Profile not found.", "profile_not_found");
-  }
-
-  const { profile } = await saveProfileDocument(userId, applyTemplate(document, templateId as TemplatePreset));
-  await markTemplateUsed(profile.id, templateId);
+  const profile = await applyCuratedProfileTemplate(userId, template);
+  await markTemplateUsed(profile.id, template);
   revalidatePath("/dashboard/templates");
 }
 

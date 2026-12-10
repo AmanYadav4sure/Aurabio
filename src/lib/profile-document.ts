@@ -145,6 +145,8 @@ export type ThemeEffects = {
 };
 
 export type ProfileThemeState = {
+  templateStyle?: TemplatePreset;
+  templateStyleVersion?: 2;
   preset: ThemePreset;
   accent: string;
   font: FontChoice;
@@ -205,10 +207,15 @@ export type ProfileDocument = {
   widgets: ProfileWidget[];
 };
 
+export const TEMPLATE_AUDIENCES = ["Creator", "Developer", "Artist", "Gamer", "Minimal"] as const;
+export type TemplateAudience = (typeof TEMPLATE_AUDIENCES)[number];
+
 export type TemplateDefinition = {
+  audience: TemplateAudience;
   id: TemplatePreset;
   name: string;
   description: string;
+  design: Partial<Omit<ProfileThemeState, "effects" | "templateStyle" | "templateStyleVersion">>;
   theme: Partial<Omit<ProfileThemeState, "effects">> & {
     effects?: Partial<ThemeEffects>;
   };
@@ -216,171 +223,135 @@ export type TemplateDefinition = {
 
 export const PROFILE_TEMPLATES: TemplateDefinition[] = [
   {
-    id: "void-bloom",
-    name: "Void Bloom",
-    description: "Midnight petals and violet light. An immersive creator page.",
+    id: "void-bloom", name: "Nova", audience: "Creator",
+    description: "Offset portrait, plum tones and a layout made for releases.",
+    design: { backgroundColor: "#211c27", gradientFrom: "#34263c", gradientTo: "#19171f", accent: "#d2b9e8", cardOpacity: .65 },
     theme: {
-      preset: "noir", background: "noir", backgroundKind: "image",
-      backgroundImageUrl: "/templates/void-bloom.svg", overlayOpacity: 0.24,
-      accent: "#e7b6ff", textColor: "#fff6ff", font: "serif",
-      layout: "vertical", socialLayout: "horizontal", cardOpacity: 0.4,
-      effects: { glow: true, grain: true, particles: true, blur: 8 },
+      templateStyle: "void-bloom", preset: "noir", background: "noir", backgroundKind: "gradient",
+      backgroundColor: "#141020", gradientFrom: "#141020", gradientTo: "#3a244d", overlayOpacity: 0,
+      accent: "#d6baf4", textColor: "#fcf5ff", font: "sans", layout: "vertical", socialLayout: "horizontal",
+      cardOpacity: 0.72, effects: { grain: true, glow: false },
     },
   },
   {
-    id: "solar-flare",
-    name: "Solar Flare",
-    description: "Molten orange rings on deep black. Built to stand out.",
+    id: "solar-flare", name: "Ember", audience: "Artist",
+    description: "Warm film tones and generous serif type for creative work.",
+    design: { backgroundColor: "#312019", gradientFrom: "#653921", gradientTo: "#231815", accent: "#e8ad87", layout: "vertical", cardOpacity: .55 },
     theme: {
-      preset: "noir", background: "noir", backgroundKind: "image",
-      backgroundImageUrl: "/templates/solar-flare.svg", overlayOpacity: 0.22,
-      accent: "#ffb35a", textColor: "#fff4e8", font: "sans",
-      layout: "vertical", socialLayout: "horizontal", cardOpacity: 0.42,
-      effects: { glow: true, grain: true, particles: true, blur: 6 },
+      templateStyle: "solar-flare", preset: "noir", background: "noir", backgroundKind: "gradient",
+      backgroundColor: "#251711", gradientFrom: "#251711", gradientTo: "#573523", overlayOpacity: 0,
+      accent: "#edb38a", textColor: "#fff3e7", font: "serif", layout: "masonry", socialLayout: "horizontal",
+      cardOpacity: 0.72, effects: { grain: true, glow: false },
     },
   },
   {
-    id: "chrome-orbit",
-    name: "Chrome Orbit",
-    description: "Sculptural silver geometry in a dark blue atmosphere.",
+    id: "chrome-orbit", name: "Horizon", audience: "Artist",
+    description: "A photographic masthead and a cool, airy portfolio grid.",
+    design: { preset: "paper", background: "paper", backgroundColor: "#e9eef2", gradientFrom: "#eff3f5", gradientTo: "#d8e2e8", textColor: "#22303a", accent: "#46627a", cardOpacity: .65 },
     theme: {
-      preset: "slate", background: "slate", backgroundKind: "image",
-      backgroundImageUrl: "/templates/chrome-orbit.svg", overlayOpacity: 0.25,
-      accent: "#c7e7ff", textColor: "#f4fbff", font: "sans",
-      layout: "grid", socialLayout: "horizontal", cardOpacity: 0.37,
-      effects: { glow: true, grain: false, particles: true, blur: 10 },
+      templateStyle: "chrome-orbit", preset: "slate", background: "slate", backgroundKind: "gradient",
+      backgroundColor: "#1c2730", gradientFrom: "#1c2730", gradientTo: "#384952", overlayOpacity: 0,
+      accent: "#bad3e4", textColor: "#f4f8fa", font: "sans", layout: "grid", socialLayout: "horizontal",
+      cardOpacity: 0.72, effects: { grain: false, glow: false },
     },
   },
   {
-    id: "electric-storm",
-    name: "Electric Storm",
-    description: "Acid green lightning and sharp futuristic energy.",
+    id: "electric-storm", name: "Pulse", audience: "Gamer",
+    description: "Angular streaming links with a controlled acid-green accent.",
+    design: { backgroundKind: "solid", backgroundColor: "#141811", accent: "#d1e98c", font: "sans" },
     theme: {
-      preset: "noir", background: "noir", backgroundKind: "image",
-      backgroundImageUrl: "/templates/electric-storm.svg", overlayOpacity: 0.27,
-      accent: "#baff40", textColor: "#f7ffe7", font: "mono",
-      layout: "vertical", socialLayout: "grid", cardOpacity: 0.34,
-      effects: { glow: true, grain: true, particles: true, blur: 6 },
+      templateStyle: "electric-storm", preset: "noir", background: "noir", backgroundKind: "gradient",
+      backgroundColor: "#11150e", gradientFrom: "#11150e", gradientTo: "#252c1c", overlayOpacity: 0,
+      accent: "#d4f483", textColor: "#f6fbe9", font: "mono", layout: "vertical", socialLayout: "grid",
+      cardOpacity: 0.72, effects: { grain: false, glow: false },
     },
   },
   {
-    id: "minimal-dark",
-    name: "Minimal Dark",
-    description: "Clean and focused. Black background, white text, subtle borders.",
+    id: "minimal-dark", name: "Mono", audience: "Minimal",
+    description: "Black and white with the precision of a Swiss grid.",
+    design: { backgroundColor: "#111111", textColor: "#ffffff", socialLayout: "horizontal", cardOpacity: 0 },
     theme: {
-      preset: "noir",
-      accent: "#ffffff",
-      font: "sans",
-      background: "noir",
-      layout: "vertical",
-      effects: { grain: false, glow: false, blur: 0, reducedMotion: false },
-      cardOpacity: 0.6,
-      textColor: "#ffffff",
+      templateStyle: "minimal-dark", preset: "noir", background: "noir", backgroundKind: "solid",
+      backgroundColor: "#141414", gradientFrom: "#141414", gradientTo: "#141414", overlayOpacity: 0,
+      accent: "#f1f1f1", textColor: "#f8f8f8", font: "sans", layout: "vertical", socialLayout: "vertical",
+      cardOpacity: 0.72, effects: { grain: false, glow: false },
     },
   },
   {
-    id: "neon-cyber",
-    name: "Neon Cyber",
-    description: "Vibrant neon accents on a dark canvas. Tech-forward aesthetic.",
+    id: "neon-cyber", name: "Astra", audience: "Creator",
+    description: "Fine orbital lines and muted violet on midnight navy.",
+    design: { gradientFrom: "#15192d", gradientTo: "#222139", accent: "#c8b8e9", font: "sans" },
     theme: {
-      preset: "slate",
-      accent: "#a855f7",
-      font: "mono",
-      background: "slate",
-      layout: "grid",
-      effects: { grain: false, glow: true, blur: 0, reducedMotion: false },
-      cardOpacity: 0.7,
-      textColor: "#e8e3f5",
+      templateStyle: "neon-cyber", preset: "slate", background: "slate", backgroundKind: "gradient",
+      backgroundColor: "#13182a", gradientFrom: "#13182a", gradientTo: "#27223d", overlayOpacity: 0,
+      accent: "#c5b5ef", textColor: "#f1ebff", font: "mono", layout: "grid", socialLayout: "horizontal",
+      cardOpacity: 0.72, effects: { grain: false, glow: false },
     },
   },
   {
-    id: "developer",
-    name: "Developer",
-    description: "Monospace typography, code-editor feel, GitHub integration ready.",
+    id: "developer", name: "Vertex", audience: "Developer",
+    description: "A structured project index in graphite and muted teal.",
+    design: { gradientFrom: "#1a2324", gradientTo: "#243435", accent: "#9bc2b8", font: "sans", layout: "grid", socialLayout: "horizontal" },
     theme: {
-      preset: "slate",
-      accent: "#22d3ee",
-      font: "mono",
-      background: "slate",
-      layout: "vertical",
-      effects: { grain: false, glow: true, blur: 0, reducedMotion: false },
-      cardOpacity: 0.75,
-      textColor: "#e2e8f0",
+      templateStyle: "developer", preset: "slate", background: "slate", backgroundKind: "gradient",
+      backgroundColor: "#172422", gradientFrom: "#172422", gradientTo: "#263532", overlayOpacity: 0,
+      accent: "#9cd5c2", textColor: "#eaf6f2", font: "mono", layout: "vertical", socialLayout: "vertical",
+      cardOpacity: 0.72, effects: { grain: false, glow: false },
     },
   },
   {
-    id: "creative-designer",
-    name: "Creative Designer",
-    description: "Warm accents, serif typography, gallery-ready layout.",
+    id: "creative-designer", name: "Sand", audience: "Artist",
+    description: "Soft paper tones, open spacing and warm serif typography.",
+    design: { gradientFrom: "#f5ecde", gradientTo: "#e8d8c5", accent: "#815f48", textColor: "#392d25", layout: "vertical" },
     theme: {
-      preset: "paper",
-      accent: "#e5c3a6",
-      font: "serif",
-      background: "paper",
-      layout: "masonry",
-      effects: { grain: false, glow: false, blur: 0, reducedMotion: false },
-      cardOpacity: 0.85,
-      textColor: "#17150f",
+      templateStyle: "creative-designer", preset: "paper", background: "paper", backgroundKind: "gradient",
+      backgroundColor: "#f4e9da", gradientFrom: "#f4e9da", gradientTo: "#e5d1bd", overlayOpacity: 0,
+      accent: "#805c42", textColor: "#30231d", font: "serif", layout: "masonry", socialLayout: "horizontal",
+      cardOpacity: 0.88, effects: { grain: true, glow: false },
     },
   },
   {
-    id: "content-creator",
-    name: "Content Creator",
-    description: "Social-first layout with prominent links and media sections.",
+    id: "content-creator", name: "Noir", audience: "Creator",
+    description: "A dramatic fashion masthead in burgundy and warm ivory.",
+    design: { gradientFrom: "#3d222b", gradientTo: "#171418", accent: "#d7a6ad", textColor: "#fff2e9", cardOpacity: .5 },
     theme: {
-      preset: "noir",
-      accent: "#f472b6",
-      font: "sans",
-      background: "noir",
-      layout: "vertical",
-      effects: { grain: false, glow: true, blur: 0, reducedMotion: false },
-      cardOpacity: 0.65,
-      textColor: "#ffffff",
+      templateStyle: "content-creator", preset: "noir", background: "noir", backgroundKind: "gradient",
+      backgroundColor: "#24161c", gradientFrom: "#24161c", gradientTo: "#4c2531", overlayOpacity: 0,
+      accent: "#e2abb7", textColor: "#fff0ed", font: "serif", layout: "vertical", socialLayout: "horizontal",
+      cardOpacity: 0.72, effects: { grain: true, glow: false },
     },
   },
   {
-    id: "gaming",
-    name: "Gaming",
-    description: "Dark, immersive, with glowing accents and bold typography.",
+    id: "gaming", name: "Echo", audience: "Gamer",
+    description: "Botanical detail, soft cream and a relaxed forest-green layout.",
+    design: { gradientFrom: "#283c30", gradientTo: "#1b2a23", accent: "#c1cfab", font: "serif", layout: "vertical", socialLayout: "horizontal" },
     theme: {
-      preset: "noir",
-      accent: "#22c55e",
-      font: "sans",
-      background: "noir",
-      layout: "grid",
-      effects: { grain: true, glow: true, blur: 2, reducedMotion: false },
-      cardOpacity: 0.5,
-      textColor: "#ffffff",
+      templateStyle: "gaming", preset: "noir", background: "noir", backgroundKind: "gradient",
+      backgroundColor: "#15251b", gradientFrom: "#15251b", gradientTo: "#344b32", overlayOpacity: 0,
+      accent: "#bfd5a4", textColor: "#f0f6e7", font: "sans", layout: "grid", socialLayout: "grid",
+      cardOpacity: 0.72, effects: { grain: true, glow: false },
     },
   },
   {
-    id: "glass-profile",
-    name: "Glass Profile",
-    description: "Translucent glass cards over a gradient background.",
+    id: "glass-profile", name: "Slate", audience: "Developer",
+    description: "A crisp architectural grid in charcoal and cool gray.",
+    design: { gradientFrom: "#28333e", gradientTo: "#1b232d", accent: "#cfdae4", cardOpacity: .6 },
     theme: {
-      preset: "slate",
-      accent: "#cfd6df",
-      font: "sans",
-      background: "slate",
-      layout: "vertical",
-      effects: { grain: false, glow: true, blur: 4, reducedMotion: false },
-      cardOpacity: 0.3,
-      textColor: "#eef1f6",
+      templateStyle: "glass-profile", preset: "slate", background: "slate", backgroundKind: "gradient",
+      backgroundColor: "#222932", gradientFrom: "#222932", gradientTo: "#444e5d", overlayOpacity: 0,
+      accent: "#cbd5eb", textColor: "#f2f5fc", font: "sans", layout: "grid", socialLayout: "horizontal",
+      cardOpacity: 0.72, effects: { grain: false, glow: false },
     },
   },
   {
-    id: "elegant-minimal",
-    name: "Elegant Minimal",
-    description: "Refined typography, generous whitespace, classic elegance.",
+    id: "elegant-minimal", name: "Paper", audience: "Minimal",
+    description: "Warm paper, black ink and the rhythm of a small magazine.",
+    design: { backgroundKind: "solid", backgroundColor: "#f4efe4", textColor: "#29261f", accent: "#65503f", socialLayout: "horizontal", cardOpacity: 0 },
     theme: {
-      preset: "paper",
-      accent: "#8b7355",
-      font: "serif",
-      background: "paper",
-      layout: "vertical",
-      effects: { grain: false, glow: false, blur: 0, reducedMotion: false },
-      cardOpacity: 0.9,
-      textColor: "#17150f",
+      templateStyle: "elegant-minimal", preset: "paper", background: "paper", backgroundKind: "gradient",
+      backgroundColor: "#f9f2e8", gradientFrom: "#f9f2e8", gradientTo: "#eee3d3", overlayOpacity: 0,
+      accent: "#70563c", textColor: "#2b241d", font: "serif", layout: "vertical", socialLayout: "vertical",
+      cardOpacity: 0.88, effects: { grain: true, glow: false },
     },
   },
 ];
@@ -654,6 +625,8 @@ function byPosition<T extends { position: number }>(list: T[]): T[] {
 export function normalizeProfileDocument(input: unknown): ProfileDocument {
   const record = asRecord(input);
   const themeRecord = asRecord(record.theme);
+  const templateStyle = TEMPLATE_PRESETS.find((id) => id === themeRecord.templateStyle);
+  const templateStyleVersion = templateStyle && themeRecord.templateStyleVersion === 2 ? 2 : undefined;
   const effectsRecord = asRecord(themeRecord.effects);
   // Background and effect settings are persisted together in the effects JSON
   // column, but accepted from either place so older documents still load.
@@ -693,6 +666,8 @@ export function normalizeProfileDocument(input: unknown): ProfileDocument {
     isVisible: asBoolean(record.isVisible, true),
     isPublished: asBoolean(record.isPublished, false),
     theme: {
+      ...(templateStyle ? { templateStyle } : {}),
+      ...(templateStyleVersion ? { templateStyleVersion } : {}),
       preset: isThemePreset(preset) ? preset : "noir",
       accent: sanitizeAccent(themeRecord.accent),
       font: isFontChoice(font) ? font : "sans",
@@ -739,16 +714,19 @@ export function normalizeProfileDocument(input: unknown): ProfileDocument {
 export function applyTemplate(
   doc: ProfileDocument,
   templateId: TemplatePreset,
+  version: 1 | 2 = 2,
 ): ProfileDocument {
   const template = PROFILE_TEMPLATES.find((t) => t.id === templateId);
   if (!template) return doc;
+  const design = version === 2 ? { ...template.theme, ...template.design } : template.theme;
   return normalizeProfileDocument({
     ...doc,
     theme: {
       ...doc.theme,
-      ...template.theme,
-      backgroundKind: template.theme.backgroundKind ?? "preset",
-      backgroundImageUrl: template.theme.backgroundImageUrl ?? "",
+      ...design,
+      templateStyleVersion: version,
+      backgroundKind: design.backgroundKind ?? "preset",
+      backgroundImageUrl: design.backgroundImageUrl ?? "",
       backgroundVideoUrl: "",
       effects: {
         ...DEFAULT_THEME.effects,
