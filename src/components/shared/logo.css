@@ -1,0 +1,7 @@
+.brand-logo { display: inline-flex; align-items: center; gap: 8px; color: #101d13; white-space: nowrap; }
+.brand-logo__wordmark { font-family: var(--font-bricolage-grotesque), sans-serif; font-size: 24px; font-weight: 800; letter-spacing: -.065em; line-height: 1; }
+.brand-logo__wordmark span:last-child { color: #174d16; }
+.brand-logo--light { color: #f8f8ef; }
+.brand-logo--light .brand-logo__wordmark span:last-child { color: #c9dc83; }
+.site-chrome .brand-logo__mark { width: 34px; height: 34px; }
+.site-chrome .brand-logo__wordmark { font-size: 29px; }

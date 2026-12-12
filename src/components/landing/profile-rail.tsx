@@ -1,199 +1,68 @@
 "use client";
 
-import { CaretLeft, CaretRight } from "@phosphor-icons/react/ssr";
-import type { animate } from "motion";
-import { useLayoutEffect, useRef, useState, type PointerEvent } from "react";
+import Image from "next/image";
+import { ArrowLeft, ArrowRight, ArrowUpRight, CalendarBlank, GithubLogo, LinkSimple, MusicNotes, SpotifyLogo, YoutubeLogo } from "@phosphor-icons/react/ssr";
+import { useRef, useState, type PointerEvent } from "react";
 
-import { ProfileCard } from "@/components/landing/profile-card";
-import { exampleProfiles } from "@/config/profiles";
+import { exampleProfiles, type ExampleProfile } from "@/config/profiles";
 
-const profiles = [exampleProfiles[3], exampleProfiles[1], exampleProfiles[0], exampleProfiles[2], exampleProfiles[4]];
-const count = profiles.length;
-const first = count + 2;
-const items = [...profiles, ...profiles, ...profiles];
+const profiles = [exampleProfiles[1], exampleProfiles[0], exampleProfiles[2], exampleProfiles[3], exampleProfiles[4]];
+const artwork: Record<string, { banner: string; avatar: string; theme: string; role: string }> = {
+  kai: { banner: "/hero/mountain.webp", avatar: "/hero/showcase-kai.webp", theme: "forest", role: "Travel & Photography" },
+  luna: { banner: "/hero/showcase-sunset.webp", avatar: "/hero/showcase-luna.webp", theme: "cream", role: "Music Producer" },
+  imani: { banner: "/hero/landscape.webp", avatar: "/hero/creator.webp", theme: "forest", role: "Developer Advocate" },
+  sofia: { banner: "/hero/canyon.webp", avatar: "/hero/photographer.webp", theme: "cream", role: "Stylist & Creative Director" },
+  theo: { banner: "/hero/mountain.webp", avatar: "/hero/developer.webp", theme: "forest", role: "Streamer & Game Designer" },
+};
 
-function snapPosition(rail: HTMLDivElement, index: number) {
-  const card = rail.children[index] as HTMLElement;
-  const paired = getComputedStyle(rail).getPropertyValue("--showcase-pair").trim() === "1";
-  const stride = (rail.children[1] as HTMLElement).offsetLeft - (rail.children[0] as HTMLElement).offsetLeft;
-  const padding = (rail.clientWidth - card.offsetWidth - (paired ? stride : 0)) / 2;
-  return card.offsetLeft - padding;
-}
-
-function nearestIndex(rail: HTMLDivElement) {
-  const stride = (rail.children[1] as HTMLElement).offsetLeft - (rail.children[0] as HTMLElement).offsetLeft;
-  if (!stride) return first;
-  return Math.max(0, Math.min(items.length - 1, Math.round((rail.scrollLeft - snapPosition(rail, 0)) / stride)));
+function ShowcaseCard({ profile }: { profile: ExampleProfile }) {
+  const art = artwork[profile.handle];
+  return <article className={`showcase-card showcase-card--${art.theme}`}>
+    <div className="showcase-card__banner"><Image src={art.banner} alt="" fill sizes="(max-width: 640px) 250px, 340px" loading="lazy" /></div>
+    <div className="showcase-card__body">
+      <div className="showcase-card__avatar"><Image src={art.avatar} alt="" fill sizes="90px" loading="lazy" /></div>
+      <h3>{profile.name}</h3><p className="showcase-card__handle">@{profile.handle}</p><p className="showcase-card__role">{art.role}</p>
+      {profile.handle === "luna" ? <div className="showcase-card__social" aria-hidden="true"><span><GithubLogo weight="fill" /></span><span className="showcase-card__x">𝕏</span><span><YoutubeLogo weight="fill" /></span><span><SpotifyLogo weight="fill" /></span></div> : null}
+      <div className="showcase-card__links">
+        {profile.links.map((link, index) => <div className="showcase-card__link" key={link.label}><span>{profile.handle === "luna" && index === 0 ? <MusicNotes /> : profile.handle === "luna" && index === 1 ? <CalendarBlank /> : <LinkSimple />}{link.label}</span><ArrowUpRight aria-hidden="true" /></div>)}
+      </div>
+    </div>
+    {art.theme === "cream" ? <svg className="showcase-card__hills" viewBox="0 0 340 55" preserveAspectRatio="none" aria-hidden="true"><path fill="#bddb82" d="M0 44 44 29 80 48 127 22 164 39 215 30 267 12 340 39V55H0Z" /><path fill="#5aa32e" d="M0 55 69 45 112 51 169 36 221 47 276 27 340 40V55Z" /></svg> : null}
+  </article>;
 }
 
 export function ProfileRail() {
-  const railRef = useRef<HTMLDivElement>(null);
-  const controls = useRef<ReturnType<typeof animate> | null>(null);
-  const animationRequest = useRef(0);
-  const target = useRef<number | null>(null);
-  const drag = useRef<{ id: number; x: number; start: number; index: number; moved: boolean } | null>(null);
-  const [active, setActive] = useState(first);
-
-  useLayoutEffect(() => {
-    const rail = railRef.current;
-    if (!rail) return;
-
-    function restore() {
-      if (!rail) return;
-      const index = Number(rail.dataset.active ?? first);
-      rail.scrollLeft = snapPosition(rail, index);
-    }
-
-    function settle() {
-      if (!rail || drag.current?.moved || target.current !== null) return;
-      const current = nearestIndex(rail);
-      const equivalent = count + current % count;
-      if (current !== equivalent) rail.scrollLeft = snapPosition(rail, equivalent);
-      setActive(equivalent);
-    }
-
-    restore();
-    const resize = new ResizeObserver(restore);
-    resize.observe(rail);
-    rail.addEventListener("scrollend", settle);
-    return () => {
-      resize.disconnect();
-      rail.removeEventListener("scrollend", settle);
-      animationRequest.current += 1;
-      controls.current?.stop();
-    };
-  }, []);
-
-  async function goTo(index: number) {
-    const rail = railRef.current;
-    if (!rail) return;
-    controls.current?.stop();
-    const request = ++animationRequest.current;
-    const next = Math.max(1, Math.min(items.length - 2, index));
-    target.current = next;
-    rail.dataset.sliding = "true";
-    const end = snapPosition(rail, next);
-
-    function finish() {
-      if (!rail) return;
-      const equivalent = count + next % count;
-      rail.scrollLeft = snapPosition(rail, equivalent);
-      delete rail.dataset.sliding;
-      target.current = null;
-      setActive(equivalent);
-    }
-
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      finish();
-      return;
-    }
-    const library = await import("motion").catch(() => null);
-    if (request !== animationRequest.current) return;
-    if (!library) {
-      finish();
-      return;
-    }
-    controls.current = library.animate(rail.scrollLeft, end, {
-      type: "spring",
-      stiffness: 230,
-      damping: 29,
-      restDelta: 0.7,
-      onUpdate: (position) => { rail.scrollLeft = position; },
-      onComplete: finish,
-    });
+  const [active, setActive] = useState(1);
+  const startX = useRef<number | null>(null);
+  const count = profiles.length;
+  const goTo = (index: number) => setActive((index + count) % count);
+  function swipeEnd(event: PointerEvent<HTMLDivElement>) {
+    if (startX.current === null) return;
+    const distance = event.clientX - startX.current;
+    startX.current = null;
+    if (Math.abs(distance) > 40) setActive((current) => (current + (distance < 0 ? 1 : count - 1)) % count);
   }
 
-  function moveBy(offset: number) {
-    const rail = railRef.current;
-    if (!rail) return;
-    goTo((target.current ?? nearestIndex(rail)) + offset);
-  }
-
-  function beginDrag(event: PointerEvent<HTMLDivElement>) {
-    const rail = event.currentTarget;
-    animationRequest.current += 1;
-    controls.current?.stop();
-    target.current = null;
-    delete rail.dataset.sliding;
-    if (event.pointerType !== "mouse" || event.button !== 0) return;
-    drag.current = { id: event.pointerId, x: event.clientX, start: rail.scrollLeft, index: nearestIndex(rail), moved: false };
-    rail.setPointerCapture(event.pointerId);
-  }
-
-  function moveDrag(event: PointerEvent<HTMLDivElement>) {
-    const state = drag.current;
-    if (!state || event.pointerId !== state.id) return;
-    const distance = event.clientX - state.x;
-    if (!state.moved && Math.abs(distance) < 6) return;
-    state.moved = true;
-    event.currentTarget.dataset.sliding = "true";
-    event.currentTarget.scrollLeft = state.start - distance;
-  }
-
-  function endDrag(event: PointerEvent<HTMLDivElement>) {
-    const state = drag.current;
-    if (!state || event.pointerId !== state.id) return;
-    drag.current = null;
-    const rail = event.currentTarget;
-    if (rail.hasPointerCapture(event.pointerId)) rail.releasePointerCapture(event.pointerId);
-    if (!state.moved) return;
-    const offset = state.x - event.clientX;
-    const closest = nearestIndex(rail);
-    goTo(closest === state.index && Math.abs(offset) > 28 ? state.index + Math.sign(offset) : closest);
-  }
-
-  return (
-    <div className="showcase-carousel" role="region" aria-roledescription="carousel" aria-label="Example profiles">
-      <div
-        ref={railRef}
-        id="showcase-profiles"
-        className="showcase-carousel__rail"
-        data-active={active}
-        tabIndex={0}
-        aria-label="Profiles. Use the left and right arrow keys to browse."
-        onScroll={(event) => setActive(nearestIndex(event.currentTarget))}
-        onPointerDown={beginDrag}
-        onPointerMove={moveDrag}
-        onPointerUp={endDrag}
-        onPointerCancel={endDrag}
-        onDragStart={(event) => event.preventDefault()}
-        onKeyDown={(event) => {
-          if (event.target !== event.currentTarget) return;
-          if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
-            event.preventDefault();
-            moveBy(event.key === "ArrowLeft" ? -1 : 1);
-          }
-        }}
-      >
-        {items.map((profile, index) => {
-          const copy = index < count || index >= count * 2;
-          return (
-            <div
-              className="showcase-carousel__item"
-              key={`${profile.handle}-${index}`}
-              data-theme={profile.handle}
-              data-current={index === active}
-              aria-hidden={copy || undefined}
-              inert={copy || undefined}
-            >
-              <ProfileCard
-                profile={profile}
-                index={exampleProfiles.indexOf(profile)}
-                className="showcase-carousel__card"
-              />
-            </div>
-          );
-        })}
-      </div>
-      <div className="showcase-carousel__controls">
-        <button type="button" aria-label="Previous profile" aria-controls="showcase-profiles" onClick={() => moveBy(-1)}>
-          <CaretLeft size={18} aria-hidden="true" />
-        </button>
-        <button type="button" aria-label="Next profile" aria-controls="showcase-profiles" onClick={() => moveBy(1)}>
-          <CaretRight size={18} aria-hidden="true" />
-        </button>
-        <span className="sr-only" aria-live="polite">{profiles[active % count].name}, {active % count + 1} of {count}</span>
-      </div>
+  return <div className="showcase-carousel" role="region" aria-roledescription="carousel" aria-label="Illustrative creator profiles">
+    <div id="showcase-profiles" className="showcase-carousel__stage" tabIndex={0} aria-label="Use left and right arrow keys to browse profiles"
+      onKeyDown={(event) => { if (event.key === "ArrowLeft" || event.key === "ArrowRight") { event.preventDefault(); goTo(active + (event.key === "ArrowRight" ? 1 : -1)); } }}
+      onPointerDown={(event) => {
+        if (event.pointerType === "mouse" && event.button !== 0) return;
+        startX.current = event.clientX;
+        event.currentTarget.setPointerCapture(event.pointerId);
+      }}
+      onPointerUp={swipeEnd} onPointerCancel={() => { startX.current = null; }}>
+      {profiles.map((profile, index) => {
+        const difference = (index - active + count) % count;
+        const position = difference === 0 ? "center" : difference === count - 1 ? "left" : difference === 1 ? "right" : "hidden";
+        return <div key={profile.handle} className="showcase-carousel__item" data-position={position} aria-hidden={position === "hidden" || undefined} inert={position === "hidden" || undefined}><ShowcaseCard profile={profile} /></div>;
+      })}
     </div>
-  );
+    <div className="showcase-carousel__controls">
+      <button type="button" aria-label="Previous profile" aria-controls="showcase-profiles" onClick={() => goTo(active - 1)}><ArrowLeft aria-hidden="true" /></button>
+      <div className="showcase-carousel__dots">{profiles.map((profile, index) => <button type="button" key={profile.handle} className={index === active ? "is-active" : ""} aria-label={`Show ${profile.name}`} aria-current={index === active ? "true" : undefined} onClick={() => goTo(index)} />)}</div>
+      <button type="button" aria-label="Next profile" aria-controls="showcase-profiles" onClick={() => goTo(active + 1)}><ArrowRight aria-hidden="true" /></button>
+    </div>
+    <p className="sr-only" aria-live="polite">{profiles[active].name}, {active + 1} of {count}</p>
+  </div>;
 }

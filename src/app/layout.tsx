@@ -3,6 +3,7 @@ import { shadcn } from "@clerk/ui/themes";
 import type { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
 import {
+  Bricolage_Grotesque,
   Geist,
   Geist_Mono,
   Instrument_Serif,
@@ -42,6 +43,12 @@ const instrumentSerif = Instrument_Serif({
   weight: "400",
   display: "swap",
   preload: false,
+});
+
+const bricolageGrotesque = Bricolage_Grotesque({
+  variable: "--font-bricolage-grotesque",
+  subsets: ["latin"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -98,7 +105,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${spaceGrotesk.variable} ${instrumentSerif.variable}`}
+      className={`${geistSans.variable} ${geistMono.variable} ${spaceGrotesk.variable} ${instrumentSerif.variable} ${bricolageGrotesque.variable}`}
     >
       <body className="flex min-h-dvh flex-col bg-background text-foreground antialiased">
         <ClerkProvider appearance={{ theme: shadcn }} afterSignOutUrl="/">

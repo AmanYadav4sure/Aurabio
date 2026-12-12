@@ -1,27 +1,27 @@
 import Link from "next/link";
-import { ArrowUpRight } from "@phosphor-icons/react/ssr";
+import { ArrowRight, SquaresFour, Stack } from "@phosphor-icons/react/ssr";
 
-import { Container } from "@/components/layout/container";
+import "./section-links.css";
+
+const links = [
+  { href: "/features", title: "Explore the features", detail: "Try the editor preview and see what’s possible.", Icon: SquaresFour },
+  { href: "/templates", title: "Find a template", detail: "Start with a layout for your links, music, or portfolio.", Icon: Stack },
+];
 
 export function SectionLinks() {
   return (
-    <section aria-label="Explore AuraBio" className="border-b border-border py-12 md:py-16">
-      <Container>
-        <ul className="grid gap-x-12 md:grid-cols-2">
-          {[
-            { href: "/features", title: "Explore the features", detail: "Try the editor preview and hear the music player." },
-            { href: "/templates", title: "Find a template", detail: "Start with a layout for your links, music or portfolio." },
-          ].map(({ href, title, detail }) => (
-            <li key={href} className="border-t border-border">
-              <Link href={href} className="group grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 py-6 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring">
-                <h2 className="text-2xl font-semibold tracking-tight group-hover:underline group-hover:underline-offset-4">{title}</h2>
-                <ArrowUpRight size={20} aria-hidden="true" />
-                <p className="text-sm leading-relaxed text-muted-foreground">{detail}</p>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </Container>
-    </section>
+    <nav aria-label="Explore AuraBio" className="section-links">
+      <ul className="section-links__inner">
+        {links.map(({ href, title, detail, Icon }) => (
+          <li key={href}>
+            <Link href={href} className="section-links__link">
+              <Icon className="section-links__icon" size={30} aria-hidden="true" />
+              <span className="section-links__text"><strong>{title}</strong><span>{detail}</span></span>
+              <ArrowRight className="section-links__arrow" size={23} aria-hidden="true" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }

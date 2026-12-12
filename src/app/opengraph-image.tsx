@@ -1,4 +1,6 @@
 import { ImageResponse } from "next/og";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 
 import { siteConfig } from "@/config/site";
 
@@ -6,7 +8,9 @@ export const alt = `${siteConfig.name}: ${siteConfig.tagline}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-export default function OpenGraphImage() {
+export default async function OpenGraphImage() {
+  const mark = await readFile(join(process.cwd(), "public", "brand", "aura-mark.svg"));
+  const markSrc = `data:image/svg+xml;base64,${mark.toString("base64")}`;
   return new ImageResponse(
     (
       <div
@@ -17,32 +21,18 @@ export default function OpenGraphImage() {
           width: "100%",
           height: "100%",
           padding: 72,
-          backgroundColor: "#07070b",
-          backgroundImage:
-            "radial-gradient(circle at 12% 0%, rgba(255,255,255,0.03), transparent 55%), radial-gradient(circle at 92% 100%, rgba(255,255,255,0.03), transparent 55%)",
-          color: "#f4f4f7",
+          backgroundColor: "#153d1b",
+          backgroundImage: "linear-gradient(120deg, #153d1b 0%, #245d24 100%)",
+          color: "#f8f8ef",
           fontFamily: "sans-serif",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              width: 48,
-              height: 48,
-              borderRadius: 999,
-              border: "2px solid #ffffff",
-              color: "#ffffff",
-              fontSize: 26,
-              fontWeight: 700,
-            }}
-          >
-            a
-          </div>
-          <div style={{ fontSize: 30, fontWeight: 600 }}>
-            {siteConfig.name}
+        <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
+          {/* ImageResponse supports data URLs for local SVG brand assets. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={markSrc} alt="" width={72} height={72} />
+          <div style={{ display: "flex", fontSize: 42, fontWeight: 800, letterSpacing: "-0.05em" }}>
+            <span>Aura</span><span style={{ color: "#c9dc83" }}>Bio</span>
           </div>
         </div>
 
@@ -62,7 +52,7 @@ export default function OpenGraphImage() {
             style={{
               display: "flex",
               fontSize: 30,
-              color: "#a1a1aa",
+              color: "#e2ead9",
               maxWidth: 900,
             }}
           >
@@ -75,7 +65,7 @@ export default function OpenGraphImage() {
             display: "flex",
             justifyContent: "space-between",
             fontSize: 22,
-            color: "#a1a1aa",
+            color: "#c9dc83",
           }}
         >
           <div>{siteConfig.profileDomain}</div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import Link from "next/link";
 import { Check, CircleNotch as Loader2 } from "@phosphor-icons/react/ssr";
 
@@ -20,6 +20,7 @@ import {
   THEMES,
   THEME_LABELS,
   USERNAME_MAX_LENGTH,
+  validateUsername,
 } from "@/lib/username";
 import { profileHost } from "@/lib/urls";
 import { templateOnboardingHref } from "@/lib/template-intent";
@@ -52,6 +53,15 @@ export function OnboardingForm({
     initialOnboardingState,
   );
   const [values, setValues] = useState<Values>(initialValues);
+  useEffect(() => {
+    if (initialValues.username) return;
+    const requested = sessionStorage.getItem("aurabio:requested-handle");
+    if (requested && !validateUsername(requested)) {
+      sessionStorage.removeItem("aurabio:requested-handle");
+      const timer = window.setTimeout(() => setValues((current) => ({ ...current, username: requested })), 0);
+      return () => window.clearTimeout(timer);
+    }
+  }, [initialValues.username]);
   const [usernameCheck, setUsernameCheck] = useState<{
     checking: boolean;
     available: boolean | null;

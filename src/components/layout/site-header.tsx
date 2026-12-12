@@ -1,22 +1,20 @@
 import Link from "next/link";
-import { Suspense } from "react";
-import { ArrowUpRight } from "@phosphor-icons/react/ssr";
-import { Show, SignInButton, SignUpButton, UserButton } from "@clerk/nextjs";
+import { CaretDown } from "@phosphor-icons/react/ssr";
 
+import { HeaderAccount } from "@/components/layout/header-account";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { Logo } from "@/components/shared/logo";
-import { buttonVariants } from "@/components/ui/button";
 import { siteConfig } from "@/config/site";
-import { cn } from "@/lib/utils";
 
-const [, create] = siteConfig.account;
+const primary = siteConfig.nav.filter((item) => ["Explore", "Templates", "Pricing"].includes(item.label));
+const secondary = siteConfig.nav.filter((item) => !primary.includes(item));
 
 export function SiteHeader() {
   return (
-    <header className="site-chrome sticky top-0 z-50 px-2.5 pt-3 sm:px-4 sm:pt-4 lg:px-[4vw]">
+    <header className="site-chrome sticky top-0 z-50 border-b border-[#e8e5df] bg-[#f8f7f3]/95 backdrop-blur-sm">
       <div
         data-hero-intro="nav"
-        className="mx-auto flex h-14 w-full items-center justify-between gap-4 rounded-2xl border border-border bg-background px-3 shadow-sm sm:px-4 lg:bg-background/90 lg:backdrop-blur-md"
+        className="mx-auto grid h-16 w-full max-w-[1720px] grid-cols-[1fr_auto] items-center gap-4 px-5 sm:px-8 lg:grid-cols-[1fr_auto_1fr] lg:px-[4vw]"
       >
         <Link
           href="/"
@@ -27,74 +25,33 @@ export function SiteHeader() {
         </Link>
 
         <nav aria-label="Primary" className="hidden lg:block">
-          <ul className="flex items-center gap-7">
-            {siteConfig.nav.map((item) => (
+          <ul className="flex items-center gap-8">
+            {primary.map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className="text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  className="text-sm font-semibold text-[#45424b] transition-colors hover:text-[#397c24] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 >
                   {item.label}
                 </Link>
               </li>
             ))}
+            <li className="relative">
+              <details className="group">
+                <summary className="flex cursor-pointer list-none items-center gap-1 text-sm font-medium text-[#45424b] transition-colors hover:text-[#397c24] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [&::-webkit-details-marker]:hidden">More <CaretDown size={14} aria-hidden="true" /></summary>
+                <ul className="absolute top-8 left-0 min-w-40 rounded-lg border border-[#e8e5df] bg-white p-1.5 shadow-lg">
+                  {secondary.map((item) => <li key={item.href}><Link href={item.href} className="block rounded-md px-3 py-2 text-sm text-[#45424b] hover:bg-[#f5f1fa] focus-visible:ring-2 focus-visible:ring-ring">{item.label}</Link></li>)}
+                </ul>
+              </details>
+            </li>
           </ul>
         </nav>
 
-        <div className="flex items-center gap-2 sm:gap-4">
-          <Suspense fallback={<SignedOutFallback />}>
-            <Show when="signed-out">
-              <SignInButton mode="redirect">
-                <button
-                  type="button"
-                  className="hidden text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none lg:inline-flex"
-                >
-                  Sign in
-                </button>
-              </SignInButton>
-              <SignUpButton mode="redirect">
-                <button
-                  type="button"
-                  className={cn(
-                    buttonVariants({ size: "sm" }),
-                    "hidden h-9 rounded-lg bg-foreground px-4 text-background hover:bg-foreground/90 lg:inline-flex",
-                  )}
-                >
-                  {create.label}
-                  <ArrowUpRight aria-hidden="true" />
-                </button>
-              </SignUpButton>
-            </Show>
-            <Show when="signed-in">
-              <UserButton />
-            </Show>
-          </Suspense>
+        <div className="flex items-center justify-end gap-2 sm:gap-4">
+          <HeaderAccount />
           <MobileNav />
         </div>
       </div>
     </header>
-  );
-}
-
-function SignedOutFallback() {
-  return (
-    <>
-      <Link
-        href="/login"
-        className="hidden text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none lg:inline-flex"
-      >
-        Sign in
-      </Link>
-      <Link
-        href="/create"
-        className={cn(
-          buttonVariants({ size: "sm" }),
-          "hidden h-9 rounded-lg bg-foreground px-4 text-background hover:bg-foreground/90 lg:inline-flex",
-        )}
-      >
-        {create.label}
-        <ArrowUpRight aria-hidden="true" />
-      </Link>
-    </>
   );
 }

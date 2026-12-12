@@ -1,131 +1,96 @@
 "use client";
 
-import { ArrowSquareOut, Check, Cursor, LinkSimple, LockKey, Palette, Rows, TextAlignLeft } from "@phosphor-icons/react/ssr";
-import { useEffect, useRef, useState, type AnimationEvent } from "react";
+import Image from "next/image";
+import { ArrowRight, Check, LinkSimple, Palette, Rows, TextAlignLeft } from "@phosphor-icons/react/ssr";
+import { useEffect, useRef, useState } from "react";
 
-import { profileAddress, profileHost } from "@/lib/urls";
+import { Logo } from "@/components/shared/logo";
+import { profileHost, profileUrl } from "@/lib/urls";
 
-const handle = "yourname";
-const steps = [
-  { title: "Claim it", description: "Get your unique AuraBio link in seconds.", animation: "how-type" },
-  { title: "Tune it", description: "Customize your page, layout and content your way.", animation: "how-editor-cursor" },
-  { title: "Send it", description: "Share it anywhere and let people find everything you do.", animation: "how-share-cursor" },
-] as const;
+const exampleHandle = "yourname";
+const themes = [
+  { name: "Forest", color: "#287e20" },
+  { name: "Lime", color: "#b5d566" },
+  { name: "Sage", color: "#9caf81" },
+];
 
-function ClaimDemo() {
-  return (
-    <div className="how-browser">
-      <div className="how-browser__toolbar"><i /><i /><i /></div>
-      <div className="how-browser__address">
-        <LockKey size={14} weight="bold" />
-        <span>{profileHost}/</span>
-        <span className="how-browser__handle">{handle}</span>
-        <i className="how-browser__caret" />
-      </div>
-    </div>
-  );
+function ClaimDemo({ started }: { started: boolean }) {
+  return <div className="how-browser" aria-label={`Illustrative address: ${profileHost}/${exampleHandle}`}>
+    <div className="how-browser__toolbar"><span /><span /><span /></div>
+    <div className="how-browser__address"><Logo showWordmark={false} /><strong>{profileHost}/</strong><span className={started ? "how-browser__handle is-typing" : "how-browser__handle"}>{exampleHandle}</span><Check className="how-browser__check" size={18} weight="bold" aria-hidden="true" /></div>
+  </div>;
 }
 
-function TuneDemo() {
-  return (
-    <div className="how-editor">
-      <div className="how-editor__menu">
-        <span className="how-editor__option"><Palette size={14} />Appearance</span>
-        <span className="how-editor__option"><Rows size={14} />Layout</span>
-        <span className="how-editor__option"><TextAlignLeft size={14} />Content</span>
-        <Cursor className="how-editor__cursor" size={21} weight="fill" />
-      </div>
-      <div className="how-editor__preview">
-        <div className="how-editor__identity">
-          <span className="how-editor__avatar">Y</span>
-          <span>Your name</span>
-        </div>
-        <span className="how-editor__profile-link"><LinkSimple size={10} />Portfolio</span>
-      </div>
+function TuneDemo({ started }: { started: boolean }) {
+  const [theme, setTheme] = useState(0);
+  const [showBlock, setShowBlock] = useState(false);
+  const timers = useRef<number[]>([]);
+  useEffect(() => {
+    if (!started || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    timers.current = [
+      window.setTimeout(() => setTheme(1), 1800),
+      window.setTimeout(() => setShowBlock(true), 2500),
+    ];
+    return () => timers.current.forEach(window.clearTimeout);
+  }, [started]);
+
+  function selectTheme(index: number) {
+    timers.current.forEach(window.clearTimeout);
+    setTheme(index);
+    setShowBlock(true);
+  }
+  return <div className="how-editor" aria-label="Miniature AuraBio editor preview">
+    <div className="how-editor__tools" aria-hidden="true"><span><Palette size={17} /></span><span><Rows size={17} /></span><span><TextAlignLeft size={17} /></span></div>
+    <div className="how-editor__preview" style={{ "--preview-green": themes[theme].color } as React.CSSProperties}>
+      <div className="how-editor__banner"><Image src="/hero/landscape.webp" alt="" fill sizes="220px" loading="lazy" /></div>
+      <div className="how-editor__avatar" aria-hidden="true">Y</div>
+      <span className="how-editor__name">Your name</span>
+      <span className="how-editor__content">Portfolio</span>
+      <span className={`how-editor__content how-editor__content--new${showBlock ? " is-shown" : ""}`}>Latest work</span>
     </div>
-  );
+    <div className="how-editor__swatches" aria-label="Try a profile color">
+      {themes.map((option, index) => <button key={option.name} type="button" aria-label={`Use ${option.name} color`} aria-pressed={theme === index} onClick={() => selectTheme(index)} style={{ "--swatch-color": option.color } as React.CSSProperties} />)}
+    </div>
+  </div>;
 }
 
-function SendDemo() {
-  return (
-    <div className="how-share">
-      <div className="how-share__address"><LinkSimple size={15} /><span>{profileAddress(handle)}</span></div>
-      <div className="how-share__action">
-        <span className="how-share__ready"><ArrowSquareOut size={15} />Share</span>
-        <span className="how-share__copied"><Check size={15} weight="bold" />Link copied</span>
-        <Cursor className="how-share__cursor" size={23} weight="fill" />
-      </div>
-    </div>
-  );
+function ShareDemo({ started }: { started: boolean }) {
+  const [status, setStatus] = useState("");
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(profileUrl("luna"));
+      setStatus("Example link copied");
+    } catch {
+      setStatus("Copy unavailable");
+    }
+  }
+  return <div className="how-share">
+    <button type="button" className={started ? "how-share__action is-ready" : "how-share__action"} onClick={copy}><LinkSimple size={25} weight="bold" aria-hidden="true" />Share your link</button>
+    <span className="how-share__hint">{profileHost}/luna</span>
+    <span className="how-share__status" aria-live="polite">{status || (started ? "Ready to share" : "")}</span>
+  </div>;
 }
-
-const demos = [ClaimDemo, TuneDemo, SendDemo];
 
 export function HowItWorksDemos() {
   const root = useRef<HTMLOListElement>(null);
-  const [stage, setStage] = useState(0);
-  const [visible, setVisible] = useState<number[]>([]);
-  const [motion, setMotion] = useState(false);
-  const [foreground, setForeground] = useState(true);
-
+  const [started, setStarted] = useState(false);
   useEffect(() => {
-    const list = root.current;
-    if (!list) return;
-    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const syncMotion = () => setMotion(!preference.matches);
-    const syncVisibility = () => setForeground(!document.hidden);
-    syncMotion();
-    syncVisibility();
-    preference.addEventListener("change", syncMotion);
-    document.addEventListener("visibilitychange", syncVisibility);
-
-    const observer = new IntersectionObserver((entries) => {
-      setVisible((current) => {
-        const next = new Set(current);
-        for (const entry of entries) {
-          const index = Number((entry.target as HTMLElement).dataset.demo);
-          if (entry.isIntersecting && entry.intersectionRatio >= 0.5) next.add(index);
-          else next.delete(index);
-        }
-        return Array.from(next);
-      });
-    }, { threshold: 0.5 });
-
-    list.querySelectorAll("[data-demo]").forEach((panel) => observer.observe(panel));
-    return () => {
+    const element = root.current;
+    if (!element) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      setStarted(true);
       observer.disconnect();
-      preference.removeEventListener("change", syncMotion);
-      document.removeEventListener("visibilitychange", syncVisibility);
-    };
+    }, { threshold: .25 });
+    observer.observe(element);
+    return () => observer.disconnect();
   }, []);
 
-  function advance(event: AnimationEvent<HTMLDivElement>, index: number) {
-    if (index === stage && event.animationName === steps[index].animation) {
-      setStage((current) => (current + 1) % steps.length);
-    }
-  }
-
-  return (
-    <ol className="how-steps__list" ref={root}>
-      {steps.map((step, index) => {
-        const Demo = demos[index];
-        return (
-          <li key={step.title}>
-            <div
-              className="how-demo"
-              aria-hidden="true"
-              data-demo={index}
-              data-active={motion && stage === index}
-              data-playing={foreground && visible.includes(index)}
-              onAnimationEnd={(event) => advance(event, index)}
-            >
-              <Demo />
-            </div>
-            <h3><span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>{step.title}</h3>
-            <p>{step.description}</p>
-          </li>
-        );
-      })}
-    </ol>
-  );
+  return <ol className="how-steps__list" ref={root} data-started={started}>
+    <li className="how-step"><div className="how-step__heading"><span className="how-step__number">1</span><h3>Claim it</h3></div><ClaimDemo started={started} /><p>Get your unique AuraBio link in seconds.</p></li>
+    <li className="how-step"><div className="how-step__heading"><span className="how-step__number">2</span><h3>Tune it</h3></div><TuneDemo started={started} /><p>Customize your page, layout and content your way.</p></li>
+    <li className="how-step"><div className="how-step__heading"><span className="how-step__number">3</span><h3>Share it</h3></div><ShareDemo started={started} /><p>Use it everywhere and let people find everything you do.</p></li>
+    <ArrowRight className="how-steps__arrow how-steps__arrow--one" aria-hidden="true" />
+    <ArrowRight className="how-steps__arrow how-steps__arrow--two" aria-hidden="true" />
+  </ol>;
 }
