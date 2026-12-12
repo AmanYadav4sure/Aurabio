@@ -115,7 +115,8 @@ URLs are the canonical form today.
 - `GET /robots.txt` disallows private areas and names the sitemap.
 - `GET /sitemap.xml` includes static routes and published profile URLs.
 - A published profile has a self-referencing canonical, absolute OG image and
-  one `ProfilePage` JSON-LD block; an unknown handle is 404/noindex.
+  one `ProfilePage` JSON-LD block; an unknown handle is HTTP 200 with a 404 page
+  and `noindex` (soft 404).
 - Sign-up → onboarding → editor → publish → public page → sign-out on the real
   production Clerk instance (needs a test account).
 - Upload avatar/banner, verify the image renders through `/api/media`.

@@ -65,7 +65,8 @@ Preview deployment: `https://aurabio-89peudav0-tentorproduction.vercel.app`
 
 - [x] Canonical URLs, sitemap and hardened robots on production.
 - [x] Published profile emits `ProfilePage`/`Person` JSON-LD and is indexable;
-      missing/unpublished profiles are 404/noindex.
+      missing/unpublished profiles render a 404 page with `noindex`.
+      Unknown handles return HTTP 200 (soft 404) — documented as a limitation.
 - [ ] Manual screen-reader/keyboard certification and Lighthouse — not run.
       No accessibility score is claimed.
 
