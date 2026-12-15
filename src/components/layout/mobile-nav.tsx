@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, List as Menu } from "@phosphor-icons/react/ssr";
 import { SignInButton, SignUpButton, UserButton, useAuth } from "@clerk/nextjs";
@@ -20,8 +21,17 @@ import { cn } from "@/lib/utils";
 const [, create] = siteConfig.account;
 
 export function MobileNav() {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const { isLoaded, isSignedIn } = useAuth();
+
+  useEffect(() => {
+    if (!open) return;
+    const desktop = window.matchMedia("(min-width: 64rem)");
+    const onResize = () => { if (desktop.matches) setOpen(false); };
+    desktop.addEventListener("change", onResize);
+    return () => desktop.removeEventListener("change", onResize);
+  }, [open]);
 
   const close = () => setOpen(false);
 
@@ -53,12 +63,13 @@ export function MobileNav() {
           </SheetDescription>
         </SheetHeader>
 
-        <nav aria-label="Mobile" className="flex-1 overflow-y-auto px-4">
+        <nav aria-label="Mobile" className="site-mobile-nav flex-1 overflow-y-auto px-4">
           <ul className="border-t border-border">
             {siteConfig.nav.map((item) => (
               <li key={item.href} className="border-b border-border">
                 <Link
                   href={item.href}
+                  aria-current={pathname === item.href ? "page" : undefined}
                   onClick={close}
                   className="flex min-h-16 items-center justify-between gap-4 font-display text-3xl tracking-[-0.02em] transition-colors hover:text-foreground/65 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 >
@@ -72,13 +83,13 @@ export function MobileNav() {
           <p className="mt-8 font-mono text-[9px] tracking-[0.2em] text-muted-foreground uppercase">
             Resources
           </p>
-          <ul className="mt-3 flex flex-col gap-3">
+          <ul className="mt-3 flex flex-col">
             {siteConfig.resources.map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
                   onClick={close}
-                  className="text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  className="flex min-h-11 items-center text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                 >
                   {item.label}
                 </Link>

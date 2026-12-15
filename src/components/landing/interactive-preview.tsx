@@ -7,16 +7,16 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 import { Container } from "@/components/layout/container";
 import { MusicPlayer } from "@/components/profile/music-player";
-import { SocialPlatformIcon } from "@/components/profile/social-platform-icon";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { featureDemoProfile as profile, featureDemoSocials, featureDemoTrack } from "./features-demo-data";
+import { DeveloperProfile } from "./developer-profile";
+import { featureDemoTrack } from "./features-demo-data";
 
 const finishes = [
-  { name: "Silver", accent: "#e5e5ea", surface: "#23222c" },
-  { name: "Bone", accent: "#f5f0e6", surface: "#312938" },
-  { name: "Graphite", accent: "#a9a1ba", surface: "#16151c" },
-  { name: "Ash", accent: "#b7adca", surface: "#363045" },
+  { name: "Bone", accent: "#f8f8df", surface: "#f8f8df", ink: "#141710" },
+  { name: "Silver", accent: "#d5dce4", surface: "#e1e7ed", ink: "#172130" },
+  { name: "Graphite", accent: "#acb4b1", surface: "#18211f", ink: "#f8faf6" },
+  { name: "Ash", accent: "#a5a0ad", surface: "#48454f", ink: "#fffaf5" },
 ] as const;
 
 export function InteractivePreview() {
@@ -61,25 +61,17 @@ export function InteractivePreview() {
             </Link>
           </div>
 
-          <div className="features-preview__stage" data-finish={finish.name} style={{ "--demo-accent": finish.accent, "--demo-surface": finish.surface } as CSSProperties}>
-            <article className="features-preview__profile" aria-label="Luna Reyes demo profile">
-              <span className="features-preview__avatar" aria-hidden="true">{profile.initials}</span>
-              <h3>{profile.name}</h3>
-              <p className="features-preview__handle">@{profile.handle}</p>
-              {showBio && <p className="features-preview__bio">{profile.bio}</p>}
-              <div className="features-preview__socials" aria-hidden="true">
-                {featureDemoSocials.map(({ platform }) => <span key={platform}><SocialPlatformIcon platform={platform} className="size-3.5" /></span>)}
-              </div>
-              <ul className="features-preview__links">
-                {profile.links.map((link) => <li key={link.label}>{link.label}</li>)}
-              </ul>
-              <AnimatePresence initial={false}>
-                {showMusic && (
-                  <motion.div key="music" className="features-preview__music" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: reduced ? 0 : 0.2 }}>
-                    <MusicPlayer config={featureDemoTrack} accent={finish.accent} demo="preview" />
-                  </motion.div>
-                )}
-              </AnimatePresence>
+          <div className="features-preview__stage" data-finish={finish.name} style={{ "--demo-ink": finish.ink, "--demo-surface": finish.surface } as CSSProperties}>
+            <article className="features-preview__profile" aria-label="@zyrox demo profile">
+              <DeveloperProfile showBio={showBio}>
+                <AnimatePresence initial={false}>
+                  {showMusic && (
+                    <motion.div key="music" className="features-preview__music" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: reduced ? 0 : 0.2 }}>
+                      <MusicPlayer config={featureDemoTrack} accent={finish.accent} demo="preview" />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </DeveloperProfile>
             </article>
           </div>
         </div>
