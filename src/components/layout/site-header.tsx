@@ -1,6 +1,7 @@
 "use client";
 
 import { Menu } from "@base-ui/react/menu";
+import { Suspense } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { CaretDown } from "@phosphor-icons/react/ssr";
@@ -15,7 +16,18 @@ const primary = siteConfig.nav.filter((item) => ["Explore", "Templates", "Pricin
 const secondary = siteConfig.nav.filter((item) => !primary.includes(item));
 
 export function SiteHeader() {
-  const pathname = usePathname();
+  return (
+    <Suspense fallback={<SiteHeaderContent />}>
+      <PathAwareSiteHeader />
+    </Suspense>
+  );
+}
+
+function PathAwareSiteHeader() {
+  return <SiteHeaderContent pathname={usePathname()} />;
+}
+
+function SiteHeaderContent({ pathname }: { pathname?: string }) {
   return (
     <header data-home={pathname === "/" || undefined} className="site-chrome site-header sticky top-0 z-50">
       <div
@@ -76,8 +88,12 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center justify-end gap-2 sm:gap-4">
-          <HeaderAccount />
-          <MobileNav />
+          {pathname !== undefined && (
+            <>
+              <HeaderAccount />
+              <MobileNav />
+            </>
+          )}
         </div>
       </div>
     </header>
