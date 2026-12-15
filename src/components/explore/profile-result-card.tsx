@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, Eye, SealCheck } from "@phosphor-icons/react/ssr";
+import { ArrowUpRight, Eye } from "@phosphor-icons/react/ssr";
 
 import { categoryLabel, type ProfileCategory } from "@/lib/profile-document";
 import type { PublicProfileListItem } from "@/lib/services/profile-service";
@@ -10,18 +10,24 @@ export function ProfileResultCard({ profile }: { profile: PublicProfileListItem 
 
   return (
     <article className="explore-card">
+      <div className={`explore-card__banner explore-card__banner--${profile.category || "other"}`}>
+        {profile.bannerUrl && (
+          // Banner hosts are provided by profile owners and may be outside configured image domains.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={profile.bannerUrl} alt="" loading="lazy" />
+        )}
+      </div>
       <div className="explore-card__identity">
-        {profile.avatarUrl ? (
+        <Link href={profilePath(profile.username)} aria-label={`Open ${name}'s profile`} className="explore-card__avatar-link">{profile.avatarUrl ? (
           // Avatars can be hosted by profile owners on arbitrary image domains.
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={profile.avatarUrl} alt="" width={56} height={56} loading="lazy" className="explore-card__avatar" />
+          <img src={profile.avatarUrl} alt="" width={68} height={68} loading="lazy" className="explore-card__avatar" />
         ) : (
           <span aria-hidden="true" className="explore-card__avatar">{name.trim().charAt(0).toUpperCase()}</span>
-        )}
+        )}</Link>
         <div className="explore-card__name">
           <h2>
-            <span>{name}</span>
-            {profile.isFeatured && <SealCheck size={16} aria-label="Featured" />}
+            <Link href={profilePath(profile.username)}>{name}</Link>
           </h2>
           <p>@{profile.username}</p>
         </div>

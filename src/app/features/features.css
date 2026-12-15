@@ -10,13 +10,6 @@
   font-family: var(--font-geist-sans), sans-serif;
 }
 
-body:has(.features-page) .site-chrome nav[aria-label="Primary"] a[href="/features"],
-body:has(.features-page) nav[aria-label="Mobile"] a[href="/features"] {
-  color: #174d16;
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: .6em;
-}
 
 body:has(.features-page) .site-footer__main { border-top: 1px solid #dfe5d0; }
 body:has(.features-page) .site-footer__landscape { background-position: center bottom; }

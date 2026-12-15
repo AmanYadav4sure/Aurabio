@@ -215,3 +215,32 @@
   border-radius: 0;
   padding-inline: 0;
 }
+
+/* Landscape presets keep uploaded banners and backgrounds in control. */
+[data-template-style="summit"] { --design-cover: url('/hero/mountain.webp') center 55% / cover; }
+[data-template-style="backstage"] {
+  --design-cover: url('/hero/musician.webp') center 42% / cover;
+  --profile-align: flex-start;
+  --profile-text-align: left;
+}
+[data-template-style="canyon"] { --design-cover: url('/hero/canyon.webp') center 42% / cover; }
+
+[data-template-version="2"]:is([data-template-style="summit"], [data-template-style="backstage"], [data-template-style="canyon"]) {
+  --design-cover-height: 11rem;
+  --design-portrait: 5.5rem;
+  --design-name: 2.2rem;
+  --design-name-weight: 800;
+  --design-radius: 1rem;
+  --design-rule: color-mix(in srgb, currentColor 14%, transparent);
+
+  &[data-compact-profile] { --design-cover-height: 7.25rem; --design-portrait: 4rem; }
+  &[data-template-cover] .profile-template-content { padding-top: 0; }
+  &[data-template-cover] .profile-template-header { padding-top: calc(var(--design-cover-height) - var(--design-portrait) / 2); }
+  & .profile-template-content::before { border-radius: 1rem 1rem 0 0; }
+  & .profile-template-header > .profile-template-avatar { outline: 3px solid #fffef4; background: #f4f3e6; color: #182413; }
+  & .profile-template-header [class*="social-layout-"] { color: inherit; }
+  & .profile-template-header [class*="social-layout-"] li > :is(a, span) { border-radius: 50%; }
+  & .profile-template-section h2 { font-weight: 650; }
+  &[data-compact-profile] .profile-template-section { padding: .52rem .8rem; }
+  &[data-compact-profile] .profile-template-section h2 { font-size: .8rem; }
+}

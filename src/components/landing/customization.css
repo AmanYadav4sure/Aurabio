@@ -30,15 +30,6 @@
   white-space: nowrap;
 }
 
-.template-studio__heading em::after {
-  content: "";
-  position: absolute;
-  inset: auto 3% -.035em 2%;
-  height: .12em;
-  border-top: .037em solid #9e7bfb;
-  border-radius: 50%;
-  transform: rotate(-2deg);
-}
 
 .template-studio__heading > p {
   margin-top: .9rem;

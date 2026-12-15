@@ -2,7 +2,7 @@
 
 import { MagnifyingGlass, X } from "@phosphor-icons/react/ssr";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export function ExploreSearch({
   query, category, sort, clearHref,
@@ -16,6 +16,19 @@ export function ExploreSearch({
   const input = useRef<HTMLInputElement>(null);
   const router = useRouter();
 
+  useEffect(() => {
+    const next = text.trim().replace(/^@/, "");
+    if (next === query) return;
+    const timer = window.setTimeout(() => {
+      const params = new URLSearchParams();
+      if (next) params.set("q", next);
+      if (category) params.set("category", category);
+      if (sort === "popular") params.set("sort", sort);
+      router.replace(params.size ? `/explore?${params}` : "/explore", { scroll: false });
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [text, query, category, sort, router]);
+
   return (
     <form action="/explore" method="get" role="search" className="explore-search">
       <button type="submit" aria-label="Search profiles"><MagnifyingGlass size={19} aria-hidden="true" /></button>
@@ -28,7 +41,7 @@ export function ExploreSearch({
         value={text}
         onChange={(event) => setText(event.target.value)}
         maxLength={60}
-        placeholder="Search name or handle"
+        placeholder="Search name or handle..."
       />
       {text && (
         <button type="button" aria-label="Clear search" onClick={() => {

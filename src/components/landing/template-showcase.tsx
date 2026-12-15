@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } 
 import { PROFILE_TEMPLATES, TEMPLATE_AUDIENCES, type TemplateAudience, type TemplateDefinition } from "@/lib/profile-document";
 import { templateEditorHref } from "@/lib/template-intent";
 import { featureDemoTrack } from "./features-demo-data";
-import { templateDemo } from "./template-demo";
+import { heroTemplateDemo, templateDemo } from "./template-demo";
 
 import "./template-showcase.css";
 
@@ -20,9 +20,12 @@ const exampleByTemplate = {
   "void-bloom": 0, "solar-flare": 0, "chrome-orbit": 1, "electric-storm": 4,
   "minimal-dark": 2, "neon-cyber": 0, developer: 2, "creative-designer": 3,
   "content-creator": 0, gaming: 1, "glass-profile": 2, "elegant-minimal": 3,
-} satisfies Record<TemplateDefinition["id"], number>;
+} as const;
 
 function createTemplatePreview(template: TemplateDefinition) {
+  if (template.id === "summit" || template.id === "backstage" || template.id === "canyon") {
+    return heroTemplateDemo(template.id);
+  }
   const preview = templateDemo(exampleByTemplate[template.id], template.id, 2);
   return {
     ...preview,
@@ -35,11 +38,13 @@ function createTemplatePreview(template: TemplateDefinition) {
   };
 }
 
-const previews = new Map(PROFILE_TEMPLATES.map((template) => [template.id, createTemplatePreview(template)]));
+const featured = ["summit", "backstage", "canyon"];
+const catalog = [...PROFILE_TEMPLATES].sort((a, b) => Number(featured.includes(b.id)) - Number(featured.includes(a.id)));
+const previews = new Map(catalog.map((template) => [template.id, createTemplatePreview(template)]));
 
 const TemplateCard = memo(function TemplateCard({ template }: { template: TemplateDefinition }) {
   const visual = useRef<HTMLDivElement>(null);
-  const near = useInView(visual, { once: true, margin: "260px" });
+  const near = useInView(visual, { once: true, margin: "650px" });
   const reduce = useReducedMotion();
   const [mobile, setMobile] = useState(false);
   const document = previews.get(template.id)!;
@@ -83,7 +88,7 @@ const TemplateCard = memo(function TemplateCard({ template }: { template: Templa
 export function TemplateShowcase() {
   const [category, setCategory] = useState<TemplateAudience | "All">("All");
   const reduce = useReducedMotion();
-  const filtered = category === "All" ? PROFILE_TEMPLATES : PROFILE_TEMPLATES.filter((template) => template.audience === category);
+  const filtered = category === "All" ? catalog : catalog.filter((template) => template.audience === category);
 
   return (
     <section id="gallery" aria-labelledby="template-catalog-heading" className="templates-section templates-market">

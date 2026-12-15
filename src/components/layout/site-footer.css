@@ -4,7 +4,7 @@
   background: #f8f8ef;
   color: #141710;
 }
-.site-footer__container { position: relative; z-index: 1; max-width: 1440px; padding-inline: clamp(20px, 3vw, 44px); }
+.site-footer__container { position: relative; z-index: 1; padding-inline: clamp(20px, 4vw, 80px); }
 .site-footer__main {
   display: grid;
   grid-template-columns: minmax(0, 1.45fr) repeat(3, minmax(0, .78fr)) minmax(0, 1.6fr);
@@ -75,7 +75,13 @@
 .site-footer__bottom p { margin: 0; }
 .site-footer__bottom nav { display: flex; flex-wrap: wrap; gap: 28px; }
 .site-footer__bottom a { font-size: 14px; }
-.site-footer__landscape { display: block; width: 100%; height: clamp(70px, 7vw, 100px); }
+.site-footer__landscape {
+  display: block;
+  width: 100%;
+  height: clamp(130px, 12vw, 200px);
+  background: url('/explore/footer-hills.webp') center 62% / cover no-repeat;
+  mask-image: linear-gradient(to bottom, transparent, #000 28%);
+}
 
 @media (prefers-reduced-motion: no-preference) {
   [data-footer-entered="true"] .site-footer__brand { animation: footer-enter 420ms cubic-bezier(.22,1,.36,1) both; }
@@ -102,7 +108,7 @@
   .site-footer__cta { grid-column: 1 / -1; padding-top: 26px; border-top: 1px solid #d1dabc; }
   .site-footer__bottom { align-items: flex-start; flex-direction: column; gap: 6px; padding-top: 20px; }
   .site-footer__bottom nav { gap: 20px; }
-  .site-footer__landscape { height: 58px; }
+  .site-footer__landscape { height: 170px; }
 }
 @media (max-width: 360px) {
   .site-footer__container { padding-inline: 16px; }

@@ -191,9 +191,13 @@ export function DepthCarousel({
     const width = coverflowWidthRef.current;
     const compact = cfg.coverflow && width > 0 && width < 620;
     const wide = cfg.coverflow && (width === 0 || width >= 850);
-    const spread = cfg.coverflow
-      ? compact ? width * 0.63 : wide ? cfg.spread : Math.min(cfg.spread, width * 0.235)
-      : cfg.spread;
+    let spread = cfg.spread;
+    if (cfg.coverflow) {
+      // Leave a gutter even when the single neighboring card is partially visible.
+      if (cfg.visibleCards === 1) spread = Math.min(cfg.spread, width * .76 + 24);
+      else if (compact) spread = width * .63;
+      else if (!wide) spread = Math.min(cfg.spread, width * .235);
+    }
     const visible = cfg.coverflow && !wide ? 1 : cfg.visibleCards;
 
     for (let i = 0; i < n; i++) {

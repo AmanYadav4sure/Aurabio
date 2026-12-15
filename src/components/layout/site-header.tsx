@@ -17,7 +17,7 @@ const secondary = siteConfig.nav.filter((item) => !primary.includes(item));
 export function SiteHeader() {
   const pathname = usePathname();
   return (
-    <header className="site-chrome site-header sticky top-0 z-50">
+    <header data-home={pathname === "/" || undefined} className="site-chrome site-header sticky top-0 z-50">
       <div
         data-hero-intro="nav"
         className="site-header__inner mx-auto grid w-full grid-cols-[1fr_auto] items-center gap-4 lg:grid-cols-[1fr_auto_1fr]"

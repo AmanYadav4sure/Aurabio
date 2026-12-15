@@ -55,7 +55,7 @@ export function FAQ() {
           <h2 id="faq-heading">
             <span>Frequently</span>
             <span>asked</span>
-            <span><em>questions.<svg viewBox="0 0 280 18" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 13C84-2 189-1 276 12" /></svg></em></span>
+            <span><em>questions.</em></span>
           </h2>
           <p>Everything you need to know about AuraBio, in one place.</p>
         </header>

@@ -39,6 +39,9 @@ export const TEMPLATE_PRESETS = [
   "solar-flare",
   "chrome-orbit",
   "electric-storm",
+  "summit",
+  "backstage",
+  "canyon",
 ] as const;
 export type TemplatePreset = (typeof TEMPLATE_PRESETS)[number];
 
@@ -352,6 +355,33 @@ export const PROFILE_TEMPLATES: TemplateDefinition[] = [
       backgroundColor: "#f9f2e8", gradientFrom: "#f9f2e8", gradientTo: "#eee3d3", overlayOpacity: 0,
       accent: "#70563c", textColor: "#2b241d", font: "serif", layout: "vertical", socialLayout: "vertical",
       cardOpacity: 0.88, effects: { grain: true, glow: false },
+    },
+  },
+  {
+    id: "summit", name: "Summit", audience: "Developer",
+    description: "A mountain skyline, a circular portrait and room for your projects.",
+    design: { backgroundColor: "#f8f8df", textColor: "#141710", accent: "#387c2a" },
+    theme: {
+      templateStyle: "summit", preset: "paper", background: "paper", backgroundKind: "solid",
+      font: "sans", layout: "vertical", socialLayout: "horizontal", cardOpacity: .85, overlayOpacity: 0,
+    },
+  },
+  {
+    id: "backstage", name: "Backstage", audience: "Creator",
+    description: "A red stage portrait and deep green links for releases and shows.",
+    design: { backgroundColor: "#0c1d10", textColor: "#fffaf0", accent: "#ffc18d" },
+    theme: {
+      templateStyle: "backstage", preset: "noir", background: "noir", backgroundKind: "solid",
+      font: "sans", layout: "vertical", socialLayout: "horizontal", cardOpacity: .74, overlayOpacity: 0,
+    },
+  },
+  {
+    id: "canyon", name: "Canyon", audience: "Artist",
+    description: "Desert rock, warm paper and a quiet frame for your portfolio.",
+    design: { backgroundColor: "#fff4de", textColor: "#332617", accent: "#96461e" },
+    theme: {
+      templateStyle: "canyon", preset: "paper", background: "paper", backgroundKind: "solid",
+      font: "sans", layout: "vertical", socialLayout: "horizontal", cardOpacity: .8, overlayOpacity: 0,
     },
   },
 ];

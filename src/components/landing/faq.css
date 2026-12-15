@@ -26,18 +26,6 @@
 }
 .landing-faq__heading h2 span { display: block; }
 .landing-faq__heading em { position: relative; color: #174d16; font-style: normal; white-space: nowrap; }
-.landing-faq__heading em svg {
-  position: absolute;
-  top: calc(100% - 2px);
-  left: 3%;
-  width: 96%;
-  height: 16px;
-  overflow: visible;
-  fill: none;
-  stroke: #174d16;
-  stroke-width: 4;
-  stroke-linecap: round;
-}
 .landing-faq__heading p {
   max-width: 380px;
   margin: 38px 0 0;
@@ -108,10 +96,8 @@
   .landing-faq[data-entered="true"] .landing-faq__heading h2 { animation: faq-enter 550ms var(--faq-ease) both; }
   .landing-faq[data-entered="true"] .landing-faq__heading p { animation: faq-enter 550ms 80ms var(--faq-ease) both; }
   .landing-faq[data-entered="true"] .landing-faq__item { animation: faq-enter 520ms var(--faq-ease) both; animation-delay: calc(var(--faq-index) * 65ms); }
-  .landing-faq[data-entered="true"] .landing-faq__heading em svg path { animation: faq-underline 550ms 190ms var(--faq-ease) both; }
 }
 @keyframes faq-enter { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes faq-underline { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
 
 @media (max-width: 1100px) {
   .landing-faq__layout { gap: 48px; }

@@ -55,9 +55,14 @@ export function OnboardingForm({
   const [values, setValues] = useState<Values>(initialValues);
   useEffect(() => {
     if (initialValues.username) return;
-    const requested = sessionStorage.getItem("aurabio:requested-handle");
+    let requested: string | null;
+    try {
+      requested = sessionStorage.getItem("aurabio:requested-handle");
+      if (requested) sessionStorage.removeItem("aurabio:requested-handle");
+    } catch {
+      return; // A blocked storage API should not stop manual onboarding.
+    }
     if (requested && !validateUsername(requested)) {
-      sessionStorage.removeItem("aurabio:requested-handle");
       const timer = window.setTimeout(() => setValues((current) => ({ ...current, username: requested })), 0);
       return () => window.clearTimeout(timer);
     }

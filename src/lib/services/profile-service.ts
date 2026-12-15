@@ -586,6 +586,7 @@ export type PublicProfileListItem = {
   bio: string;
   category: string;
   avatarUrl: string;
+  bannerUrl: string;
   isFeatured: boolean;
   publishedAt: string | null;
   views: number;
@@ -643,7 +644,7 @@ export async function listPublicProfiles(options: {
   const order =
     sort === "popular"
       ? "views desc, p.published_at desc nulls last"
-      : "p.is_featured desc, p.published_at desc nulls last";
+      : "p.published_at desc nulls last, p.is_featured desc";
 
   try {
     const sql = getSql();
@@ -658,7 +659,7 @@ export async function listPublicProfiles(options: {
     const offset = (safePage - 1) * perPage;
 
     const rows = (await sql.query(
-      `select p.username, p.display_name, p.bio, p.category, p.avatar_url,
+      `select p.username, p.display_name, p.bio, p.category, p.avatar_url, p.banner_url,
               p.is_featured, p.published_at,
               coalesce((select sum(pa.views) from profile_analytics pa where pa.profile_id = p.id), 0)::int as views
          from profiles p
@@ -675,6 +676,7 @@ export async function listPublicProfiles(options: {
         bio: String(row.bio ?? ""),
         category: String(row.category ?? ""),
         avatarUrl: String(row.avatar_url ?? ""),
+        bannerUrl: String(row.banner_url ?? ""),
         isFeatured: Boolean(row.is_featured),
         publishedAt: row.published_at ? String(row.published_at) : null,
         views: Number(row.views ?? 0),

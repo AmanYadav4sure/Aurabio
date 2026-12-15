@@ -3,7 +3,6 @@
 .how-steps__heading { text-align: center; }
 .how-steps__heading h2 { margin: 0; font-family: var(--font-bricolage-grotesque), sans-serif; font-size: clamp(42px, 4.4vw, 76px); font-weight: 800; letter-spacing: -.065em; line-height: 1.08; }
 .how-steps__heading em { position: relative; color: #174d16; font-style: normal; white-space: nowrap; }
-.how-steps__heading em::after { content: ""; position: absolute; bottom: -9px; left: 3%; width: 96%; height: 8px; border-top: 4px solid #174d16; border-radius: 50%; transform: rotate(-2deg); }
 .how-steps__heading p { margin: 18px auto 0; color: #52584d; font-size: clamp(17px, 1.25vw, 20px); line-height: 1.45; letter-spacing: -.025em; }
 .how-steps__list { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(26px, 3.8vw, 60px); margin: 62px 0 0; padding: 0; list-style: none; }
 .how-step { min-width: 0; min-height: 340px; display: flex; flex-direction: column; padding: clamp(24px, 2.25vw, 32px); border: 1px solid #cedbb5; border-radius: 24px; background: #eef3df; box-shadow: 0 8px 17px #425d1d12; transition: transform .28s cubic-bezier(.22,1,.36,1), border-color .28s, box-shadow .28s; }

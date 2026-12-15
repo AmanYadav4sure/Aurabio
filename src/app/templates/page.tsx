@@ -3,13 +3,11 @@ import Link from "next/link";
 import { ArrowRight } from "@phosphor-icons/react/ssr";
 
 import { Customization } from "@/components/landing/customization";
-import { featureDemoTrack } from "@/components/landing/features-demo-data";
-import { HeroScene } from "@/components/landing/hero-scene";
+import { templateEditorHref } from "@/lib/template-intent";
 import { HomeFinalCta } from "@/components/landing/home-final-cta";
 import { ProfileExamples } from "@/components/landing/profile-examples";
-import { TemplateGallery } from "@/components/landing/template-gallery";
 import { TemplateShowcase } from "@/components/landing/template-showcase";
-import { templateDemo } from "@/components/landing/template-demo";
+import { heroTemplateDemo } from "@/components/landing/template-demo";
 import { Container } from "@/components/layout/container";
 import { ProfileRenderer } from "@/components/profile/profile-renderer";
 import { buttonVariants } from "@/components/ui/button";
@@ -38,18 +36,17 @@ export default function TemplatesPage() {
             </div>
           </div>
           <div className="templates-intro__art">
-            <HeroScene variant="cta">
-              <div className="home-cta__tile-float templates-intro__sample templates-intro__sample--back" inert aria-hidden="true">
-                <ProfileRenderer document={templateDemo(3, "elegant-minimal")} interactive={false} compact className="templates-hero__folio" />
-              </div>
-              <div className="home-cta__tile-float templates-intro__sample templates-intro__sample--front">
-                <ProfileRenderer document={templateDemo()} interactive={false} compact previewTrackSource={featureDemoTrack.url} className="templates-hero__record" />
-              </div>
-            </HeroScene>
+            {(["summit", "canyon"] as const).map((id) => (
+              <article key={id} className="template-hero-card">
+                <div inert aria-hidden="true">
+                  <ProfileRenderer document={heroTemplateDemo(id)} interactive={false} compact />
+                </div>
+                <Link href={templateEditorHref(id)} prefetch={false}>Use {id === "summit" ? "Summit" : "Canyon"} <ArrowRight size={16} aria-hidden="true" /></Link>
+              </article>
+            ))}
           </div>
         </Container>
       </section>
-      <TemplateGallery />
       <TemplateShowcase />
       <Customization />
       <ProfileExamples />

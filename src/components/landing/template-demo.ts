@@ -3,7 +3,27 @@ import { applyTemplate, createEmptyProfileDocument, type TemplatePreset } from "
 import { featureDemoTrack } from "./features-demo-data";
 
 const appearances = ["void-bloom", "chrome-orbit", "developer", "creative-designer", "electric-storm"] satisfies TemplatePreset[];
-const portraits = ["/avatars/pfp-3.jpg", "/avatars/pfp-2.png", "", "", "/avatars/pfp-4.png"];
+const portraits = ["/hero/showcase-luna.webp", "/hero/showcase-kai.webp", "/hero/creator.webp", "/hero/photographer.webp", "/hero/developer.webp"];
+const heroExamples = {
+  summit: { handle: "zyrox", image: "developer", bio: "Developer · Creator · Tech", links: ["My Projects", "YouTube", "Blog"] },
+  backstage: { handle: "noxvale", image: "musician", bio: "Musician", links: ["Latest Release", "Spotify", "Apple Music"] },
+  canyon: { handle: "elara", image: "photographer", bio: "Photographer", links: ["Portfolio", "Instagram", "Prints"] },
+};
+
+export function heroTemplateDemo(id: keyof typeof heroExamples) {
+  const example = heroExamples[id];
+  const demo = templateDemo(0, id, 2);
+  return {
+    ...demo,
+    username: "",
+    displayName: "@" + example.handle,
+    avatarUrl: "/hero/" + example.image + ".webp",
+    bio: example.bio,
+    sections: demo.sections.map((section, index) => ({ ...section, title: example.links[index], body: "" })),
+    widgets: [],
+  };
+}
+
 const socialExamples = [
   ["instagram", "https://www.instagram.com/"],
   ["github", "https://github.com/"],

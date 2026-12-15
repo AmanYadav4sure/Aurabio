@@ -43,6 +43,5 @@ export function HeroVisual() {
         <div className="hero-profile__photo-grid"><Image src="/hero/canyon.webp" alt="" width={96} height={83} /><Image src="/hero/photographer.webp" alt="" width={96} height={83} /></div>
       </div>
     </div>
-    <svg className="hero-art__sparks" viewBox="0 0 70 70" aria-hidden="true"><path d="M12 6 8 33M40 9 27 35M64 29 39 40" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" /></svg>
   </div>;
 }

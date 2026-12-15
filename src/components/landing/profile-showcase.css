@@ -2,7 +2,6 @@
 .profile-showcase__heading { max-width: 900px; margin: 0 auto; text-align: center; }
 .profile-showcase__heading h2 { margin: 0; font-family: var(--font-bricolage-grotesque), sans-serif; font-size: clamp(44px, 4.5vw, 76px); font-weight: 800; line-height: 1.05; letter-spacing: -.06em; }
 .profile-showcase__heading em { position: relative; color: #174d16; font-style: normal; white-space: nowrap; }
-.profile-showcase__heading em::after { content: ""; position: absolute; bottom: -8px; left: 3%; width: 96%; height: 7px; border-top: 3px solid #174d16; border-radius: 50%; transform: rotate(-2deg); }
 .profile-showcase__heading p { max-width: 760px; margin: 14px auto 0; color: #52584d; font-size: clamp(17px, 1.2vw, 20px); font-weight: 550; line-height: 1.48; letter-spacing: -.025em; }
 .profile-showcase__composition { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 22%) minmax(0, 56%) minmax(0, 22%); align-items: center; width: min(100%, 1600px); margin: 42px auto 0; }
 .profile-showcase__features { display: grid; align-content: center; min-width: 0; }
@@ -51,13 +50,14 @@
 .showcase-card--cream .showcase-card__link > svg { color: #267c25; }
 .showcase-card--forest .showcase-card__link { background: #19412a; border: 1px solid #2e5134; }
 .showcase-card__hills { position: absolute; bottom: 0; left: 0; width: 100%; height: 43px; }
-.showcase-carousel__controls { position: relative; z-index: 5; display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: -20px; }
-.showcase-carousel__controls > button { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid #dae3c6; border-radius: 50%; background: #f8f8ef; color: #174d16; cursor: pointer; }
+.showcase-carousel__controls { position: relative; z-index: 5; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: -20px; }
+.showcase-carousel__controls > button { display: grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px; border: 1px solid #dae3c6; border-radius: 50%; background: #f8f8ef; color: #174d16; cursor: pointer; }
 .showcase-carousel__controls > button:hover { background: #e8efd4; }
 .showcase-carousel__controls > button svg { width: 18px; }
-.showcase-carousel__dots { display: flex; gap: 8px; align-items: center; }
-.showcase-carousel__dots button { width: 16px; height: 16px; border: 0; border-radius: 50%; background: #dfeacb; cursor: pointer; transition: background-color .2s ease, transform .2s ease; }
-.showcase-carousel__dots button.is-active { background: #176020; transform: scale(1.12); }
+.showcase-carousel__dots { display: flex; gap: 2px; align-items: center; }
+.showcase-carousel__dots button { display: grid; place-items: center; width: clamp(24px, 8vw, 32px); height: 44px; padding: 0; border: 0; border-radius: 6px; background: transparent; cursor: pointer; }
+.showcase-carousel__dots button::before { content: ""; width: 16px; height: 16px; border-radius: 50%; border: 1px solid #748766; background: #dfeacb; transition: background-color .2s ease, transform .2s ease; }
+.showcase-carousel__dots button.is-active::before { background: #176020; border-color: #176020; transform: scale(1.12); }
 .showcase-carousel button:focus-visible { outline: 3px solid #176020; outline-offset: 3px; }
 .profile-showcase__hills { position: absolute; z-index: 0; bottom: 0; left: 0; width: 100%; height: 90px; pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) {
@@ -114,5 +114,5 @@
   .showcase-carousel__item[data-position="right"] { transform: translateX(calc(-50% + 158px)) translateY(30px) rotate(7deg) scale(.75); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .showcase-carousel__item, .showcase-carousel__dots button, .profile-showcase__icon { transition: none; }
+  .showcase-carousel__item, .showcase-carousel__dots button::before, .profile-showcase__icon { transition: none; }
 }

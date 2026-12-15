@@ -1,63 +1,42 @@
 .leaderboard-page {
-  --leaderboard-ink: #1d1828;
-  --leaderboard-muted: #5d556b;
-  --leaderboard-accent: #6941ee;
-  --leaderboard-rule: #e7e0ef;
-  margin-top: -4.5rem;
-  padding-block: 4.5rem clamp(3rem, 7vw, 6rem);
+  --leaderboard-ink: #141710;
+  --leaderboard-muted: #52594c;
+  --leaderboard-accent: #167c20;
+  --leaderboard-rule: #dfe5d0;
+  --header-height: 94px;
+  --section-gap: clamp(2.35rem, 5vw, 4.25rem);
+  margin-top: calc(-1 * var(--header-height));
+  padding-bottom: var(--section-gap);
   overflow: clip;
-  background: radial-gradient(ellipse at 50% 0%, #eee7fa88, transparent 39rem), #fbf9fd;
+  background: #f8f8ef;
   color: var(--leaderboard-ink);
   font-family: var(--font-geist-sans), sans-serif;
 }
 
-body:has(.leaderboard-page) .site-chrome > div { background: #fcfafe; backdrop-filter: none; }
-body:has(.leaderboard-page) :is(nav[aria-label="Primary"], nav[aria-label="Mobile"]) a[href="/leaderboard"] {
-  color: #5634cb;
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: .6em;
+body:has(.leaderboard-page) .site-footer__main { border-top: 1px solid #dfe5d0; }
+body:has(.leaderboard-page) .site-footer__landscape { background-position: center bottom; }
+@media (max-width: 700px) {
+  .leaderboard-page { --header-height: 70px; }
 }
 
 .leaderboard-hero {
   position: relative;
   isolation: isolate;
-  padding-block: clamp(2.7rem, 6vw, 5rem) clamp(1.9rem, 4.5vw, 3.65rem);
+  padding-top: calc(var(--header-height) + clamp(2.65rem, 5vw, 4.5rem));
+  padding-bottom: var(--section-gap);
   text-align: center;
 }
-.leaderboard-hero::before, .leaderboard-hero::after {
+.leaderboard-hero::before {
+  content: "";
   position: absolute;
   z-index: -1;
-  top: 27%;
-  width: clamp(12rem, 34vw, 32rem);
-  height: clamp(6rem, 10vw, 9rem);
-  border: clamp(.8rem, 2vw, 1.85rem) solid #c8ace753;
-  border-top-color: transparent;
-  border-radius: 50%;
+  inset: 0;
+  background: url('/explore/quiet-mountains.webp') center bottom / cover no-repeat;
+  mask-image: linear-gradient(to bottom, #000 0% 78%, transparent 100%);
   pointer-events: none;
-  content: "";
-}
-.leaderboard-hero::before {
-  left: -7vw;
-  transform: rotate(15deg);
-  mask-image: linear-gradient(90deg, #000 38%, transparent 95%);
-}
-.leaderboard-hero::after {
-  right: -7vw;
-  transform: rotate(-15deg);
-  mask-image: linear-gradient(270deg, #000 38%, transparent 95%);
 }
 .leaderboard-hero h1 { font-size: clamp(2.6rem, 6.2vw, 5.2rem); font-weight: 690; line-height: .99; letter-spacing: -.073em; }
 .leaderboard-hero em { position: relative; color: var(--leaderboard-accent); font-style: normal; white-space: nowrap; }
-.leaderboard-hero em::after {
-  position: absolute;
-  inset: auto 3% -.045em 2%;
-  height: .12em;
-  border-top: .036em solid #9670f0;
-  border-radius: 50%;
-  transform: rotate(-2deg);
-  content: "";
-}
 .leaderboard-hero p {
   max-width: 31rem;
   margin: 1.35rem auto 0;
@@ -73,8 +52,8 @@ body:has(.leaderboard-page) :is(nav[aria-label="Primary"], nav[aria-label="Mobil
   overflow: hidden;
   border: 1px solid var(--leaderboard-rule);
   border-radius: 1.15rem;
-  background: #fff;
-  box-shadow: 0 16px 25px -23px #2e174f75, 0 3px 7px -6px #40304440;
+  background: #fffef6;
+  box-shadow: 0 16px 25px -23px #26472875, 0 3px 7px -6px #26472838;
 }
 .leaderboard-board__heading {
   padding: clamp(1rem, 2.3vw, 1.45rem);
@@ -89,15 +68,15 @@ body:has(.leaderboard-page) :is(nav[aria-label="Primary"], nav[aria-label="Mobil
 .leaderboard-board table { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: left; }
 .leaderboard-board table :is(th, td) {
   padding: .62rem clamp(.65rem, 2.2vw, 1.35rem);
-  border-bottom: 1px solid #eee8f4;
+  border-bottom: 1px solid #e3eadb;
   overflow-wrap: anywhere;
 }
 .leaderboard-board table thead th { color: var(--leaderboard-muted); font-size: .77rem; font-weight: 630; }
 .leaderboard-board table :is(th, td):first-child { width: clamp(3.1rem, 10vw, 6.25rem); text-align: center; }
 .leaderboard-board table :is(th, td):last-child {
   width: clamp(4.5rem, 20vw, 9rem);
-  background: #f4eefb;
-  color: #3c2857;
+  background: #eaf2e3;
+  color: #123e20;
   text-align: right;
 }
 .leaderboard-board tbody tr:last-child > * { border-bottom: 0; }
@@ -107,13 +86,13 @@ body:has(.leaderboard-page) :is(nav[aria-label="Primary"], nav[aria-label="Mobil
   min-height: 1.95rem;
   place-items: center;
   border-radius: .54rem;
-  background: #f1eaf7;
-  color: #563781;
+  background: #eaf2e3;
+  color: #174d16;
   font-size: .8rem;
   font-variant-numeric: tabular-nums;
   font-weight: 680;
 }
-.leaderboard-board tr[data-podium="true"] .leaderboard-rank { background: #272034; color: #faf6ff; }
+.leaderboard-board tr[data-podium="true"] .leaderboard-rank { background: #174d16; color: #f7fbf0; }
 .leaderboard-profile {
   display: flex;
   align-items: center;
@@ -132,24 +111,22 @@ body:has(.leaderboard-page) :is(nav[aria-label="Primary"], nav[aria-label="Mobil
   aspect-ratio: 1;
   flex: none;
   place-items: center;
-  border: 1px solid #e9dff2;
+  border: 1px solid #dce5d1;
   border-radius: 50%;
-  background: #f5f0f9;
-  color: #61447d;
+  background: #edf5e5;
+  color: #315d32;
   font-size: .75rem;
 }
-.leaderboard-profile svg { margin-left: auto; flex: none; color: #694b8a; }
+.leaderboard-profile svg { margin-left: auto; flex: none; color: #315d32; }
 .leaderboard-profile:hover .leaderboard-profile__identity > span:first-child { text-decoration: underline; text-underline-offset: .17em; }
-.leaderboard-page a:focus-visible { outline: 2px solid #8b61e8; outline-offset: 2px; }
+.leaderboard-page a:focus-visible { outline: 2px solid #26743a; outline-offset: 2px; }
 .leaderboard-views { font-size: clamp(.8rem, 1.4vw, .99rem); font-variant-numeric: tabular-nums; font-weight: 650; }
 .leaderboard-empty { display: grid; justify-items: center; gap: 1rem; padding: 2.35rem 1rem; color: var(--leaderboard-muted); text-align: center; }
 
 @media (hover: hover) {
-  .leaderboard-board tbody tr:hover { background: #fbf8fe; }
+  .leaderboard-board tbody tr:hover { background: #f1f6e9; }
 }
 @media (max-width: 510px) {
-  .leaderboard-hero::before { left: -9rem; }
-  .leaderboard-hero::after { right: -9rem; }
   .leaderboard-board table :is(th, td) { padding-inline: .5rem; }
   .leaderboard-profile__initial { display: none; }
 }
