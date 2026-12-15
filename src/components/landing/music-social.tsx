@@ -13,7 +13,7 @@ export function MusicSocial() {
         </header>
         <div className="features-media">
           <div className="features-media__player">
-            <MusicPlayer config={featureDemoTrack} accent="#eee5ff" demo="showcase" />
+            <MusicPlayer config={featureDemoTrack} accent="#d6edca" demo="showcase" />
           </div>
           <ul className="features-media__socials" aria-label="Demo social handles">
             {featureDemoSocials.map(({ platform, name, handle }) => (
