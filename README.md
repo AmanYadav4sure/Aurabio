@@ -3,7 +3,7 @@
 aurabio is a customizable personal profile platform: one URL for your links,
 media, music and identity. This milestone ships the public landing page, the
 design system and the application shell. Accounts, profile editing, dashboards
-and persistence are intentionally out of scope for now.
+and persistence are intentionally out of scope for now. 
 
 ## Stack
 
