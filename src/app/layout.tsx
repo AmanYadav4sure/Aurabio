@@ -105,6 +105,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       className={`${geistSans.variable} ${geistMono.variable} ${spaceGrotesk.variable} ${instrumentSerif.variable} ${bricolageGrotesque.variable}`}
     >
       <body className="flex min-h-dvh flex-col bg-background text-foreground antialiased">

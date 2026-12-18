@@ -36,22 +36,22 @@ export function MediaLibrary({ assets }: { assets: MediaAsset[] }) {
   return (
     <div className="space-y-6">
       <header>
-        <p className="font-mono text-[10px] tracking-[0.18em] text-white/40 uppercase">Your assets</p>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-white md:text-3xl">Media library</h1>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-white/55">
+        <p className="font-mono text-[10px] tracking-[0.18em] text-[#52604e] uppercase">Your assets</p>
+        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-[#141710] md:text-3xl">Media library</h1>
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-[#52604e]">
           Upload images, audio, and background video. Copy a file URL or choose it in the editor.
         </p>
       </header>
 
-      <section className="rounded-2xl border border-white/10 bg-white/[0.025] p-5">
-        <h2 className="text-sm font-medium text-white">Add a file</h2>
+      <section className="rounded-2xl border border-[#dce5d1] bg-[#fffef6] p-5">
+        <h2 className="text-sm font-medium text-[#141710]">Add a file</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]">
-          <label className="space-y-2 text-xs text-white/60">
+          <label className="space-y-2 text-xs text-[#52604e]">
             <span>File purpose</span>
             <select
               value={kind}
               onChange={(event) => { setKind(event.target.value as MediaUploadKind); setLatest(""); }}
-              className="h-10 w-full rounded-lg border border-white/12 bg-[#18181b] px-3 text-sm text-white outline-none focus:border-white/35"
+              className="h-10 w-full rounded-lg border border-[#dce5d1] bg-[#fffef6] px-3 text-sm text-[#141710] outline-none focus:border-[#26743a]/35"
             >
               {MEDIA_UPLOAD_KINDS.map((value) => <option key={value} value={value}>{LABELS[value]}</option>)}
             </select>
@@ -64,16 +64,16 @@ export function MediaLibrary({ assets }: { assets: MediaAsset[] }) {
             onChange={(url) => { setLatest(url); if (url) router.refresh(); }}
           />
         </div>
-        <p className="mt-3 text-xs text-white/40">{MEDIA_UPLOAD_META[kind].hint}</p>
+        <p className="mt-3 text-xs text-[#52604e]">{MEDIA_UPLOAD_META[kind].hint}</p>
       </section>
 
       <section>
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-sm font-medium text-white">Recent uploads</h2>
-          <span className="font-mono text-[11px] text-white/40">{assets.length} shown</span>
+          <h2 className="text-sm font-medium text-[#141710]">Recent uploads</h2>
+          <span className="font-mono text-[11px] text-[#52604e]">{assets.length} shown</span>
         </div>
         {assets.length === 0 ? (
-          <p className="mt-3 rounded-2xl border border-white/10 bg-white/[0.025] p-8 text-sm text-white/50">
+          <p className="mt-3 rounded-2xl border border-[#dce5d1] bg-[#fffef6] p-8 text-sm text-[#52604e]">
             No uploads yet. Add one above, then place it in your <Link href="/dashboard/editor" className="underline underline-offset-4">profile editor</Link>.
           </p>
         ) : (
@@ -82,8 +82,8 @@ export function MediaLibrary({ assets }: { assets: MediaAsset[] }) {
               const url = `/api/media/${asset.storage_key}`;
               const category = asset.mime_type?.startsWith("audio/") ? "audio" : asset.mime_type?.startsWith("video/") ? "video" : "image";
               return (
-                <article key={asset.id} className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.025]">
-                  <div className="grid h-36 place-items-center bg-black/30 text-white/40">
+                <article key={asset.id} className="overflow-hidden rounded-2xl border border-[#dce5d1] bg-[#fffef6]">
+                  <div className="grid h-36 place-items-center bg-[#e9f2df] text-[#52604e]">
                     {category === "image" ? (
                       // Uploaded files use the authenticated media proxy and need no remote loader.
                       // eslint-disable-next-line @next/next/no-img-element
@@ -96,18 +96,18 @@ export function MediaLibrary({ assets }: { assets: MediaAsset[] }) {
                   </div>
                   <div className="space-y-2 p-4">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1 text-xs text-white/75">
+                      <span className="inline-flex items-center gap-1 text-xs text-[#354b34]">
                         {category === "image" ? <ImageIcon className="size-3.5" aria-hidden="true" /> : null}
                         {LABELS[asset.kind] ?? asset.kind}
                       </span>
-                      <span className="font-mono text-[10px] text-white/35">
+                      <span className="font-mono text-[10px] text-[#62705e]">
                         {asset.byte_size ? `${(Number(asset.byte_size) / 1024 / 1024).toFixed(1)} MB` : ""}
                       </span>
                     </div>
                     <button
                       type="button"
                       onClick={() => void copy(url)}
-                      className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-lg border border-white/12 text-xs text-white/70 hover:bg-white/[0.06]"
+                      className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-lg border border-[#dce5d1] text-xs text-[#354b34] hover:bg-[#e9f2df]"
                     >
                       {copied === url ? <Check className="size-3.5" aria-hidden="true" /> : <Copy className="size-3.5" aria-hidden="true" />}
                       {copied === url ? "Copied URL" : "Copy URL"}

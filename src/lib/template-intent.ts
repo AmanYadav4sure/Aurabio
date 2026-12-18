@@ -31,3 +31,20 @@ export function templateReturnPath(value: string | null) {
     return undefined;
   }
 }
+
+/** Account creation always enters onboarding, even when Clerk receives a
+ * dashboard redirect_url from a template or a protected route. */
+export function signUpOnboardingPath(value: string | null) {
+  if (!value) return "/onboarding";
+  try {
+    const url = new URL(value, "https://aurabio.app");
+    const template = url.pathname === "/dashboard/templates"
+      ? templateFromRequest(url.searchParams.get("use"))
+      : url.pathname === "/onboarding"
+        ? templateFromRequest(url.searchParams.get("template"))
+        : undefined;
+    return templateOnboardingHref(template);
+  } catch {
+    return "/onboarding";
+  }
+}

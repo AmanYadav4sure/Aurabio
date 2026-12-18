@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { SignUp } from "@clerk/nextjs";
 
 import { AuthSkeleton } from "@/components/auth/auth-skeleton";
 import { TemplateAuthLink } from "@/components/auth/template-auth-link";
+import { SignUpForm } from "@/components/auth/sign-up-form";
 
 export const metadata: Metadata = {
   title: "Create your page",
@@ -28,7 +28,7 @@ export default function SignUpPage() {
 
         <div className="mt-8">
           <Suspense fallback={<AuthSkeleton />}>
-            <SignUp fallbackRedirectUrl="/onboarding" signInUrl="/sign-in" />
+            <SignUpForm />
           </Suspense>
         </div>
       </div>

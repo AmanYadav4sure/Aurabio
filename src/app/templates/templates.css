@@ -274,6 +274,7 @@
   transition: transform .22s ease;
 }
 .template-hero-card:nth-child(2) { margin-top: 3rem; }
+.template-hero-card__image { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: #e7eddf; }
 .template-hero-card > a {
   display: flex;
   align-items: center;

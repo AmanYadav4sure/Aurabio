@@ -1,0 +1,62 @@
+[data-dashboard-shell] {
+  --workspace-ink: #141710;
+  --workspace-muted: #52604e;
+  --workspace-border: #dce5d1;
+  --workspace-nav: #354b34;
+  --workspace-hover: #e9f2df;
+  min-height: 100dvh;
+  color: var(--workspace-ink);
+  background: #f8f8ef url("/explore/quiet-mountains.webp") center top / 100% auto no-repeat;
+}
+
+[data-dashboard-shell] > div { max-width: 1920px; }
+[data-dashboard-shell] aside {
+  border-color: var(--workspace-border);
+  background: #fffef6dc;
+}
+[data-dashboard-shell] aside nav h2 { color: #587456; }
+[data-dashboard-shell] footer { color: #5d6d59; opacity: 1; }
+[data-dashboard-shell] > div > div > div > header h1 {
+  font-family: var(--font-bricolage-grotesque), sans-serif;
+  letter-spacing: -.045em;
+}
+[data-dashboard-shell] [class*="bg-[#fffef6]"] {
+  box-shadow: 0 14px 32px -29px #1e4b2380;
+}
+
+/* Shared form controls are also used by the separate dark editor. */
+[data-dashboard-shell] :is(input, textarea, select) {
+  border-color: #cbd9c1;
+  background-color: #fffef6;
+  color: #141710;
+}
+[data-dashboard-shell] :is(input, textarea)::placeholder { color: #71806c; }
+[data-dashboard-shell] label[class*="text-white/"] { color: #354b34; }
+[data-dashboard-shell] button[class*="text-white/"] { color: #354b34; }
+[data-dashboard-shell] [data-dashboard-control][class*="bg-white/"] {
+  border-color: #dce5d1;
+  background: #f3f7ed;
+}
+[data-dashboard-shell] [data-dashboard-control] [class*="text-white/"] { color: #52604e; }
+[data-dashboard-shell] [data-dashboard-control] [class*="border-white/"] { border-color: #dce5d1; }
+[data-dashboard-shell] [data-dashboard-control] [class*="bg-white/"] { background: #f3f7ed; }
+[data-dashboard-shell] :is(p, span)[class*="text-red-300"] { color: #a93434; }
+[data-dashboard-shell] :is(p, span)[class*="text-emerald-300"] { color: #216b2b; }
+[data-dashboard-shell] button[class*="bg-white"]:not([role="switch"]) {
+  background: #e0edc9;
+  color: #174d16;
+}
+[data-dashboard-shell] button[role="switch"][aria-checked="true"] { background: #26743a; }
+[data-dashboard-shell] button[role="switch"][aria-checked="true"] span { background: #fffef6; }
+[data-dashboard-shell] :is(a, button, input, select, textarea):focus-visible { outline-color: #26743a; }
+
+@media (max-width: 700px) {
+  [data-dashboard-shell] { background-size: auto 400px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-dashboard-shell] *, [data-dashboard-shell] *::before, [data-dashboard-shell] *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

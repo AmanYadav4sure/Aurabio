@@ -341,7 +341,7 @@ export function EditorShell({
   const deviceWidth = state.device === "desktop" ? "max-w-[48rem]" : "max-w-[24rem]";
 
   return (
-    <div className="flex h-[calc(100dvh-4rem)] min-h-[32rem] min-w-0 flex-col overflow-hidden bg-[#0a0a0b] text-white">
+    <div className="flex h-[calc(100dvh-4rem)] min-h-[32rem] min-w-0 flex-col overflow-hidden bg-[#102417] text-white">
       <header className="flex flex-col gap-2 border-b border-white/8 px-3 py-2 sm:flex-row sm:items-center sm:justify-between sm:px-4 sm:py-3">
         <div className="flex min-w-0 items-center gap-3">
           <h1 className="text-sm font-medium">Editor</h1>
@@ -396,7 +396,7 @@ export function EditorShell({
           <button
             type="button"
             onClick={() => void save()}
-            className="rounded-md border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/15"
+            className="rounded-md border border-[#b8d7ac] bg-[#e0edc9] px-3 py-1.5 text-xs font-medium text-[#174d16] transition-colors hover:bg-[#f3f8e9]"
           >
             Save now
           </button>
@@ -425,7 +425,7 @@ export function EditorShell({
             onClick={() => setMobileView(view)}
             className={cn(
               "min-h-10 rounded-lg text-sm font-medium",
-              mobileView === view ? "bg-white/15 text-white" : "text-white/55",
+              mobileView === view ? "bg-[#e0edc9] text-[#174d16]" : "text-white/70",
             )}
           >
             {view === "edit" ? "Customize" : "Preview"}
@@ -461,7 +461,7 @@ export function EditorShell({
                 className={cn(
                   "flex items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition-colors",
                   state.panel === panel
-                    ? "bg-white/10 text-white"
+                    ? "bg-[#e0edc9] text-[#174d16]"
                     : "text-white/60 hover:bg-white/[0.04] hover:text-white",
                 )}
               >

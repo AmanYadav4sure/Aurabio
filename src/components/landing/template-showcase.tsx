@@ -1,15 +1,17 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight, Desktop, DeviceMobile } from "@phosphor-icons/react/ssr";
-import { LayoutGroup, motion, useInView, useReducedMotion } from "motion/react";
-import { memo, useRef, useState } from "react";
+import { LayoutGroup, motion, useReducedMotion } from "motion/react";
+import { memo, useState } from "react";
 
 import { Container } from "@/components/layout/container";
 import { ProfileRenderer } from "@/components/profile/profile-renderer";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { PROFILE_TEMPLATES, TEMPLATE_AUDIENCES, type TemplateAudience, type TemplateDefinition } from "@/lib/profile-document";
 import { templateEditorHref } from "@/lib/template-intent";
+import { templateArtwork } from "@/lib/template-artwork";
 import { featureDemoTrack } from "./features-demo-data";
 import { heroTemplateDemo, templateDemo } from "./template-demo";
 
@@ -43,8 +45,6 @@ const catalog = [...PROFILE_TEMPLATES].sort((a, b) => Number(featured.includes(b
 const previews = new Map(catalog.map((template) => [template.id, createTemplatePreview(template)]));
 
 const TemplateCard = memo(function TemplateCard({ template }: { template: TemplateDefinition }) {
-  const visual = useRef<HTMLDivElement>(null);
-  const near = useInView(visual, { once: true, margin: "650px" });
   const reduce = useReducedMotion();
   const [mobile, setMobile] = useState(false);
   const document = previews.get(template.id)!;
@@ -52,8 +52,8 @@ const TemplateCard = memo(function TemplateCard({ template }: { template: Templa
 
   return (
     <li className="templates-card">
-      <div ref={visual} className="templates-card__visual" style={{ backgroundColor: document.theme.backgroundColor }} aria-hidden="true" inert>
-        {near && <ProfileRenderer document={document} interactive={false} compact className="templates-card__profile" />}
+      <div className="templates-card__visual" aria-hidden="true">
+        <Image src={templateArtwork[template.id]} alt="" fill sizes="(max-width: 590px) 100vw, (max-width: 880px) 50vw, (max-width: 1100px) 33vw, 25vw" className="templates-card__artwork" />
       </div>
       <div className="templates-card__details">
         <h3>{template.name}</h3>

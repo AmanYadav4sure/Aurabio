@@ -47,21 +47,21 @@ function BreakdownList({
   const max = Math.max(1, ...rows.map((row) => row.views));
 
   return (
-    <div className="rounded-2xl border border-white/8 bg-white/[0.025] p-5">
-      <h2 className="text-sm font-medium text-white">{title}</h2>
+    <div className="rounded-2xl border border-[#dce5d1] bg-[#fffef6] p-5">
+      <h2 className="text-sm font-medium text-[#141710]">{title}</h2>
       {rows.length === 0 ? (
-        <p className="mt-2 text-xs text-white/40">{note}</p>
+        <p className="mt-2 text-xs text-[#52604e]">{note}</p>
       ) : (
         <ul className="mt-3 space-y-2">
           {rows.map((row) => (
             <li key={row.label}>
               <div className="flex items-center justify-between gap-3 text-xs">
-                <span className="text-white/65">{labelFor(kind, row.label)}</span>
-                <span className="font-mono text-white/45">{row.views}</span>
+                <span className="text-[#354b34]">{labelFor(kind, row.label)}</span>
+                <span className="font-mono text-[#52604e]">{row.views}</span>
               </div>
-              <div className="mt-1 h-1 overflow-hidden rounded-full bg-white/8">
+              <div className="mt-1 h-1 overflow-hidden rounded-full bg-[#e9f2df]">
                 <div
-                  className="h-full rounded-full bg-white/50"
+                  className="h-full rounded-full bg-[#4b9148]"
                   style={{ width: `${Math.round((row.views / max) * 100)}%` }}
                 />
               </div>
@@ -90,13 +90,13 @@ export default async function AnalyticsPage() {
   return (
     <div className="space-y-6">
       <header>
-        <p className="font-mono text-[10px] tracking-[0.18em] text-white/40 uppercase">
+        <p className="font-mono text-[10px] tracking-[0.18em] text-[#52604e] uppercase">
           Analytics
         </p>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-white md:text-3xl">
+        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-[#141710] md:text-3xl">
           Profile analytics
         </h1>
-        <p className="mt-1 text-sm text-white/55">
+        <p className="mt-1 text-sm text-[#52604e]">
           Counted once per visitor session on your public page. Only daily
           totals and coarse categories are stored — no IP addresses or raw URLs.
         </p>
@@ -111,27 +111,27 @@ export default async function AnalyticsPage() {
         ].map((item) => (
           <div
             key={item.label}
-            className="rounded-2xl border border-white/8 bg-white/[0.025] p-4"
+            className="rounded-2xl border border-[#dce5d1] bg-[#fffef6] p-4"
           >
-            <p className="font-mono text-[10px] tracking-[0.16em] text-white/40 uppercase">
+            <p className="font-mono text-[10px] tracking-[0.16em] text-[#52604e] uppercase">
               {item.label}
             </p>
-            <p className="mt-2 text-2xl font-semibold text-white">
+            <p className="mt-2 text-2xl font-semibold text-[#141710]">
               {item.value.toLocaleString()}
             </p>
           </div>
         ))}
       </section>
 
-      <section className="rounded-2xl border border-white/8 bg-white/[0.025] p-5">
+      <section className="rounded-2xl border border-[#dce5d1] bg-[#fffef6] p-5">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-sm font-medium text-white">Views, last 30 days</h2>
-          <span className="font-mono text-[10px] text-white/35">
+          <h2 className="text-sm font-medium text-[#141710]">Views, last 30 days</h2>
+          <span className="font-mono text-[10px] text-[#62705e]">
             {chartDays.length} {chartDays.length === 1 ? "day" : "days"} recorded
           </span>
         </div>
         {chartDays.length === 0 ? (
-          <p className="mt-3 text-xs text-white/40">
+          <p className="mt-3 text-xs text-[#52604e]">
             No views recorded yet. Publish your profile and share the link — this
             chart fills in from real visits only.
           </p>
@@ -141,14 +141,14 @@ export default async function AnalyticsPage() {
               <div
                 key={day.day}
                 title={`${day.day}: ${day.views}`}
-                className="flex-1 rounded-t-sm bg-white/45 transition-colors hover:bg-white/70"
+                className="flex-1 rounded-t-sm bg-[#76a56d] transition-colors hover:bg-[#26743a]"
                 style={{ height: `${Math.max(4, (day.views / maxDay) * 100)}%` }}
               />
             ))}
           </div>
         )}
         {chartDays.length > 0 ? (
-          <div className="mt-2 flex justify-between font-mono text-[10px] text-white/30">
+          <div className="mt-2 flex justify-between font-mono text-[10px] text-[#62705e]">
             <span>{chartDays[0]?.day}</span>
             <span>{chartDays[chartDays.length - 1]?.day}</span>
           </div>
@@ -176,10 +176,10 @@ export default async function AnalyticsPage() {
         />
       </section>
 
-      <section className="rounded-2xl border border-white/8 bg-white/[0.025] p-5">
-        <h2 className="text-sm font-medium text-white">Link clicks</h2>
+      <section className="rounded-2xl border border-[#dce5d1] bg-[#fffef6] p-5">
+        <h2 className="text-sm font-medium text-[#141710]">Link clicks</h2>
         {links.length === 0 ? (
-          <p className="mt-2 text-xs text-white/40">
+          <p className="mt-2 text-xs text-[#52604e]">
             No social link clicks yet. Profiles count a click without blocking
             the visit.
           </p>
@@ -188,10 +188,10 @@ export default async function AnalyticsPage() {
             {links.map((link) => (
               <li
                 key={link.label}
-                className="flex items-center justify-between rounded-xl border border-white/8 bg-black/20 px-3 py-2 text-xs"
+                className="flex items-center justify-between rounded-xl border border-[#dce5d1] bg-[#f3f7ed] px-3 py-2 text-xs"
               >
-                <span className="text-white/70">{link.label}</span>
-                <span className="font-mono text-white/45">{link.views}</span>
+                <span className="text-[#354b34]">{link.label}</span>
+                <span className="font-mono text-[#52604e]">{link.views}</span>
               </li>
             ))}
           </ul>

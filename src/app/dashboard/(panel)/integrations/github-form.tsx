@@ -26,10 +26,10 @@ export function GithubConnectForm({ username }: { username: string }) {
         {pending ? "Checking…" : username ? "Update" : "Connect"}
       </DarkButton>
       {state && "error" in state ? (
-        <p className="text-[11px] text-red-300 sm:self-center">{state.error}</p>
+        <p className="text-[11px] text-[#af3030] sm:self-center">{state.error}</p>
       ) : null}
       {state && "success" in state ? (
-        <p className="text-[11px] text-emerald-300 sm:self-center">{state.success}</p>
+        <p className="text-[11px] text-[#216b2b] sm:self-center">{state.success}</p>
       ) : null}
     </form>
   );

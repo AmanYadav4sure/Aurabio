@@ -29,20 +29,20 @@ export default async function BadgesPage() {
   return (
     <div className="space-y-6">
       <header>
-        <p className="font-mono text-[10px] tracking-[0.18em] text-white/40 uppercase">Milestones</p>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-white md:text-3xl">Your badges</h1>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-white/55">
+        <p className="font-mono text-[10px] tracking-[0.18em] text-[#52604e] uppercase">Milestones</p>
+        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-[#141710] md:text-3xl">Your badges</h1>
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-[#52604e]">
           Badges reflect real progress on your page. Keep building to unlock more.
         </p>
       </header>
 
-      <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.035] p-4">
-        <div className="grid size-12 place-items-center rounded-xl bg-white/10 text-white">
+      <div className="flex items-center gap-3 rounded-2xl border border-[#dce5d1] bg-[#fffef6] p-4">
+        <div className="grid size-12 place-items-center rounded-xl bg-[#e9f2df] text-[#141710]">
           <Award className="size-5" aria-hidden="true" />
         </div>
         <div>
-          <p className="text-xl font-semibold text-white">{earned} / {badges.length}</p>
-          <p className="text-xs text-white/45">Milestones earned</p>
+          <p className="text-xl font-semibold text-[#141710]">{earned} / {badges.length}</p>
+          <p className="text-xs text-[#52604e]">Milestones earned</p>
         </div>
       </div>
 
@@ -52,27 +52,27 @@ export default async function BadgesPage() {
           return (
             <article
               key={badge.id}
-              className={`rounded-2xl border p-5 ${unlocked ? "border-white/20 bg-white/[0.055]" : "border-white/8 bg-white/[0.025]"}`}
+              className={`rounded-2xl border p-5 ${unlocked ? "border-[#c8d7be] bg-[#f1f7e8]" : "border-[#dce5d1] bg-[#fffef6]"}`}
             >
               <div className="flex items-start justify-between gap-3">
-                <div className={`grid size-11 place-items-center rounded-xl ${unlocked ? "bg-white text-black" : "bg-white/[0.06] text-white/40"}`}>
+                <div className={`grid size-11 place-items-center rounded-xl ${unlocked ? "bg-white text-black" : "bg-[#e9f2df] text-[#52604e]"}`}>
                   {unlocked ? <Award className="size-5" aria-hidden="true" /> : <LockKeyhole className="size-4" aria-hidden="true" />}
                 </div>
                 {unlocked ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-400/10 px-2.5 py-1 text-[10px] text-emerald-200">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#e1f1dc] px-2.5 py-1 text-[10px] text-[#216b2b]">
                     <Check className="size-3" aria-hidden="true" /> Earned
                   </span>
                 ) : (
-                  <span className="font-mono text-[10px] text-white/35">{badge.current}/{badge.goal}</span>
+                  <span className="font-mono text-[10px] text-[#62705e]">{badge.current}/{badge.goal}</span>
                 )}
               </div>
-              <h2 className="mt-4 text-sm font-medium text-white">{badge.name}</h2>
-              <p className="mt-1 text-xs text-white/45">{badge.description}</p>
-              <div className="mt-4 h-1 overflow-hidden rounded-full bg-white/10">
-                <div className="h-full rounded-full bg-white/70" style={{ width: `${Math.round((badge.current / badge.goal) * 100)}%` }} />
+              <h2 className="mt-4 text-sm font-medium text-[#141710]">{badge.name}</h2>
+              <p className="mt-1 text-xs text-[#52604e]">{badge.description}</p>
+              <div className="mt-4 h-1 overflow-hidden rounded-full bg-[#e9f2df]">
+                <div className="h-full rounded-full bg-[#26743a]" style={{ width: `${Math.round((badge.current / badge.goal) * 100)}%` }} />
               </div>
               {!unlocked ? (
-                <Link href={badge.href} className="mt-4 inline-flex text-xs text-white/70 underline-offset-4 hover:text-white hover:underline">
+                <Link href={badge.href} className="mt-4 inline-flex text-xs text-[#354b34] underline-offset-4 hover:text-[#141710] hover:underline">
                   Make progress
                 </Link>
               ) : null}

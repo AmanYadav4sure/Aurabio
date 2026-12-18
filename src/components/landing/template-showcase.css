@@ -87,10 +87,13 @@
 }
 
 .templates-card__visual {
+  position: relative;
   height: 24rem;
   border-radius: .61rem;
   overflow: hidden;
 }
+
+.templates-card__artwork { object-fit: cover; object-position: center; }
 
 .templates-card__profile {
   height: 100%;

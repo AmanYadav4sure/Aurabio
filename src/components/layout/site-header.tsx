@@ -1,7 +1,7 @@
 "use client";
 
 import { Menu } from "@base-ui/react/menu";
-import { Suspense } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { CaretDown } from "@phosphor-icons/react/ssr";
@@ -24,12 +24,46 @@ export function SiteHeader() {
 }
 
 function PathAwareSiteHeader() {
-  return <SiteHeaderContent pathname={usePathname()} />;
+  const pathname = usePathname();
+  return <SiteHeaderContent key={pathname} pathname={pathname} />;
 }
 
 function SiteHeaderContent({ pathname }: { pathname?: string }) {
+  const [hidden, setHidden] = useState(false);
+  const lastY = useRef(0);
+  const travel = useRef(0);
+
+  useEffect(() => {
+    lastY.current = window.scrollY;
+    travel.current = 0;
+    if (pathname === "/") return;
+
+    const onScroll = () => {
+      const nextY = Math.max(0, window.scrollY);
+      const delta = nextY - lastY.current;
+      lastY.current = nextY;
+      if (nextY < 110) {
+        travel.current = 0;
+        setHidden(false);
+        return;
+      }
+      if (Math.sign(delta) !== Math.sign(travel.current)) travel.current = 0;
+      travel.current += delta;
+      if (travel.current > 22) {
+        setHidden(true);
+        travel.current = 0;
+      } else if (travel.current < -12) {
+        setHidden(false);
+        travel.current = 0;
+      }
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [pathname]);
+
   return (
-    <header data-home={pathname === "/" || undefined} className="site-chrome site-header sticky top-0 z-50">
+    <header data-home={pathname === "/" || undefined} data-scroll-hidden={hidden || undefined} className="site-chrome site-header sticky top-0 z-50" onFocusCapture={() => setHidden(false)}>
       <div
         data-hero-intro="nav"
         className="site-header__inner mx-auto grid w-full grid-cols-[1fr_auto] items-center gap-4 lg:grid-cols-[1fr_auto_1fr]"

@@ -32,45 +32,45 @@ export default async function SettingsPage() {
   return (
     <div className="space-y-6">
       <header>
-        <p className="font-mono text-[10px] tracking-[0.18em] text-white/40 uppercase">
+        <p className="font-mono text-[10px] tracking-[0.18em] text-[#52604e] uppercase">
           Settings
         </p>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-white md:text-3xl">
+        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-[#141710] md:text-3xl">
           Account settings
         </h1>
-        <p className="mt-1 text-sm text-white/55">
+        <p className="mt-1 text-sm text-[#52604e]">
           Account details, privacy, notifications and deletion.
         </p>
       </header>
 
-      <section className="grid gap-3 rounded-2xl border border-white/8 bg-white/[0.025] p-5 sm:grid-cols-3">
+      <section className="grid gap-3 rounded-2xl border border-[#dce5d1] bg-[#fffef6] p-5 sm:grid-cols-3">
         <div>
-          <p className="font-mono text-[10px] tracking-[0.16em] text-white/40 uppercase">
+          <p className="font-mono text-[10px] tracking-[0.16em] text-[#52604e] uppercase">
             Email
           </p>
-          <p className="mt-1 truncate text-sm text-white/85">
+          <p className="mt-1 truncate text-sm text-[#243326]">
             {user?.primaryEmailAddress?.emailAddress ?? "Not available"}
           </p>
         </div>
         <div>
-          <p className="font-mono text-[10px] tracking-[0.16em] text-white/40 uppercase">
+          <p className="font-mono text-[10px] tracking-[0.16em] text-[#52604e] uppercase">
             Handle
           </p>
-          <p className="mt-1 text-sm text-white/85">
+          <p className="mt-1 text-sm text-[#243326]">
             {profile.username ?? "Not set"}
           </p>
           <Link
             href="/dashboard/profile"
-            className="mt-1 inline-block text-[11px] text-white/45 underline-offset-4 hover:text-white hover:underline"
+            className="mt-1 inline-block text-[11px] text-[#52604e] underline-offset-4 hover:text-[#141710] hover:underline"
           >
             Manage username and profile
           </Link>
         </div>
         <div>
-          <p className="font-mono text-[10px] tracking-[0.16em] text-white/40 uppercase">
+          <p className="font-mono text-[10px] tracking-[0.16em] text-[#52604e] uppercase">
             Account ID
           </p>
-          <p className="mt-1 truncate font-mono text-xs text-white/55">
+          <p className="mt-1 truncate font-mono text-xs text-[#52604e]">
             {profile.clerk_user_id}
           </p>
         </div>
@@ -97,13 +97,13 @@ export default async function SettingsPage() {
           <Link
             key={item.label}
             href={item.href}
-            className="rounded-2xl border border-white/8 bg-white/[0.025] p-4 transition-colors hover:bg-white/[0.045]"
+            className="rounded-2xl border border-[#dce5d1] bg-[#fffef6] p-4 transition-colors hover:bg-[#e9f2df]"
           >
-            <p className="font-mono text-[10px] tracking-[0.16em] text-white/40 uppercase">
+            <p className="font-mono text-[10px] tracking-[0.16em] text-[#52604e] uppercase">
               {item.label}
             </p>
-            <p className="mt-1 text-sm text-white/80">{item.value}</p>
-            <p className="mt-2 text-[11px] text-white/35">Manage →</p>
+            <p className="mt-1 text-sm text-[#354b34]">{item.value}</p>
+            <p className="mt-2 text-[11px] text-[#62705e]">Manage →</p>
           </Link>
         ))}
       </section>

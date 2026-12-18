@@ -131,12 +131,13 @@ function DashboardNavMarkup({
                 <li key={item.href}>
                   <Link
                     href={item.href}
+                    prefetch={false}
                     onClick={onNavigate}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "flex min-h-10 items-center gap-3 rounded-lg px-3 text-[13px] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#7950c5]",
+                      "flex min-h-10 items-center gap-3 rounded-lg px-3 text-[13px] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#26743a]",
                       active
-                        ? "bg-[#eee8f8] text-[#583190]"
+                        ? "bg-[#e0edc9] text-[#174d16]"
                         : "text-[var(--workspace-nav,#a1a1aa)] hover:bg-[var(--workspace-hover,#24232b)] hover:text-[var(--workspace-ink,#fff)]",
                     )}
                   >

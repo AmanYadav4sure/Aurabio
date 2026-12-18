@@ -73,8 +73,8 @@ export function ProfileForm({
 
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl border border-white/8 bg-white/[0.025] p-5">
-        <h2 className="text-sm font-medium text-white">Handle</h2>
+      <section className="rounded-2xl border border-[#dce5d1] bg-[#fffef6] p-5">
+        <h2 className="text-sm font-medium text-[#141710]">Handle</h2>
         <form action={handleAction} className="mt-3 flex flex-wrap items-end gap-3">
           <div className="min-w-[12rem] flex-1">
             <FieldShell label="Username" hint="3-20 characters, lowercase letters, numbers, underscores.">
@@ -91,15 +91,15 @@ export function ProfileForm({
           </DarkButton>
         </form>
         {handleState.message ? (
-          <p className={`mt-2 text-xs ${handleState.ok ? "text-emerald-200" : "text-red-300"}`}>
+          <p className={`mt-2 text-xs ${handleState.ok ? "text-[#216b2b]" : "text-[#af3030]"}`}>
             {handleState.message}
           </p>
         ) : null}
       </section>
 
       <form action={basicsAction} className="space-y-6">
-        <section className="rounded-2xl border border-white/8 bg-white/[0.025] p-5 space-y-4">
-          <h2 className="text-sm font-medium text-white">Profile details</h2>
+        <section className="rounded-2xl border border-[#dce5d1] bg-[#fffef6] p-5 space-y-4">
+          <h2 className="text-sm font-medium text-[#141710]">Profile details</h2>
           <FieldShell label="Display name">
             <DarkInput
               name="displayName"
@@ -109,7 +109,7 @@ export function ProfileForm({
             />
           </FieldShell>
           {basicsState.fieldErrors?.displayName ? (
-            <p className="text-xs text-red-300">{basicsState.fieldErrors.displayName}</p>
+            <p className="text-xs text-[#af3030]">{basicsState.fieldErrors.displayName}</p>
           ) : null}
 
           <FieldShell label="Headline">
@@ -138,11 +138,11 @@ export function ProfileForm({
               value={category}
               onChange={(event) => setCategory(event.target.value)}
             >
-              <option value="" className="bg-[#111113]">
+              <option value="" className="bg-[#fffef6]">
                 No category
               </option>
               {PROFILE_CATEGORIES.map((cat) => (
-                <option key={cat} value={cat} className="bg-[#111113]">
+                <option key={cat} value={cat} className="bg-[#fffef6]">
                   {categoryLabel(cat)}
                 </option>
               ))}
@@ -172,7 +172,7 @@ export function ProfileForm({
               {basicsPending ? "Saving…" : "Save changes"}
             </DarkButton>
             {basicsState.message ? (
-              <span className={`text-xs ${basicsState.ok ? "text-emerald-200" : "text-red-300"}`}>
+              <span className={`text-xs ${basicsState.ok ? "text-[#216b2b]" : "text-[#af3030]"}`}>
                 {basicsState.message}
               </span>
             ) : null}
@@ -183,8 +183,8 @@ export function ProfileForm({
         </section>
       </form>
 
-      <section className="rounded-2xl border border-white/8 bg-white/[0.025] p-5 space-y-4">
-        <h2 className="text-sm font-medium text-white">Visibility and publishing</h2>
+      <section className="rounded-2xl border border-[#dce5d1] bg-[#fffef6] p-5 space-y-4">
+        <h2 className="text-sm font-medium text-[#141710]">Visibility and publishing</h2>
         <ToggleField
           label="Visible on the web"
           hint="Turn this off to hide the page without deleting it."
@@ -235,7 +235,7 @@ export function ProfileForm({
                   ? "Publish changes"
                   : "Publish"}
           </DarkButton>
-          <span className="text-xs text-white/45">
+          <span className="text-xs text-[#52604e]">
             {!published
               ? "Profile is a draft."
               : hasChanges
@@ -243,7 +243,7 @@ export function ProfileForm({
                 : "Profile is live."}
           </span>
           {publishMessage ? (
-            <span className="text-xs text-white/70" role="status">
+            <span className="text-xs text-[#354b34]" role="status">
               {publishMessage}
             </span>
           ) : null}

@@ -29,9 +29,9 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 const panel =
-  "rounded-xl border border-[var(--workspace-border)] bg-white p-4 sm:p-5";
+  "rounded-2xl border border-[var(--workspace-border)] bg-[#fffef6] p-4 shadow-[0_12px_32px_-28px_#1c4d22] sm:p-5";
 const action =
-  "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-[var(--workspace-border)] bg-white px-3.5 text-sm font-medium text-[var(--workspace-ink)] transition-colors hover:bg-[#f4f2f7] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7950c5]";
+  "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-[var(--workspace-border)] bg-[#fffef6] px-3.5 text-sm font-medium text-[var(--workspace-ink)] transition-colors hover:bg-[#e9f2df] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#26743a]";
 
 export default async function DashboardOverviewPage() {
   const profile = await getSessionProfile();
@@ -90,7 +90,7 @@ export default async function DashboardOverviewPage() {
         <div className="flex flex-wrap gap-2">
           <Link
             href="/dashboard/editor"
-            className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#1d1c22] px-4 text-sm font-medium text-white transition-colors hover:bg-[#35313d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7950c5]"
+            className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#174d16] px-4 text-sm font-medium text-white transition-colors hover:bg-[#256f24] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#26743a]"
           >
             <PencilSimple className="size-4" aria-hidden="true" />
             Customize page
@@ -184,7 +184,7 @@ export default async function DashboardOverviewPage() {
           </div>
           <Link
             href={pending.length ? "/dashboard/badges" : "/dashboard/profile"}
-            className="text-sm font-medium text-[#6941ad] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7950c5]"
+            className="text-sm font-medium text-[#226c2b] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#26743a]"
           >
             {pending.length ? "View remaining steps" : "Manage page"}
           </Link>
@@ -197,10 +197,10 @@ export default async function DashboardOverviewPage() {
               aria-valuenow={completed}
               aria-valuemin={0}
               aria-valuemax={setup.length}
-              className="mt-4 h-1.5 overflow-hidden rounded-full bg-[#e9e5ef]"
+              className="mt-4 h-1.5 overflow-hidden rounded-full bg-[#e0edc9]"
             >
               <div
-                className="h-full rounded-full bg-[#7950c5]"
+                className="h-full rounded-full bg-[#26743a]"
                 style={{
                   width: `${Math.round((completed / setup.length) * 100)}%`,
                 }}
@@ -211,7 +211,7 @@ export default async function DashboardOverviewPage() {
                 <Link
                   key={badge.id}
                   href={badge.href}
-                  className="text-xs text-[#504b55] underline-offset-4 hover:text-[#6941ad] hover:underline"
+                  className="text-xs text-[#52604e] underline-offset-4 hover:text-[#226c2b] hover:underline"
                 >
                   {badge.description}
                 </Link>
@@ -329,7 +329,7 @@ export default async function DashboardOverviewPage() {
                 href={`/${username}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-xs font-medium text-[#6941ad] hover:underline"
+                className="text-xs font-medium text-[#226c2b] hover:underline"
               >
                 Open page{" "}
                 <ArrowSquareOut

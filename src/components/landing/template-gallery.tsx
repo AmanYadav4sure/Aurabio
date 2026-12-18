@@ -1,40 +1,30 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useState } from "react";
 import { templateEditorHref } from "@/lib/template-intent";
 import { Container } from "@/components/layout/container";
 import { DepthCarousel } from "@/components/bits/depth-carousel";
-import { ProfileRenderer } from "@/components/profile/profile-renderer";
-import { exampleProfiles } from "@/config/profiles";
 import { PROFILE_TEMPLATES, type TemplatePreset } from "@/lib/profile-document";
-import { featureDemoTrack } from "./features-demo-data";
-import { templateDemo } from "./template-demo";
+import { templateArtwork } from "@/lib/template-artwork";
 
 import "./template-gallery.css";
 
 const designs = ["backstage", "canyon", "summit", "creative-designer", "electric-storm"] satisfies TemplatePreset[];
 
-const items = exampleProfiles.map((profile, index) => {
-  const demo = templateDemo(index, designs[index], 2);
-  const playable = profile.handle === "luna";
-  const document = {
-    ...demo,
-    widgets: playable
-      ? demo.widgets.map((widget) => ({ ...widget, config: { ...widget.config, coverArt: demo.avatarUrl } }))
-      : [],
-  };
-
+const items = designs.map((id) => {
+  const template = PROFILE_TEMPLATES.find((item) => item.id === id)!;
   return {
-    alt: profile.name,
+    alt: template.name,
     content: (
-      <ProfileRenderer
-        className="templates-coverflow__profile"
-        document={document}
-        compact
-        trackInteractions={false}
-        previewTrackSource={playable ? featureDemoTrack.url : undefined}
-      />
+      <div className="templates-coverflow__artwork">
+        <Image src={templateArtwork[id]} alt="" fill sizes="280px" className="object-cover" />
+        <div className="templates-coverflow__caption">
+          <strong>{template.name}</strong>
+          <span>{template.audience}</span>
+        </div>
+      </div>
     ),
   };
 });

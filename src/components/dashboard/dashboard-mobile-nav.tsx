@@ -14,7 +14,7 @@ export function DashboardMobileNav() {
   return (
     <details
       ref={detailsRef}
-      className="group rounded-lg border border-current/10 bg-white p-2 text-[#18181b] lg:hidden"
+      className="group rounded-2xl border border-[#dce5d1] bg-[#fffef6] p-2 text-[#141710] lg:hidden"
     >
       <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-3 rounded-lg px-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-[#7950c5] [&::-webkit-details-marker]:hidden">
         <span className="flex items-center gap-2">

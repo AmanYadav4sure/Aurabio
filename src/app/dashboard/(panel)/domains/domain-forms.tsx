@@ -31,7 +31,7 @@ export function AddDomainForm() {
         </DarkButton>
       </div>
       {state.message ? (
-        <p className={`text-xs ${state.ok ? "text-emerald-200" : "text-red-300"}`}>
+        <p className={`text-xs ${state.ok ? "text-[#216b2b]" : "text-[#af3030]"}`}>
           {state.message}
         </p>
       ) : null}
@@ -49,7 +49,7 @@ export function VerifyDomainButton({ hostname }: { hostname: string }) {
         {pending ? "Checking DNS…" : "Verify DNS"}
       </DarkButton>
       {state.message ? (
-        <p className={`max-w-md text-[11px] leading-relaxed ${state.ok ? "text-emerald-200" : "text-white/50"}`}>
+        <p className={`max-w-md text-[11px] leading-relaxed ${state.ok ? "text-[#216b2b]" : "text-[#52604e]"}`}>
           {state.message}
         </p>
       ) : null}

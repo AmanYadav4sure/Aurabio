@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import dynamic from "next/dynamic";
+import Image from "next/image";
 import { Eye, MagnifyingGlass as Search, Sparkle as Sparkles, Star, Trash as Trash2, ShareNetwork as Share2, Download, Upload } from "@phosphor-icons/react/ssr";
 import { toast } from "sonner";
 
@@ -20,15 +22,21 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { ProfileRenderer } from "@/components/profile/profile-renderer";
 import {
   PROFILE_TEMPLATES,
   applyTemplate,
   normalizeProfileDocument,
+  sanitizeImageUrl,
   type ProfileDocument,
   type TemplatePreset,
 } from "@/lib/profile-document";
 import type { SavedProfileTemplate, TemplateActivity } from "@/lib/services/template-service";
+import { templateArtwork } from "@/lib/template-artwork";
+
+const TemplateProfileRenderer = dynamic(
+  () => import("@/components/profile/profile-renderer").then((mod) => mod.ProfileRenderer),
+  { loading: () => <div className="min-h-72 animate-pulse bg-[#e9f2df]" aria-label="Loading preview" /> },
+);
 
 const GROUPS = ["All", "Minimal", "Creative", "Tech", "Gaming"] as const;
 type Group = (typeof GROUPS)[number];
@@ -201,24 +209,24 @@ export function TemplateLibrary({
   return (
     <div className="space-y-6">
       <header>
-        <p className="font-mono text-[10px] tracking-[0.18em] text-white/40 uppercase">Templates</p>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-white md:text-3xl">
+        <p className="font-mono text-[10px] tracking-[0.18em] text-[#52604e] uppercase">Templates</p>
+        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-[#141710] md:text-3xl">
           Start with a finish. Make it yours.
         </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-6 text-white/55">
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-[#52604e]">
           Preview each finish with your own content. Applying one changes appearance only; your links,
           writing, and uploads stay in place. Your public page updates when you publish.
         </p>
       </header>
 
-      <nav className="flex flex-wrap gap-2 border-b border-white/10 pb-3" aria-label="Template views">
+      <nav className="flex flex-wrap gap-2 border-b border-[#dce5d1] pb-3" aria-label="Template views">
         {VIEWS.map((item) => (
           <button
             key={item.id}
             type="button"
             aria-current={view === item.id ? "page" : undefined}
             onClick={() => { setView(item.id); setGroup("All"); }}
-            className={`rounded-lg px-3 py-2 text-xs transition-colors ${view === item.id ? "bg-white text-black" : "text-white/55 hover:bg-white/[0.06] hover:text-white"}`}
+            className={`rounded-lg px-3 py-2 text-xs transition-colors ${view === item.id ? "bg-[#e0edc9] text-black" : "text-[#52604e] hover:bg-[#e9f2df] hover:text-[#141710]"}`}
           >
             {item.label}
           </button>
@@ -227,9 +235,9 @@ export function TemplateLibrary({
 
       <form
         onSubmit={(event) => { event.preventDefault(); void saveDesign(); }}
-        className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/[0.025] p-4 sm:flex-row sm:items-end"
+        className="flex flex-col gap-3 rounded-2xl border border-[#dce5d1] bg-[#fffef6] p-4 sm:flex-row sm:items-end"
       >
-        <label className="flex-1 space-y-1.5 text-xs text-white/55">
+        <label className="flex-1 space-y-1.5 text-xs text-[#52604e]">
           <span>Save your current design</span>
           <input
             value={designName}
@@ -238,32 +246,32 @@ export function TemplateLibrary({
             maxLength={50}
             required
             placeholder="Give this look a name"
-            className="h-10 w-full rounded-lg border border-white/12 bg-white/[0.035] px-3 text-sm text-white outline-none placeholder:text-white/35 focus:border-white/35"
+            className="h-10 w-full rounded-lg border border-[#dce5d1] bg-[#fffef6] px-3 text-sm text-[#141710] outline-none placeholder:text-[#62705e] focus:border-[#26743a]/35"
           />
         </label>
-        <button type="submit" disabled={busy || saved.length >= 12} className="h-10 rounded-lg bg-white px-4 text-xs font-medium text-black hover:bg-white/90 disabled:opacity-40">
+        <button type="submit" disabled={busy || saved.length >= 12} className="h-10 rounded-lg bg-[#e0edc9] px-4 text-xs font-medium text-black hover:bg-[#d5eac9] disabled:opacity-40">
           {busy ? "Saving…" : "Save design"}
         </button>
-        <p className="text-[11px] text-white/35 sm:max-w-28">{saved.length}/12 saved. Private to your account.</p>
+        <p className="text-[11px] text-[#62705e] sm:max-w-28">{saved.length}/12 saved. Private to your account.</p>
       </form>
-      <label className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-white/20 px-4 text-xs text-white/70 hover:border-white/40 hover:text-white">
+      <label className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-[#c8d7be] px-4 text-xs text-[#354b34] hover:border-[#26743a]/40 hover:text-[#141710]">
         <Upload className="size-4" aria-hidden="true" /> Upload a template JSON
         <input type="file" accept=".json,application/json" className="sr-only" onChange={(event) => { const file = event.target.files?.[0]; if (file) void importDesign(file); event.target.value = ""; }} />
       </label>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative w-full sm:max-w-xs">
-          <Search aria-hidden="true" className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-white/40" />
+          <Search aria-hidden="true" className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#52604e]" />
           <input
             type="search"
             aria-label="Search templates"
             placeholder="Search templates"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            className="h-10 w-full rounded-lg border border-white/12 bg-white/[0.035] pl-9 pr-3 text-sm text-white outline-none placeholder:text-white/35 focus:border-white/35"
+            className="h-10 w-full rounded-lg border border-[#dce5d1] bg-[#fffef6] pl-9 pr-3 text-sm text-[#141710] outline-none placeholder:text-[#62705e] focus:border-[#26743a]/35"
           />
         </div>
-        <p className="font-mono text-[11px] text-white/40">{filtered.length + filteredSaved.length} shown</p>
+        <p className="font-mono text-[11px] text-[#52604e]">{filtered.length + filteredSaved.length} shown</p>
       </div>
 
       {view === "library" ? <div className="flex flex-wrap gap-2" aria-label="Template categories">
@@ -275,8 +283,8 @@ export function TemplateLibrary({
             onClick={() => setGroup(item)}
             className={`rounded-full border px-3.5 py-1.5 text-xs transition-colors ${
               group === item
-                ? "border-white bg-white text-black"
-                : "border-white/12 bg-white/[0.035] text-white/60 hover:border-white/30 hover:text-white"
+                ? "border-[#26743a] bg-[#e0edc9] text-black"
+                : "border-[#dce5d1] bg-[#fffef6] text-[#52604e] hover:border-[#b8cdb0] hover:text-[#141710]"
             }`}
           >
             {item}
@@ -285,7 +293,7 @@ export function TemplateLibrary({
       </div> : null}
 
       {filtered.length === 0 && filteredSaved.length === 0 ? (
-        <p className="rounded-2xl border border-white/10 bg-white/[0.025] p-8 text-sm text-white/55">
+        <p className="rounded-2xl border border-[#dce5d1] bg-[#fffef6] p-8 text-sm text-[#52604e]">
           {view === "mine" ? "No saved designs yet. Save your current look above." :
             view === "favorites" ? "No favorites yet. Star a template in the library." :
               view === "recent" ? "No templates used yet." : "No templates match that search."}
@@ -293,49 +301,21 @@ export function TemplateLibrary({
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {filtered.map((template) => {
-            const preview = applyTemplate(document, template.id);
-            const dark = preview.theme.preset !== "paper";
-            const background = dark ? "#101114" : "#f4f1eb";
-            const foreground = dark ? "#f7f7f7" : "#17150f";
             return (
-              <article key={template.id} className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.025]">
+              <article key={template.id} className="overflow-hidden rounded-2xl border border-[#dce5d1] bg-[#fffef6]">
                 <div
-                  className="relative flex h-52 flex-col items-center justify-center gap-2 overflow-hidden p-5 text-center"
-                  style={{ backgroundColor: background, color: foreground }}
+                  className="relative h-52 overflow-hidden bg-[#e9f2df]"
                 >
-                  <div
-                    aria-hidden="true"
-                    className="absolute -right-10 -top-12 size-40 rounded-full opacity-30 blur-3xl"
-                    style={{ backgroundColor: preview.theme.accent }}
-                  />
-                  <div
-                    className="relative grid size-12 place-items-center rounded-full border text-lg font-semibold"
-                    style={{ borderColor: preview.theme.accent, color: preview.theme.accent }}
-                  >
-                    {(document.displayName || "A").slice(0, 1).toUpperCase()}
-                  </div>
-                  <strong className="relative text-sm">{document.displayName || "Your name"}</strong>
-                  <span className="relative font-mono text-[10px] opacity-60">@{document.username || "yourname"}</span>
-                  <div className="relative mt-2 grid w-full max-w-44 gap-1.5">
-                    {["Your work", "Your links"].map((label) => (
-                      <span
-                        key={label}
-                        className="rounded-md border px-3 py-1.5 text-[10px]"
-                        style={{ borderColor: `${preview.theme.accent}66` }}
-                      >
-                        {label}
-                      </span>
-                    ))}
-                  </div>
+                  <Image src={templateArtwork[template.id]} alt={`${template.name} template artwork`} fill sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw" className="object-cover" />
                 </div>
                 <div className="space-y-3 p-4">
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <h2 className="text-sm font-medium text-white">{template.name}</h2>
-                      <p className="mt-1 text-xs leading-5 text-white/45">{template.description}</p>
+                      <h2 className="text-sm font-medium text-[#141710]">{template.name}</h2>
+                      <p className="mt-1 text-xs leading-5 text-[#52604e]">{template.description}</p>
                     </div>
                     <div className="flex shrink-0 items-center gap-1">
-                      <span className="rounded-full border border-white/10 px-2 py-0.5 font-mono text-[10px] text-white/45">
+                      <span className="rounded-full border border-[#dce5d1] px-2 py-0.5 font-mono text-[10px] text-[#52604e]">
                         {TEMPLATE_GROUPS[template.id]}
                       </span>
                       <button
@@ -343,7 +323,7 @@ export function TemplateLibrary({
                         aria-label={`${activityMap.get(template.id)?.is_favorite ? "Remove" : "Add"} ${template.name} ${activityMap.get(template.id)?.is_favorite ? "from" : "to"} favorites`}
                         aria-pressed={Boolean(activityMap.get(template.id)?.is_favorite)}
                         onClick={() => void favorite(template.id, !activityMap.get(template.id)?.is_favorite)}
-                        className="grid size-7 place-items-center rounded-md text-white/50 hover:bg-white/10 hover:text-white"
+                        className="grid size-7 place-items-center rounded-md text-[#52604e] hover:bg-[#e9f2df] hover:text-[#141710]"
                       >
                         <Star className="size-3.5" fill={activityMap.get(template.id)?.is_favorite ? "currentColor" : "none"} aria-hidden="true" />
                       </button>
@@ -353,7 +333,7 @@ export function TemplateLibrary({
                     <button
                       type="button"
                       onClick={() => setSelected(template.id)}
-                      className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border border-white/12 text-xs text-white/75 hover:bg-white/[0.06]"
+                      className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#dce5d1] text-xs text-[#354b34] hover:bg-[#e9f2df]"
                     >
                       <Eye className="size-3.5" aria-hidden="true" /> Preview
                     </button>
@@ -361,7 +341,7 @@ export function TemplateLibrary({
                       type="button"
                       disabled={applying !== null}
                       onClick={() => setSelected(template.id)}
-                      className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-white text-xs font-medium text-black hover:bg-white/90 disabled:opacity-50"
+                      className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#e0edc9] text-xs font-medium text-black hover:bg-[#d5eac9] disabled:opacity-50"
                     >
                       <Sparkles className="size-3.5" aria-hidden="true" />
                       {applying === template.id ? "Applying…" : "Use template"}
@@ -372,55 +352,48 @@ export function TemplateLibrary({
             );
           })}
           {filteredSaved.map((template) => {
-            const preview = normalizeProfileDocument({ ...document, theme: template.theme });
+            const image = sanitizeImageUrl(template.theme.backgroundImageUrl) || templateArtwork["elegant-minimal"];
             const key = `custom:${template.id}`;
             const favorited = Boolean(activityMap.get(key)?.is_favorite);
             return (
-              <article key={key} className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.025]">
-                <div
-                  className="relative flex h-52 flex-col items-center justify-center gap-2 overflow-hidden p-5 text-center"
-                  style={{ backgroundColor: preview.theme.preset === "paper" ? "#f4f1eb" : "#101114", color: preview.theme.preset === "paper" ? "#17150f" : "#f7f7f7" }}
-                >
-                  <div aria-hidden="true" className="absolute -right-10 -top-12 size-40 rounded-full opacity-30 blur-3xl" style={{ backgroundColor: preview.theme.accent }} />
-                  <div className="relative grid size-12 place-items-center rounded-full border text-lg font-semibold" style={{ borderColor: preview.theme.accent, color: preview.theme.accent }}>
-                    {(document.displayName || "A").slice(0, 1).toUpperCase()}
-                  </div>
-                  <strong className="relative text-sm">{document.displayName || "Your name"}</strong>
-                  <span className="relative font-mono text-[10px] opacity-60">@{document.username || "yourname"}</span>
-                  <span className="relative mt-3 rounded-md border px-4 py-2 text-[10px]" style={{ borderColor: `${preview.theme.accent}66` }}>Your design</span>
+              <article key={key} className="overflow-hidden rounded-2xl border border-[#dce5d1] bg-[#fffef6]">
+                <div className="relative h-52 overflow-hidden bg-[#e9f2df]">
+                  {/* Saved designs may use user-supplied external artwork. */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={image} alt={`${template.name} design artwork`} loading="lazy" className="size-full object-cover" />
                 </div>
                 <div className="space-y-3 p-4">
                   <div className="flex items-center justify-between gap-2">
                     <div>
-                      <h2 className="text-sm font-medium text-white">{template.name}</h2>
-                      <p className="mt-1 text-xs text-white/45">Saved from your profile</p>
+                      <h2 className="text-sm font-medium text-[#141710]">{template.name}</h2>
+                      <p className="mt-1 text-xs text-[#52604e]">Saved from your profile</p>
                     </div>
                     <button
                       type="button"
                       aria-label={`${favorited ? "Remove" : "Add"} ${template.name} ${favorited ? "from" : "to"} favorites`}
                       aria-pressed={favorited}
                       onClick={() => void favorite(key, !favorited)}
-                      className="grid size-8 place-items-center rounded-md text-white/50 hover:bg-white/10 hover:text-white"
+                      className="grid size-8 place-items-center rounded-md text-[#52604e] hover:bg-[#e9f2df] hover:text-[#141710]"
                     >
                       <Star className="size-4" fill={favorited ? "currentColor" : "none"} aria-hidden="true" />
                     </button>
                   </div>
                   <div className="flex gap-2">
-                    <button type="button" onClick={() => setSelectedCustom(template.id)} className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border border-white/12 text-xs text-white/75 hover:bg-white/[0.06]">
+                    <button type="button" onClick={() => setSelectedCustom(template.id)} className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#dce5d1] text-xs text-[#354b34] hover:bg-[#e9f2df]">
                       <Eye className="size-3.5" aria-hidden="true" /> Preview
                     </button>
-                    <button type="button" disabled={applying !== null} onClick={() => void applyCustom(template.id)} className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-white text-xs font-medium text-black hover:bg-white/90 disabled:opacity-50">
+                    <button type="button" disabled={applying !== null} onClick={() => void applyCustom(template.id)} className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#e0edc9] text-xs font-medium text-black hover:bg-[#d5eac9] disabled:opacity-50">
                       <Sparkles className="size-3.5" aria-hidden="true" /> {applying === template.id ? "Applying…" : "Use design"}
                     </button>
                   </div>
                   {view === "mine" ? (
                     <div className="flex flex-wrap gap-3">
-                    <button type="button" onClick={() => void shareDesign(template)} className="inline-flex items-center gap-1 text-[11px] text-white/60 hover:text-white"><Share2 className="size-3" /> Share link</button>
-                    <button type="button" onClick={() => downloadDesign(template)} className="inline-flex items-center gap-1 text-[11px] text-white/60 hover:text-white"><Download className="size-3" /> Download</button>
+                    <button type="button" onClick={() => void shareDesign(template)} className="inline-flex items-center gap-1 text-[11px] text-[#52604e] hover:text-[#141710]"><Share2 className="size-3" /> Share link</button>
+                    <button type="button" onClick={() => downloadDesign(template)} className="inline-flex items-center gap-1 text-[11px] text-[#52604e] hover:text-[#141710]"><Download className="size-3" /> Download</button>
                     <button
                       type="button"
                       onClick={() => void removeCustom(template.id)}
-                      className="inline-flex items-center gap-1 text-[11px] text-white/40 hover:text-red-200"
+                      className="inline-flex items-center gap-1 text-[11px] text-[#52604e] hover:text-red-200"
                     >
                       <Trash2 className="size-3" aria-hidden="true" /> Remove saved design
                     </button>
@@ -434,23 +407,23 @@ export function TemplateLibrary({
       )}
 
       <Dialog open={selected !== null} onOpenChange={(open) => !open && setSelected(null)}>
-        <DialogContent className="max-h-[90dvh] w-full overflow-y-auto border-white/15 bg-[#111113] text-white sm:max-w-3xl">
+        <DialogContent className="max-h-[90dvh] w-full overflow-y-auto border-[#dce5d1] bg-[#fffef6] text-[#141710] sm:max-w-3xl">
           {chosen ? (
             <>
               <DialogHeader>
                 <DialogTitle>{chosen.name}</DialogTitle>
-                <DialogDescription className="text-white/55">
+                <DialogDescription className="text-[#52604e]">
                   Applying this template replaces your current appearance, including custom colors, background and layout. Your profile content stays intact.
                 </DialogDescription>
               </DialogHeader>
-              <div className="mx-auto max-h-[55dvh] w-full max-w-md overflow-y-auto rounded-xl border border-white/12">
-                <ProfileRenderer document={applyTemplate(document, chosen.id)} interactive={false} />
+              <div className="mx-auto max-h-[55dvh] w-full max-w-md overflow-y-auto rounded-xl border border-[#dce5d1]">
+                <TemplateProfileRenderer document={applyTemplate(document, chosen.id)} interactive={false} />
               </div>
               <button
                 type="button"
                 disabled={applying !== null}
                 onClick={() => void apply(chosen.id)}
-                className="h-10 rounded-lg bg-white text-sm font-medium text-black hover:bg-white/90 disabled:opacity-50"
+                className="h-10 rounded-lg bg-[#e0edc9] text-sm font-medium text-black hover:bg-[#d5eac9] disabled:opacity-50"
               >
                 {applying === chosen.id ? "Applying…" : "Apply template"}
               </button>
@@ -460,23 +433,23 @@ export function TemplateLibrary({
       </Dialog>
 
       <Dialog open={selectedCustom !== null} onOpenChange={(open) => !open && setSelectedCustom(null)}>
-        <DialogContent className="max-h-[90dvh] w-full overflow-y-auto border-white/15 bg-[#111113] text-white sm:max-w-3xl">
+        <DialogContent className="max-h-[90dvh] w-full overflow-y-auto border-[#dce5d1] bg-[#fffef6] text-[#141710] sm:max-w-3xl">
           {chosenCustom ? (
             <>
               <DialogHeader>
                 <DialogTitle>{chosenCustom.name}</DialogTitle>
-                <DialogDescription className="text-white/55">
+                <DialogDescription className="text-[#52604e]">
                   Your saved appearance, previewed with current profile content.
                 </DialogDescription>
               </DialogHeader>
-              <div className="mx-auto max-h-[55dvh] w-full max-w-md overflow-y-auto rounded-xl border border-white/12">
-                <ProfileRenderer document={normalizeProfileDocument({ ...document, theme: chosenCustom.theme })} interactive={false} />
+              <div className="mx-auto max-h-[55dvh] w-full max-w-md overflow-y-auto rounded-xl border border-[#dce5d1]">
+                <TemplateProfileRenderer document={normalizeProfileDocument({ ...document, theme: chosenCustom.theme })} interactive={false} />
               </div>
               <button
                 type="button"
                 disabled={applying !== null}
                 onClick={() => void applyCustom(chosenCustom.id)}
-                className="h-10 rounded-lg bg-white text-sm font-medium text-black hover:bg-white/90 disabled:opacity-50"
+                className="h-10 rounded-lg bg-[#e0edc9] text-sm font-medium text-black hover:bg-[#d5eac9] disabled:opacity-50"
               >
                 {applying === chosenCustom.id ? "Applying…" : "Use this design"}
               </button>

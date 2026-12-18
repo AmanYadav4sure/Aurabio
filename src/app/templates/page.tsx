@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight } from "@phosphor-icons/react/ssr";
 
 import { Customization } from "@/components/landing/customization";
@@ -7,9 +8,8 @@ import { templateEditorHref } from "@/lib/template-intent";
 import { HomeFinalCta } from "@/components/landing/home-final-cta";
 import { ProfileExamples } from "@/components/landing/profile-examples";
 import { TemplateShowcase } from "@/components/landing/template-showcase";
-import { heroTemplateDemo } from "@/components/landing/template-demo";
 import { Container } from "@/components/layout/container";
-import { ProfileRenderer } from "@/components/profile/profile-renderer";
+import { templateArtwork } from "@/lib/template-artwork";
 import { buttonVariants } from "@/components/ui/button";
 import { publicPageMetadata } from "@/lib/page-metadata";
 import { cn } from "@/lib/utils";
@@ -38,8 +38,8 @@ export default function TemplatesPage() {
           <div className="templates-intro__art">
             {(["summit", "canyon"] as const).map((id) => (
               <article key={id} className="template-hero-card">
-                <div inert aria-hidden="true">
-                  <ProfileRenderer document={heroTemplateDemo(id)} interactive={false} compact />
+                <div className="template-hero-card__image" aria-hidden="true">
+                  <Image src={templateArtwork[id]} alt="" fill sizes="(max-width: 719px) 90vw, 320px" className="object-cover" />
                 </div>
                 <Link href={templateEditorHref(id)} prefetch={false}>Use {id === "summit" ? "Summit" : "Canyon"} <ArrowRight size={16} aria-hidden="true" /></Link>
               </article>

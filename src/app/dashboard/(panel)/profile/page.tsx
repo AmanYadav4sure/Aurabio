@@ -31,13 +31,13 @@ export default async function ProfilePage() {
   return (
     <div className="space-y-6">
       <header>
-        <p className="font-mono text-[10px] tracking-[0.18em] text-white/40 uppercase">
+        <p className="font-mono text-[10px] tracking-[0.18em] text-[#52604e] uppercase">
           Profile
         </p>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-white md:text-3xl">
+        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-[#141710] md:text-3xl">
           Manage your profile
         </h1>
-        <p className="mt-1 text-sm text-white/55">
+        <p className="mt-1 text-sm text-[#52604e]">
           Edit your handle, details, avatar, banner, visibility and publishing.
         </p>
       </header>

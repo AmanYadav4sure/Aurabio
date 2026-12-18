@@ -28,13 +28,13 @@ export default async function IntegrationsPage() {
   return (
     <div className="space-y-6">
       <header>
-        <p className="font-mono text-[10px] tracking-[0.18em] text-white/40 uppercase">
+        <p className="font-mono text-[10px] tracking-[0.18em] text-[#52604e] uppercase">
           Integrations
         </p>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-white md:text-3xl">
+        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-[#141710] md:text-3xl">
           Connected services
         </h1>
-        <p className="mt-1 max-w-xl text-sm text-white/55">
+        <p className="mt-1 max-w-xl text-sm text-[#52604e]">
           Public, read-only data only. Manual social links always work; an
           integration adds live data where the provider&apos;s API supports it.
         </p>
@@ -49,20 +49,20 @@ export default async function IntegrationsPage() {
           return (
             <section
               key={provider.id}
-              className="flex flex-col rounded-2xl border border-white/8 bg-white/[0.025] p-5"
+              className="flex flex-col rounded-2xl border border-[#dce5d1] bg-[#fffef6] p-5"
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h2 className="text-sm font-medium text-white">{provider.name}</h2>
-                  <p className="mt-1 text-xs leading-relaxed text-white/45">
+                  <h2 className="text-sm font-medium text-[#141710]">{provider.name}</h2>
+                  <p className="mt-1 text-xs leading-relaxed text-[#52604e]">
                     {provider.description}
                   </p>
                 </div>
                 <span
                   className={`shrink-0 rounded-md px-2 py-0.5 font-mono text-[10px] tracking-[0.1em] uppercase ${
                     connected
-                      ? "bg-emerald-400/15 text-emerald-200"
-                      : "bg-white/8 text-white/45"
+                      ? "bg-[#e1f1dc] text-[#216b2b]"
+                      : "bg-[#e9f2df] text-[#52604e]"
                   }`}
                 >
                   {connected ? "Connected" : "Not connected"}
@@ -73,14 +73,14 @@ export default async function IntegrationsPage() {
                 {provider.capabilities.map((capability) => (
                   <li
                     key={capability}
-                    className="rounded-md border border-white/10 bg-white/[0.03] px-2 py-0.5 font-mono text-[10px] text-white/50"
+                    className="rounded-md border border-[#dce5d1] bg-[#f3f7ed] px-2 py-0.5 font-mono text-[10px] text-[#52604e]"
                   >
                     {capability}
                   </li>
                 ))}
               </ul>
 
-              <p className="mt-3 text-[11px] leading-relaxed text-white/35">
+              <p className="mt-3 text-[11px] leading-relaxed text-[#62705e]">
                 {provider.notes}
               </p>
 
@@ -88,18 +88,18 @@ export default async function IntegrationsPage() {
                 {provider.id === "github" ? (
                   <>
                     <GithubConnectForm username={username} />
-                    <p className="mt-2 text-[10px] leading-relaxed text-white/30">
+                    <p className="mt-2 text-[10px] leading-relaxed text-[#62705e]">
                       Add a GitHub widget in the editor and enter the same username
                       to show repositories on your page.
                     </p>
                   </>
                 ) : provider.oauthConfigured ? (
-                  <p className="text-[11px] text-white/45">
+                  <p className="text-[11px] text-[#52604e]">
                     OAuth credentials detected. The connect flow for this provider
                     is not wired up yet.
                   </p>
                 ) : (
-                  <p className="text-[11px] text-white/35">
+                  <p className="text-[11px] text-[#62705e]">
                     Needs OAuth credentials in the deployment environment. Use a
                     manual social link until then.
                   </p>

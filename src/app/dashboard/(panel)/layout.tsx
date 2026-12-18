@@ -2,6 +2,7 @@ import Link from "next/link";
 import { cacheLife } from "next/cache";
 import { DashboardMobileNav } from "@/components/dashboard/dashboard-mobile-nav";
 import { DashboardNav } from "@/components/dashboard/dashboard-nav";
+import "./dashboard-theme.css";
 
 async function getCopyrightYear() {
   "use cache";
@@ -18,13 +19,13 @@ export default async function DashboardPanelLayout({
   return (
     <div
       data-dashboard-shell
-      className="dark relative min-h-dvh bg-[#090b11] text-white"
+      className="relative min-h-dvh"
     >
       <div className="mx-auto grid w-full max-w-[1920px] lg:grid-cols-[232px_minmax(0,1fr)]">
         <div className="px-4 pt-4 lg:hidden">
           <DashboardMobileNav />
         </div>
-        <aside className="hidden border-r border-white/10 px-3 py-6 lg:block">
+        <aside className="hidden border-r border-[#dce5d1] px-3 py-6 lg:block">
           <div className="sticky top-20">
             <DashboardNav />
           </div>

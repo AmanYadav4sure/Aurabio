@@ -67,7 +67,7 @@ export function AssetUpload({
     meta.category === "audio" ? Music4 : meta.category === "video" ? Video : ImagePlus;
 
   return (
-    <div className={cn("space-y-2", className)}>
+    <div data-dashboard-control className={cn("space-y-2", className)}>
       <div className="flex items-center justify-between gap-3">
         <p className="text-[11px] font-medium tracking-[0.08em] text-white/55 uppercase">
           {label}
